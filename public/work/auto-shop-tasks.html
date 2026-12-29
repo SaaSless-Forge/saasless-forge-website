@@ -568,13 +568,11 @@ function renderSidebar(){
 var MODULES = [
   {v:'foundation', icon:'layers', short:'Data Foundation', name:'Shop Data Foundation', sum:'One clean copy of the shop system\u2019s data that every other screen reads from, so the numbers agree everywhere.', kids:[['Connection & coverage','fdTab','cov'],['Shop hours','fdTab','hours']]},
   {v:'loaners', icon:'car', short:'Loaners', name:'Loaner Vehicle Management & ROI', sum:'Where every loaner is, who has it, when it is due back, and whether the fleet is actually paying for itself.'},
-  {v:'perfectro', icon:'check2', short:'Perfect RO', name:'Perfect RO / Live RO Auditor', sum:'Every repair order checked from write-up to final bill, ending in one answer: ready to bill, or not, and exactly why.'},
   {v:'documents', icon:'doc', short:'Parts Documents', name:'Parts Document Reconciliation', sum:'Stops money leaking through unreturned parts, missed cores and vendor credits that never showed up.'},
   {v:'board', icon:'grid', short:'Workflow Board', name:'Live Production / Workflow Board', sum:'A big-screen board of every car in the shop, what stage it is in, how long it has been there and who has the ball.'},
   {v:'inspections', icon:'search', short:'Inspections', name:'Inspection Quality & Consistency', sum:'Makes sure the same condition gets the same rating no matter which technician is looking at it.'},
   {v:'tasks', icon:'tasks', short:'Tasks', name:'Task Management & Accountability', sum:'Work assigned to a person with a due date, plus tasks the system creates itself when something slips.', kids:[['Accountability rules','taskFilter','rule'],['Assigned by me','taskFilter','byme']]},
   {v:'dashboard', icon:'gauge', short:'Dashboard', name:'Executive Dashboard & KPI Intelligence', sum:'One screen: what the shop did, what it is on pace to do, and what has to happen today to hit the goal.', kids:[['Technician schedule','dbTab','sched'],['Tech sheet','dbTab','sheet'],['Goals','dbTab','goals']]},
-  {v:'winback', icon:'history', short:'Win-Back', name:'Win Back & Declined Work Recovery', sum:'The work customers turned down, scored by how likely it is to come back, in a queue advisors can actually work.'},
   {v:'profit', icon:'chart', short:'Profitability', name:'Profitability & P&L Intelligence', sum:'Where the money actually goes, with every number showing its working and a next action attached.'},
   {v:'hub', icon:'users', short:'Employee Hub', name:'Employee Hub, Performance & Goals', sum:'A personal home for each person showing their work, their numbers and their goals, and a deeper view for managers.', kids:[['People & logins','hbTab','people']]},
   {v:'command', icon:'bolt', short:'Command Center', name:'Owner / Manager Command Center', sum:'One exception list: everything across the whole system that needs attention right now, in priority order.'},
@@ -832,33 +830,6 @@ V.foundation = function(){
   o.crumb = 'Shop Data Foundation'; o.body = body; return page(o);
 };
 
-/* ---------- Perfect RO ---------- */
-var PRL = {must:['Must fix','red'], review:['Review required','amber'], attn:['Needs attention','blue'], fyi:['FYI',''], ok:['Ready to bill','green']};
-var PR = [
-  {id:'48177',shop:'n',who:'Ingrid Solheim',car:'2018 Volvo XC60',adv:'Dana Pell',sold:1840,lvl:'must',f:'Labor hours sold do not match the hours on the technician\u2019s jobs',m:'6.2 h sold \u2212 4.9 h on jobs = 1.3 h not assigned to anyone'},
-  {id:'48152',shop:'n',who:'Tomas Reyes',car:'2016 Chevy Silverado',adv:'Kofi Adeyemi',sold:2675,lvl:'must',f:'Core charge on the bill with no core return recorded',m:'1 core charge billed \u00b7 0 returns logged in Parts Documents'},
-  {id:'61012',shop:'h',who:'Sam Pruitt',car:'2011 Honda Odyssey',adv:'Shay Lindqvist',sold:1496,lvl:'review',f:'Discount is larger than the advisor limit',m:'$180 off \u00f7 $1,496 sold = 12.0% \u00b7 the limit is 10%'},
-  {id:'60988',shop:'h',who:'Gus Moretti',car:'2008 GMC Sierra',adv:'Shay Lindqvist',sold:3120,lvl:'review',f:'Parts margin on one line is under the floor',m:'Part cost $412 \u00b7 sold $470 \u00b7 margin 12.3% \u00b7 floor is 35%'},
-  {id:'48185',shop:'n',who:'Noor Haddad',car:'2020 Kia Telluride',adv:'Dana Pell',sold:1320,lvl:'attn',f:'Mileage out is missing',m:'Mileage in 91,204 \u00b7 mileage out is blank'},
-  {id:'61031',shop:'h',who:'Aria Bell',car:'2021 Hyundai Tucson',adv:'Shay Lindqvist',sold:468,lvl:'fyi',f:'Inspection was attached after the estimate was sent',m:'Estimate sent 9:12 \u00b7 inspection completed 9:40'},
-  {id:'48207',shop:'n',who:'June Ashby',car:'2022 Mazda CX-5',adv:'Dana Pell',sold:128,lvl:'ok',f:'All six gates passed',m:'Nothing to fix.'}
-];
-ACT.prOpen = function(id){ S.ui.prOpen = U('prOpen','') === id ? '' : id; };
-ACT.prFix = function(id){ var r = byId(PR, id); r.lvl = 'ok'; r.f = 'Fixed just now. All six gates passed'; r.m = 'Nothing left to fix.'; toast('RO ' + id + ' is ready to bill.'); };
-V.perfectro = function(){
-  var all = fs(PR), f = U('prF','all'), open = U('prOpen','');
-  var held = all.filter(function(r){ return r.lvl === 'must'; }).length, ready = all.filter(function(r){ return r.lvl !== 'must'; }).length;
-  var rows = all.filter(function(r){ return f === 'all' || r.lvl === f; }).map(function(r){
-    return {c:'is-click', a:' data-act="prOpen" data-id="'+r.id+'"', d:[b('RO '+r.id)+sm(esc(r.who)+' \u00b7 '+esc(r.car)), esc(r.adv), money(r.sold), pill(PRL[r.lvl][0], PRL[r.lvl][1]), wr(esc(r.f)), r.lvl==='must'||r.lvl==='review' ? btn('prFix','Mark fixed','line',r.id) : ''],
-      x: open===r.id ? '<b>The arithmetic:</b> '+esc(r.m) : ''};
-  });
-  return page({crumb:'Perfect RO / Live RO Auditor', eye:'RO audit', title:'Ready to bill, or not \u2014 and why', pick:true,
-    lede:'Every open repair order run through six gates. MUST FIX keeps a car from billing; REVIEW REQUIRED asks for a second pair of eyes; NEEDS ATTENTION is worth sorting out but holds nothing; FYI is recorded and needs nothing. Every number shows its arithmetic.',
-    right:cnt(ready,'ready to bill', held?held+' held back':'', 'is-late'),
-    body:'<div class="filters"><span class="lbl">How serious</span>'+chips('prF',[['all','All'],['must','Must fix'],['review','Review required'],['attn','Needs attention'],['fyi','FYI'],['ok','Ready to bill']],'all')+'<span class="push"></span>'+btn('off','Advisor')+btn('off','Sold over')+btn('off','Order by')+'</div>' +
-      tbl(['Repair order','Advisor','Sold','Result','Finding',''], rows, 'No repair orders at this level.') + '<p class="note-line">Tap a row to see the arithmetic behind the finding.</p>'});
-};
-
 /* ---------- Parts Documents ---------- */
 var DOCS = [
   {id:1,shop:'n',doc:'Return slip \u00b7 Ridgeline Parts Supply',pg:'p. 1 of 1',why:'Return slip with no credit after 7 days',wait:'9 days',rec:'Last Monday',mine:1,flag:1},
@@ -971,35 +942,11 @@ V.dashboard = function(){
   o.body = o.body; return page(o);
 };
 
-/* ---------- Win-Back ---------- */
-var WB = [
-  {id:1,shop:'n',score:94,who:'Walt Brennigan',car:'2012 Toyota Tundra',job:'Front struts and alignment',kind:'safety',worth:1180,room:95,ago:'6 weeks ago',st:0},
-  {id:2,shop:'h',score:88,who:'Mei Tanaka',car:'2013 Lexus RX 350',job:'Timing cover reseal',kind:'came',worth:1640,room:140,ago:'3 weeks ago',st:0},
-  {id:3,shop:'n',score:81,who:'Cal Dunmore',car:'2014 Jeep Wrangler',job:'Rear brake pads and rotors',kind:'safety',worth:520,room:40,ago:'2 months ago',st:1},
-  {id:4,shop:'h',score:74,who:'Fern Castillo',car:'2018 Ford Escape',job:'Transmission fluid service',kind:'maint',worth:310,room:25,ago:'5 weeks ago',st:0},
-  {id:5,shop:'n',score:69,who:'June Ashby',car:'2022 Mazda CX-5',job:'Cabin and engine air filters',kind:'maint',worth:118,room:10,ago:'1 month ago',st:0},
-  {id:6,shop:'h',score:63,who:'Dwight Kessler',car:'2016 Ram 1500',job:'Front differential service',kind:'maint',worth:265,room:20,ago:'3 months ago',st:2}
-];
-var WBK = {safety:['Unsafe','red'], came:['Came in about it','blue'], maint:['Maintenance','']}, WBS = ['New lead','Contacted','Appointment set'];
-ACT.wbNext = function(id){ var r = byId(WB, id); r.st = Math.min(2, r.st + 1); toast(r.who + ': ' + WBS[r.st].toLowerCase() + '. It counts in this month\u2019s numbers.'); };
-V.winback = function(){
-  var all = fs(WB), f = U('wbF','all'), base = S.shop === 'all' ? [14,9,5,3] : S.shop === 'n' ? [8,5,3,2] : [6,4,2,1];
-  var c = [0,0,0]; all.forEach(function(r){ c[r.st]++; });
-  var rec = S.shop === 'all' ? [4860,2610] : S.shop === 'n' ? [3120,1690] : [1740,920];
-  return page({crumb:'Win Back & Declined Work Recovery', eye:'Follow-up queue', title:'Work they said no to, worth a call', pick:true, wide:true,
-    lede:'Every job a customer declined on a posted repair order, best call first. The score puts together who they are and the best job still open on the car. Room to deal is how much an advisor can take off and still clear the shop\u2019s profit floor, so nobody has to guess at the counter. When the work shows up on a later order the row closes itself.',
-    right:cnt(money(rec[0]),'recovered sales this month', money(rec[1])+' gross profit'),
-    body:'<div class="funnel">'+kpi('New leads',base[0]+c[0],'declined this month')+'<span class="arr">'+ic(I.arrow,16)+'</span>'+kpi('Contacted',base[1]+c[1]+c[2],'someone called')+'<span class="arr">'+ic(I.arrow,16)+'</span>'+kpi('Appointment',base[2]+c[2],'booked back in')+'<span class="arr">'+ic(I.arrow,16)+'</span>'+kpi('Jobs recovered',base[3],'on a later order','green')+'</div>' +
-      '<div class="filters"><span class="lbl">Kind of job</span>'+chips('wbF',[['all','All'],['safety','Unsafe'],['came','Came in about it'],['maint','Maintenance']],'all')+'<span class="push"></span>'+btn('off','Call-back emails')+btn('off','The month\u2019s results')+'</div>' +
-      tbl(['Score','Customer','Declined job','Worth','Room to deal','Where it is',''], all.filter(function(r){ return f === 'all' || r.kind === f; }).sort(function(a,b){ return b.score-a.score; }).map(function(r){
-        return ['<strong style="font-size:1.15rem">'+r.score+'</strong>', b(r.who)+sm(esc(r.car)+' \u00b7 '+shopName(r.shop)), wr(esc(r.job)+sm(WBK[r.kind][0]+' \u00b7 said no '+r.ago)), money(r.worth), 'up to '+money(r.room), pill(WBS[r.st], r.st===2?'green':r.st===1?'amber':''), r.st<2 ? btn('wbNext', r.st===0?'Mark contacted':'Booked an appointment','line',r.id) : '']; }), 'No declined work of this kind.')});
-};
-
 /* ---------- Profitability ---------- */
 var FIND = [
   {id:1,shop:'h',t:'Parts margin is 4 points under goal at Harbor Road',imp:2900,act:'Review the parts matrix bands between $50 and $400',who:'Shay Lindqvist'},
   {id:2,shop:'n',t:'Billed hours per technician are behind pace at Northside',imp:4100,act:'Check the tech sheet for hours assigned but not finished',who:'Dana Pell'},
-  {id:3,shop:'n',t:'Discounts are running above the advisor limit',imp:1300,act:'Go through the three largest discounts in the RO audit',who:'Alex Mercer'}
+  {id:3,shop:'n',t:'Discounts are running above the advisor limit',imp:1300,act:'Go through the three largest discounts with the advisors',who:'Alex Mercer'}
 ];
 ACT.pfTask = function(id){ var f = byId(FIND, id); f.task = 1; S.tasks.unshift({id:S.nextId++, title:f.act, sub:'From Profitability \u00b7 ' + f.t + ' \u00b7 about ' + money(f.imp) + ' this month', shop:f.shop, who:f.who, due:'Fri', dueKind:'', mine:f.who === 'Alex Mercer'}); toast('Task created for ' + f.who + '. It is on the Tasks list now.'); };
 V.profit = function(){
@@ -1043,7 +990,6 @@ V.hub = function(){
 var CMD = [
   {id:1,mod:'Loaners',v:'loaners',t:'Loaner 3 is two days overdue',since:'2 days',lvl:'hot'},
   {id:2,mod:'Workflow Board',v:'board',t:'Two cars are over the line in their stage',since:'this morning',lvl:'hot'},
-  {id:3,mod:'Perfect RO',v:'perfectro',t:'Two repair orders cannot bill until they are fixed',since:'today',lvl:'hot'},
   {id:4,mod:'Parts Documents',v:'documents',t:'A return slip has had no credit for 9 days',since:'9 days',lvl:'warm'},
   {id:5,mod:'Dashboard',v:'dashboard',t:'Car count is behind pace at Northside',since:'3 shop days',lvl:'warm'},
   {id:6,mod:'Inspections',v:'inspections',t:'Two inspections missed the standard this week',since:'yesterday',lvl:'warm'},
