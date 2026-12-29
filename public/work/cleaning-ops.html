@@ -1,0 +1,1326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cleaning Ops · example</title>
+<style>
+:root{
+  --p:#0071af; --p-dark:#005f94; --s:#2ddced; --sc:#0c3a52;
+  --b1:#ffffff; --b2:#eef3f9; --b3:#d8e3ef; --bc:#16283a;
+  --sidebar:#e3eefb;
+  --info:#00b5ff; --success:#00a96e; --warning:#ffbe00; --error:#ff5861; --accent:#00cdb7; --neutral:#2b3440;
+  --bar-h:34px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--bc);background:var(--b2);font-size:16px;line-height:1.5;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2,h3,h4,p{margin:0}
+a{color:inherit}
+.ic{width:1em;height:1em;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-0.125em}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+
+/* ---------- example bar (not part of the app) ---------- */
+.demobar{position:sticky;top:0;z-index:100;height:var(--bar-h);background:#0f172a;color:#cbd5e1;font-size:12px;display:grid;grid-template-columns:1fr auto 1fr;grid-template-areas:"l c r";align-items:center;gap:12px;padding:0 14px;border-bottom:2px solid var(--s)}
+.demobar a{grid-area:l;color:#fff;text-decoration:none;font-weight:600;white-space:nowrap}
+.demobar a:hover{text-decoration:underline}
+.demobar .c{grid-area:c;text-align:center;white-space:nowrap}
+.demobar .r{grid-area:r;text-align:right;white-space:nowrap;color:#94a3b8}
+.demobar .r b{color:#fff;font-weight:600}
+
+/* ---------- app shell ---------- */
+.app{display:flex;min-height:calc(100vh - var(--bar-h))}
+.sidebar{width:256px;flex:none;background:var(--sidebar);border-right:1px solid var(--b3);display:flex;flex-direction:column;position:sticky;top:var(--bar-h);height:calc(100vh - var(--bar-h));overflow-y:auto}
+.side-head{padding:16px;border-bottom:1px solid var(--b3)}
+.wordmark{display:flex;align-items:center;gap:8px;font-weight:800;font-size:20px;color:var(--p);letter-spacing:-.01em;line-height:1}
+.wordmark svg{width:26px;height:26px;flex:none}
+.side-email{font-size:12px;opacity:.6;margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.menu{list-style:none;margin:0;padding:12px;display:flex;flex-direction:column;gap:2px}
+.menu-label{font-size:11px;text-transform:uppercase;letter-spacing:.06em;opacity:.55;font-weight:700;padding:14px 16px 4px}
+.menu button{width:100%;display:flex;align-items:center;gap:12px;border:0;background:transparent;padding:8px 16px;border-radius:8px;font-size:14px;text-align:left;color:var(--bc)}
+.menu button:hover{background:rgba(0,113,175,.10)}
+.menu button.active{background:var(--p);color:#fff;font-weight:600}
+.menu button .ic{width:16px;height:16px}
+.menu .count{margin-left:auto}
+.side-foot{margin-top:auto;padding:16px;border-top:1px solid var(--b3)}
+.content{flex:1;min-width:0}
+.navbar{display:none;align-items:center;gap:8px;background:var(--b1);box-shadow:0 1px 2px rgba(0,0,0,.08);padding:8px;min-height:56px}
+.navbar .wordmark{font-size:17px}
+.navbar .wordmark svg{width:22px;height:22px}
+main{padding:24px}
+.overlay{display:none}
+
+/* ---------- pieces ---------- */
+.row{display:flex;align-items:center}
+.between{justify-content:space-between}
+.wrap{flex-wrap:wrap}
+.gap1{gap:4px}.gap2{gap:8px}.gap3{gap:12px}
+.mb2{margin-bottom:8px}.mb3{margin-bottom:12px}.mb4{margin-bottom:16px}.mb6{margin-bottom:24px}.mt4{margin-top:16px}
+.ml-auto{margin-left:auto}
+.dim{opacity:.6}
+.trunc{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.h-page{font-size:24px;font-weight:700;line-height:1.3}
+.sm{font-size:14px}.xs{font-size:12px}
+.b{font-weight:600}
+.right{text-align:right}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:48px;padding:0 16px;border-radius:8px;border:1px solid var(--b3);background:var(--b2);font-weight:600;font-size:14px;line-height:1;white-space:nowrap;text-decoration:none;color:var(--bc);transition:background .15s,border-color .15s,transform .05s}
+.btn:hover{background:var(--b3)}
+.btn:active{transform:scale(.97)}
+.btn-sm{height:32px;padding:0 12px;font-size:14px}
+.btn-xs{height:24px;padding:0 8px;font-size:12px}
+.btn-lg{height:60px;font-size:18px;padding:0 24px}
+.btn-block{width:100%}
+.btn-square{width:44px;padding:0;height:44px}
+.btn-primary{background:var(--p);border-color:var(--p);color:#fff}
+.btn-primary:hover{background:var(--p-dark);border-color:var(--p-dark)}
+.btn-accent{background:var(--accent);border-color:var(--accent);color:#00100d}
+.btn-accent:hover{background:#00b8a4;border-color:#00b8a4}
+.btn-warning{background:var(--warning);border-color:var(--warning);color:#161100}
+.btn-warning:hover{background:#e6ab00;border-color:#e6ab00}
+.btn-success{background:var(--success);border-color:var(--success);color:#fff}
+.btn-success:hover{background:#00935f;border-color:#00935f}
+.btn-ghost{background:transparent;border-color:transparent}
+.btn-ghost:hover{background:rgba(22,40,58,.08)}
+.btn-outline{background:transparent;border-color:var(--bc)}
+.btn-outline:hover{background:var(--bc);color:#fff}
+.btn-outline.btn-primary{color:var(--p);border-color:var(--p);background:transparent}
+.btn-outline.btn-primary:hover{background:var(--p);color:#fff}
+.join{display:inline-flex}
+.join .btn{border-radius:0}
+.join .btn:first-child{border-radius:8px 0 0 8px}
+.join .btn:last-child{border-radius:0 8px 8px 0;margin-left:-1px}
+
+.badge{display:inline-flex;align-items:center;justify-content:center;height:20px;padding:0 9px;border-radius:999px;font-size:14px;line-height:1;border:1px solid var(--b3);background:var(--b1);white-space:nowrap}
+.badge-lg{height:24px;font-size:16px;padding:0 12px}
+.badge-sm{height:16px;font-size:12px;padding:0 7px}
+.badge-xs{height:12px;font-size:10px;padding:0 5px;line-height:12px}
+.badge-info{background:var(--info);border-color:var(--info);color:#000}
+.badge-success{background:var(--success);border-color:var(--success);color:#fff}
+.badge-warning{background:var(--warning);border-color:var(--warning);color:#161100}
+.badge-error{background:var(--error);border-color:var(--error);color:#1a0003}
+.badge-primary{background:var(--p);border-color:var(--p);color:#fff}
+.badge-ghost{background:#dde6f0;border-color:#dde6f0}
+.badge-outline{background:transparent;border-color:currentColor}
+
+.card{background:var(--b1);border-radius:16px;box-shadow:0 1px 3px rgba(0,0,0,.1),0 1px 2px rgba(0,0,0,.06)}
+.card-body{padding:32px;display:flex;flex-direction:column;gap:8px}
+.card-title{font-size:16px;font-weight:600}
+.alert{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;border-radius:16px;background:var(--b2);border:1px solid var(--b3);font-size:14px}
+.alert .ic{width:18px;height:18px;margin-top:1px}
+.alert-success{background:var(--success);border-color:var(--success);color:#fff}
+.alert-info{background:#d9f3ff;border-color:#a9e4ff}
+.input,.select,.textarea{width:100%;border:1px solid #c3d0de;border-radius:8px;background:var(--b1);padding:0 12px;height:48px;font-size:16px}
+.textarea{height:auto;padding:10px 12px;resize:vertical;line-height:1.4}
+.input-sm,.select-sm{height:32px;font-size:14px}
+.select{width:auto;padding-right:28px}
+.input:focus,.select:focus,.textarea:focus{outline:2px solid rgba(0,113,175,.35);outline-offset:1px;border-color:var(--p)}
+.label{display:block;font-size:14px;padding:6px 2px}
+table{border-collapse:collapse;width:100%}
+.table th{font-size:12px;font-weight:700;opacity:.65;text-align:left;padding:8px 12px;white-space:nowrap}
+.table td{padding:8px 12px;font-size:14px;border-top:1px solid var(--b2);vertical-align:top}
+.table tfoot td{border-top:1px solid var(--b2)}
+.table .right{text-align:right}
+
+/* ---------- owner schedule ---------- */
+.sched-card{overflow-x:auto}
+.grid{display:grid;grid-template-columns:150px repeat(7,minmax(112px,1fr));border-bottom:1px solid var(--b3)}
+.grid.head{background:rgba(238,243,249,.6)}
+.grid.open{background:rgba(255,190,0,.06)}
+.grid > div{min-width:0}
+.cell{padding:8px;border-left:1px solid var(--b3);display:flex;flex-direction:column;gap:4px;min-height:64px}
+.cell.today{background:rgba(0,113,175,.05)}
+.dayhead{padding:8px;text-align:center;border-left:1px solid var(--b3)}
+.dayhead.today{background:rgba(0,113,175,.1)}
+.dayhead .d{font-size:12px;opacity:.6;text-transform:uppercase}
+.dayhead .n{font-weight:700;font-size:18px;line-height:1}
+.who{padding:12px;display:flex;align-items:center;gap:8px;position:sticky;left:0;background:var(--b1);z-index:2}
+.grid.head .who{background:#f4f7fb;font-size:12px;text-transform:uppercase;opacity:1;color:rgba(22,40,58,.5);font-weight:600}
+.grid.open .who{background:#fffbee;font-size:14px;font-weight:600}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;flex:none}
+.jcard{display:block;width:100%;text-align:left;border:0;border-left:3px solid #999;border-radius:4px;padding:4px 8px;font-size:11px;line-height:1.3;box-shadow:0 1px 2px rgba(0,0,0,.06);color:var(--bc)}
+.jcard:hover{box-shadow:0 2px 6px rgba(0,0,0,.16)}
+.jcard.flash{animation:flash 1.4s ease-out}
+@keyframes flash{0%{outline:2px solid var(--s);outline-offset:2px}100%{outline:2px solid transparent;outline-offset:2px}}
+.jcard .name{font-weight:600}
+.jcard .tiny{font-size:10px}
+.jcard .ic{width:10px;height:10px}
+.clockline{font-size:10px;margin-top:2px;display:flex;align-items:center;gap:4px;color:#b45309}
+.clockdot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#f59e0b;flex:none}
+.addbtn{display:flex;align-items:center;justify-content:center;gap:4px;font-size:11px;padding:3px 0;border-radius:4px;border:1px dashed var(--b3);background:transparent;color:rgba(22,40,58,.5);width:100%}
+.addbtn:hover{border-color:var(--p);color:var(--p);background:rgba(0,113,175,.05)}
+.addbtn .ic{width:10px;height:10px}
+.block{font-size:10px;text-transform:uppercase;letter-spacing:.04em;font-weight:600;border-radius:4px;text-align:center;padding:4px 0;background:rgba(216,227,239,.7);color:rgba(22,40,58,.7)}
+.block.pending{background:transparent;border:1px dashed var(--warning);color:#b98900}
+.block.unavail{font-size:9px;font-weight:400;background:var(--b2);color:rgba(22,40,58,.5);padding:2px 0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:12px;opacity:.8;margin-top:10px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+
+/* ---------- cleaner phone ---------- */
+.phone-wrap{display:flex;gap:40px;align-items:flex-start;justify-content:center}
+.phone-aside{max-width:300px;padding-top:28px}
+.phone-aside h2{font-size:22px;font-weight:700;margin-bottom:6px}
+.phone-aside ol{padding-left:20px;margin:12px 0 0;font-size:14px;display:flex;flex-direction:column;gap:6px}
+.phone{width:398px;flex:none;height:min(790px,calc(100vh - var(--bar-h) - 48px));border:12px solid #101c29;border-radius:48px;background:var(--b2);overflow:hidden;display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(16,28,41,.28),0 0 0 2px #2b3b4e}
+.phone-status{height:34px;flex:none;background:var(--b1);display:flex;align-items:center;justify-content:space-between;padding:0 26px;font-size:13px;font-weight:600;position:relative}
+.phone-status:after{content:"";position:absolute;left:50%;top:7px;width:92px;height:22px;margin-left:-46px;border-radius:12px;background:#101c29}
+.phone-status .sig{display:flex;gap:5px;align-items:center}
+.phone-status .ic{width:15px;height:15px}
+.phone-nav{display:flex;flex:none}
+.phone-screen{flex:1;overflow-y:auto;padding:16px;-webkit-overflow-scrolling:touch}
+.stack{display:flex;flex-direction:column;gap:12px}
+.stack4{display:flex;flex-direction:column;gap:16px}
+.phone-screen .card-body{padding:16px}
+.daycard.today{box-shadow:0 0 0 2px var(--p),0 1px 3px rgba(0,0,0,.1)}
+.joblink{display:block;width:100%;text-align:left;background:var(--b1);border:1px solid var(--b3);border-radius:6px;padding:12px}
+.joblink:hover{background:var(--b2)}
+.dl{font-size:14px;display:flex;flex-direction:column;gap:8px;margin:0}
+.dl div{margin:0}
+.dl dt{display:inline;opacity:.6}
+.dl dd{display:inline;margin:0}
+.link{color:var(--p);text-decoration:underline;background:none;border:0;padding:0;font-size:inherit}
+.check{position:relative;display:flex;align-items:flex-start;gap:12px;padding:10px 4px;border-top:1px solid var(--b2);font-size:15px;cursor:pointer;user-select:none;-webkit-user-select:none}
+.check:first-of-type{border-top:0}
+.check input{position:absolute;left:4px;top:10px;width:24px;height:24px;margin:0;opacity:0;pointer-events:none}
+.check .box{width:24px;height:24px;flex:none;border:2px solid #9fb2c6;border-radius:6px;display:flex;align-items:center;justify-content:center;color:transparent;transition:background .12s,border-color .12s}
+.check .box .ic{width:16px;height:16px;stroke-width:3}
+.check input:checked + .box{background:var(--p);border-color:var(--p);color:#fff}
+.check input:checked ~ .txt{opacity:.5;text-decoration:line-through}
+.check input:focus-visible + .box{outline:2px solid rgba(0,113,175,.4);outline-offset:2px}
+.progress{height:8px;border-radius:999px;background:var(--b2);overflow:hidden}
+.progress i{display:block;height:100%;background:var(--success);border-radius:999px;transition:width .2s}
+.timer{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.01em;line-height:1.1}
+.card.warn{background:#fff7dc}
+.card.done{background:#e0f5ec}
+.card.soft{background:var(--b2);box-shadow:none;border:1px solid var(--b3)}
+
+/* ---------- messages ---------- */
+.msg-layout{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.col-list{grid-column:span 1;display:flex;flex-direction:column;height:calc(100vh - var(--bar-h) - 226px);min-height:420px}
+.col-thread{grid-column:span 2;min-width:0;display:flex;flex-direction:column;height:calc(100vh - var(--bar-h) - 226px);min-height:420px;padding:12px}
+.list-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 16px;border-bottom:1px solid var(--b2)}
+.search{display:flex;align-items:center;gap:8px;border:1px solid #c3d0de;border-radius:8px;height:32px;padding:0 10px;margin:12px 12px 0;font-size:14px}
+.search input{border:0;outline:0;background:transparent;flex:1;min-width:0;font-size:14px}
+.search .ic{opacity:.4}
+.convs{list-style:none;margin:0;padding:8px;overflow-y:auto;flex:1;min-height:0;display:flex;flex-direction:column;gap:2px}
+.conv{width:100%;border:0;background:transparent;text-align:left;border-radius:8px;padding:8px 12px;display:flex;flex-direction:column;min-width:0}
+.conv:hover,.conv.active{background:#eaf3fb}
+.conv .top{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.conv .nm{display:flex;align-items:center;gap:6px;min-width:0;font-size:14px;font-weight:500}
+.conv.unread .nm{font-weight:700}
+.udot{width:8px;height:8px;border-radius:50%;background:var(--p);flex:none}
+.thread-head{display:flex;align-items:center;gap:10px;padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid var(--b2)}
+.msg-back{display:none;align-items:center;gap:4px;border:0;background:none;color:var(--p);font-weight:600;font-size:14px;padding:6px 4px}
+.thread-scroll{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:4px;padding:8px 4px}
+.divider{display:flex;align-items:center;gap:12px;font-size:12px;opacity:.55;margin:8px 0}
+.divider:before,.divider:after{content:"";flex:1;height:1px;background:var(--b3)}
+.chat{display:flex;flex-direction:column;align-items:flex-start;padding:2px 0}
+.chat.end{align-items:flex-end}
+.bubble{max-width:min(80%,460px);padding:8px 16px;border-radius:16px;background:var(--neutral);color:#d7dde4;font-size:15px;line-height:1.4;white-space:pre-line;overflow-wrap:anywhere;border-bottom-left-radius:2px}
+.chat.end .bubble{background:var(--p);color:#fff;border-bottom-left-radius:16px;border-bottom-right-radius:2px}
+.chat .foot{font-size:12px;opacity:.5;margin-top:2px;padding:0 2px}
+.chat.new .bubble{animation:pop .25s ease-out}
+@keyframes pop{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+.compose{margin-top:12px;flex:none}
+.reply{display:flex;gap:8px;align-items:flex-end}
+.reply .textarea{flex:1;min-height:48px;height:48px;resize:none;padding:12px}
+
+/* ---------- financials and phone ---------- */
+.tabs{display:inline-flex;max-width:100%;background:var(--b3);border-radius:10px;padding:4px;gap:2px}
+.tab{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 14px;border:0;border-radius:7px;background:transparent;font-size:14px;white-space:nowrap;color:var(--bc)}
+.tab:hover{background:rgba(255,255,255,.55)}
+.tab.tab-active,.tab.tab-active:hover{background:var(--p);color:#fff}
+.tab .ic{width:14px;height:14px}
+.stats{display:grid;gap:16px;margin-bottom:24px}
+.stats.c4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.stats.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.stat.span2{grid-column:span 2}
+.stat{background:var(--b1);border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.1),0 1px 2px rgba(0,0,0,.06);padding:16px 24px;min-width:0}
+.stat-title{font-size:14px;opacity:.6}
+.stat-value{font-size:clamp(24px,2.6vw,36px);font-weight:800;line-height:1.2;white-space:nowrap;font-variant-numeric:tabular-nums}
+.stat-desc{font-size:12px;opacity:.6}
+.t-primary{color:var(--p)}.t-success{color:var(--success)}.t-warning{color:#c99400}.t-error{color:var(--error)}
+.fin .card-body{padding:24px}
+.fin .card-title{margin-bottom:4px}
+.stmt td{padding:6px 12px}
+.stmt .sect td{font-size:12px;text-transform:uppercase;letter-spacing:.03em;opacity:.5;border-top:0;padding-top:16px}
+.stmt .sect:first-child td{padding-top:6px}
+.stmt .sect .link{text-transform:none;letter-spacing:0}
+.stmt .pl td:first-child{padding-left:24px}
+.stmt .tot td{font-weight:600;border-top:1px solid var(--b3)}
+.stmt .net td{font-size:18px;font-weight:700;border-top:2px solid var(--b3);padding-top:10px}
+.memo{display:flex;justify-content:space-between;gap:12px;font-size:14px}
+.memo.line{border-top:1px solid var(--b3);padding-top:10px;margin-top:12px}
+.zebra tbody tr:nth-child(even){background:#f6f9fc}
+.nowrap{white-space:nowrap}
+.money-in{display:flex;align-items:center;gap:4px;border:1px solid #c3d0de;border-radius:8px;height:32px;padding:0 10px;font-size:14px;max-width:176px;background:var(--b1)}
+.money-in input{border:0;outline:0;background:transparent;min-width:0;width:100%;font-size:14px}
+.card.pinned{border-left:4px solid var(--warning)}
+.quick{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;align-items:end}
+.quick .select{width:100%}
+.calls{list-style:none;margin:0;padding:8px}
+.call{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px;border-radius:8px;min-width:0}
+.call:hover{background:#eaf3fb}
+.call .who2{display:flex;align-items:center;gap:12px;min-width:0}
+.call .who2 > div{display:flex;flex-direction:column;min-width:0}
+.call .dir{width:20px;height:16px}
+.call .nm{font-weight:500;border:0;background:none;padding:0;text-align:left;font-size:16px;color:var(--bc)}
+button.nm:hover{text-decoration:underline}
+.call .end{display:flex;align-items:center;gap:12px;flex:none}
+
+/* ---------- modal and toast ---------- */
+.modal{position:fixed;inset:0;z-index:200;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+.modal-box{background:var(--b1);border-radius:16px;padding:24px;width:100%;max-width:440px;box-shadow:0 25px 50px rgba(0,0,0,.25);max-height:calc(100vh - 80px);overflow-y:auto}
+.modal-box h3{font-size:18px;font-weight:700;margin-bottom:8px}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);z-index:300;background:var(--neutral);color:#fff;font-size:14px;padding:10px 16px;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:calc(100vw - 32px);text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+[hidden]{display:none !important}
+.narrow{display:none}
+
+/* ---------- narrow screens ---------- */
+@media (max-width:1023px){
+  .sidebar{position:fixed;left:0;top:var(--bar-h);z-index:60;transform:translateX(-100%);transition:transform .2s;box-shadow:none}
+  .app.drawer-open .sidebar{transform:none;box-shadow:0 0 40px rgba(0,0,0,.3)}
+  .app.drawer-open .overlay{display:block;position:fixed;inset:var(--bar-h) 0 0 0;background:rgba(15,23,42,.4);z-index:50;border:0;width:100%}
+  .navbar{display:flex}
+  main{padding:16px}
+  .phone-wrap{display:block}
+  .phone-aside,.phone-status,.phone-nav{display:none}
+  .phone{width:auto;height:auto;border:0;border-radius:0;box-shadow:none;overflow:visible;background:transparent;display:block}
+  .phone-screen{padding:0;overflow:visible}
+  .card-body{padding:16px}
+}
+@media (max-width:767px){
+  .msg-layout{grid-template-columns:minmax(0,1fr)}
+  .col-list,.col-thread{grid-column:1 / -1;height:calc(100vh - var(--bar-h) - 256px);min-height:380px}
+  .msg-layout[data-detail="closed"] .col-thread{display:none}
+  .msg-layout[data-detail="open"] .col-list{display:none}
+  .msg-page[data-detail="open"] .msg-head{display:none}
+  .msg-page[data-detail="open"] .col-thread{height:calc(100vh - var(--bar-h) - 56px - 32px)}
+  .msg-back{display:inline-flex}
+  .grid{grid-template-columns:112px repeat(7,minmax(118px,1fr));min-width:938px}
+  .who{padding:8px}
+  .h-page{font-size:22px}
+  .wide{display:none}
+  .narrow{display:block}
+  .table th,.table td{padding:8px}
+  .stats.c4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stats.c3{grid-template-columns:minmax(0,1fr)}
+  .stat.span2{grid-column:auto}
+  .stat{padding:12px 16px}
+  .fin .card-body{padding:16px}
+  .stmt td{padding:6px 8px}
+  .stmt .pl td:first-child{padding-left:16px}
+  .quick{grid-template-columns:minmax(0,1fr)}
+  .call{padding:8px}
+  .call .end{flex-direction:column-reverse;align-items:flex-end;gap:2px}
+}
+@media (max-width:640px){
+  :root{--bar-h:48px}
+  .demobar{grid-template-columns:1fr 1fr;grid-template-areas:"l r" "c c";gap:0 8px;padding:5px 10px;font-size:11px;align-content:center}
+  .demobar .c{font-size:11px;color:#e2e8f0}
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-calweek" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7 15h10"/></symbol>
+    <symbol id="i-calcheck" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M9 15.5l2 2 4-4"/></symbol>
+    <symbol id="i-invoice" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M12 11v7M14.2 12.6c-.5-.6-1.3-.9-2.2-.9-1.2 0-2.1.6-2.1 1.5 0 2 4.4.9 4.4 3 0 .9-1 1.6-2.3 1.6-1 0-1.9-.4-2.4-1"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><rect x="9" y="9" width="6" height="6" rx="1"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-checkcircle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16 9.8"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+    <symbol id="i-arrowleft" viewBox="0 0 24 24"><path d="M20 12H5M11 6l-6 6 6 6"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-wand" viewBox="0 0 24 24"><path d="M4 20L15 9M13 7l4 4M18 3v3M16.5 4.5h3M7 4v2M6 5h2M19 13v2M18 14h2"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></symbol>
+    <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M17 3l3 3-3 3M4 11V9a3 3 0 0 1 3-3h13M7 21l-3-3 3-3M20 13v2a3 3 0 0 1-3 3H4"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5M16 5.2a3.2 3.2 0 0 1 0 5.8M17.5 14.8c2.1.6 3.5 2.4 3.5 5.2"/></symbol>
+    <symbol id="i-plane" viewBox="0 0 24 24"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/></symbol>
+    <symbol id="i-pdf" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 17v-4M9 13h1.2a1.2 1.2 0 0 1 0 2.4H9M13 13v4M13 13c1.6 0 2.2.8 2.2 2s-.6 2-2.2 2"/></symbol>
+    <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l1-4L16.5 4.5l3 3L8 19z"/><path d="M14 7l3 3"/></symbol>
+    <symbol id="i-card" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10.5h18M7 15h3"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></symbol>
+    <symbol id="i-compose" viewBox="0 0 24 24"><path d="M11 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-5"/><path d="M18.5 3.5l2 2L12 14l-3 1 1-3z"/></symbol>
+    <symbol id="i-bars" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-signout" viewBox="0 0 24 24"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M15 8l4 4-4 4M19 12H9"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 4L3 11l7 3 3 7z"/></symbol>
+    <symbol id="i-signal" viewBox="0 0 24 24"><path d="M4 19v-3M9 19v-6M14 19v-9M19 19V6"/></symbol>
+    <symbol id="i-battery" viewBox="0 0 24 24"><rect x="2" y="8" width="17" height="9" rx="2"/><path d="M22 11v3"/><rect x="4.5" y="10.5" width="9" height="4" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-pie" viewBox="0 0 24 24"><path d="M11 4.1A8.5 8.5 0 1 0 19.9 13H11z"/><path d="M15 3.5A8.5 8.5 0 0 1 20.5 9H15z"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></symbol>
+    <symbol id="i-sparkle" viewBox="0 0 24 24"><path fill="#2ddced" stroke="none" d="M11 2l2.2 6.3L19.5 10l-6.3 2.2L11 18.5l-2.2-6.3L2.5 10l6.3-1.7z"/><path fill="#0071af" stroke="none" d="M18.5 14.5l1.1 2.9 2.9 1.1-2.9 1.1-1.1 2.9-1.1-2.9-2.9-1.1 2.9-1.1z"/></symbol>
+  </defs>
+</svg>
+
+<div class="demobar">
+  <a href="/work">← All examples</a>
+  <div class="c">Cleaning Ops · example with sample data</div>
+  <div class="r">Built by <b>SaaSless Forge</b></div>
+</div>
+
+<div class="app" id="app">
+  <button class="overlay" data-act="drawer" aria-label="Close menu"></button>
+  <aside class="sidebar">
+    <div class="side-head">
+      <div class="wordmark"><svg><use href="#i-sparkle"/></svg>Cleaning Ops</div>
+      <p class="side-email">owner@cleaningops.example</p>
+    </div>
+    <ul class="menu" id="menu">
+      <li><button data-act="nav" data-view="schedule"><svg class="ic"><use href="#i-calweek"/></svg>Schedule</button></li>
+      <li><button data-act="nav" data-view="financials"><svg class="ic"><use href="#i-pie"/></svg>Financials</button></li>
+      <li><button data-act="nav" data-view="invoices"><svg class="ic"><use href="#i-invoice"/></svg>Invoices</button></li>
+      <li><button data-act="nav" data-view="phone"><svg class="ic"><use href="#i-phone"/></svg>Phone</button></li>
+      <li><button data-act="nav" data-view="messages"><svg class="ic"><use href="#i-chat"/></svg>Messages<span class="badge badge-sm badge-primary count" id="unreadCount"></span></button></li>
+      <li class="menu-label">What a cleaner sees</li>
+      <li><button data-act="nav" data-view="my"><svg class="ic"><use href="#i-calcheck"/></svg>My Schedule</button></li>
+    </ul>
+    <div class="side-foot">
+      <button class="btn btn-ghost btn-sm btn-block" style="justify-content:flex-start" data-act="noop"><svg class="ic"><use href="#i-signout"/></svg> Sign Out</button>
+    </div>
+  </aside>
+  <div class="content">
+    <div class="navbar">
+      <button class="btn btn-square btn-ghost" data-act="drawer" aria-label="Open menu"><svg class="ic" style="width:20px;height:20px"><use href="#i-bars"/></svg></button>
+      <div class="wordmark"><svg><use href="#i-sparkle"/></svg>Cleaning Ops</div>
+    </div>
+    <main id="main"></main>
+  </div>
+</div>
+
+<div id="modal" class="modal" hidden></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- small helpers ---------- */
+  var NOW = new Date();
+  var MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var DOW = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  var DOWL = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+  var todayIdx = (NOW.getDay() + 6) % 7;
+  var today0 = new Date(NOW.getFullYear(), NOW.getMonth(), NOW.getDate());
+  function addDays(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
+  function addMin(d, n) { return new Date(d.getTime() + n * 60000); }
+  var weekStart = addDays(today0, -todayIdx);
+  var weekEnd = addDays(weekStart, 6);
+  function md(d) { return MON[d.getMonth()] + ' ' + d.getDate(); }
+  function mdy(d) { return md(d) + ', ' + d.getFullYear(); }
+  function clock(d) { var h = d.getHours(), m = d.getMinutes(); var ap = h < 12 ? 'AM' : 'PM'; h = h % 12 || 12; return h + ':' + (m < 10 ? '0' : '') + m + ' ' + ap; }
+  function shortTime(d) { return clock(d).replace(':00', '').replace(' AM', 'am').replace(' PM', 'pm'); }
+  function round30(d) { var r = new Date(d.getTime()); r.setMinutes(Math.round(r.getMinutes() / 30) * 30, 0, 0); return r; }
+  function dur(min) { min = Math.round(min); if (min < 1) return 'under a minute'; var h = Math.floor(min / 60), m = min % 60; return (h ? h + ' hr' : '') + (h && m ? ' ' : '') + (m ? m + ' min' : ''); }
+  function ago(min) {
+    if (min < 1) return 'less than a minute';
+    if (min < 2) return '1 minute';
+    if (min < 45) return Math.round(min) + ' minutes';
+    if (min < 90) return 'about 1 hour';
+    if (min < 1440) return 'about ' + Math.round(min / 60) + ' hours';
+    if (min < 2880) return '1 day';
+    return Math.round(min / 1440) + ' days';
+  }
+  function money(n) { return '$' + n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function hrsText(n) { return String(parseFloat(n.toFixed(2))); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function ic(n, style) { return '<svg class="ic"' + (style ? ' style="' + style + '"' : '') + ' aria-hidden="true"><use href="#i-' + n + '"/></svg>'; }
+  function first(name) { return name.split(' ')[0]; }
+  function sentence(a) { if (a.length < 2) return a.join(''); if (a.length === 2) return a[0] + ' and ' + a[1]; return a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
+  function $(sel, root) { return (root || document).querySelector(sel); }
+
+  /* ---------- invented sample data ---------- */
+  var cleaners = {
+    p: { id: 'p', name: 'Poppy Winterbourne', color: '#0ea5e9' },
+    d: { id: 'd', name: 'Dex Larkspur', color: '#8b5cf6' },
+    n: { id: 'n', name: 'Nell Fairweather', color: '#f97316' },
+    t: { id: 't', name: 'Tobias Greenleaf', color: '#10b981' }
+  };
+  var cleanerOrder = ['p', 'd', 'n', 't'];
+  var ME = 'p';
+
+  var defaultChecklist = ['Dust all surfaces', 'Vacuum every room', 'Mop hard floors', 'Clean bathrooms', 'Wipe kitchen counters', 'Empty the bins'];
+  var clients = {
+    c1: { name: 'Marigold Featherstone', address: '14 Example Lane', city: 'Sampleton', phone: '(555) 010-0142', pets: 'One cat called Biscuit. Keep the laundry room door shut.',
+      notes: 'Key is in the lockbox by the side gate.\nShoes off inside please.',
+      checklist: ['Kitchen: counters, sink and stove top', 'Kitchen: wipe cabinet fronts', 'Bathrooms: showers, toilets and mirrors', 'Dust the living room shelves', 'Vacuum all carpets', 'Mop the kitchen and entry', 'Empty all bins'] },
+    c2: { name: 'Barnaby Quill', address: '220 Placeholder Road', city: 'Sampleton', phone: '(555) 010-0155', pets: 'Friendly dog called Waffles. He stays in the yard.',
+      notes: 'Ring the bell twice, Barnaby works from the back office.\nPlease use the green cloths on the piano.',
+      checklist: ['Kitchen: counters, sink and stove top', 'Kitchen: inside of the microwave', 'Main bathroom: tub, toilet and mirror', 'Guest bathroom: sink and toilet', 'Dust the piano with a green cloth', 'Vacuum the stairs and hallway', 'Mop the kitchen floor', 'Change the bed sheets in the main bedroom', 'Take the recycling out to the blue bin'] },
+    c3: { name: 'Juniper Applewhite', address: '7 Demo Court', city: 'Fernwick', phone: '(555) 010-0163', pets: '',
+      notes: 'First clean for this client. Take a little extra time on the kitchen.',
+      checklist: ['Kitchen: deep clean the counters and sink', 'Kitchen: wipe the fridge shelves', 'Bathroom: shower glass and tiles', 'Dust the window sills', 'Vacuum and mop every room', 'Empty all bins'] },
+    c4: { name: 'Otis Thimble', address: '31 Sample Street', city: 'Fernwick', phone: '(555) 010-0118' },
+    c5: { name: 'Clementine Brambleby', address: '5 Mockup Way', city: 'Sampleton', phone: '(555) 010-0127' },
+    c6: { name: 'Percival Dunmore', address: '88 Fictional Drive', city: 'Fernwick', phone: '(555) 010-0131' },
+    c7: { name: 'Winifred Pobblewick', address: '9 Pretend Place', city: 'Sampleton', phone: '(555) 010-0136' },
+    c8: { name: 'Thaddeus Pennywhistle', address: '46 Storybook Avenue', city: 'Fernwick', phone: '(555) 010-0149' },
+    c9: { name: 'Fernwick Book Nook', address: '2 Imaginary Square', city: 'Fernwick', phone: '(555) 010-0170' },
+    c10: { name: 'Ophelia Starling', address: '63 Makebelieve Road', city: 'Sampleton', phone: '(555) 010-0184' },
+    c11: { name: 'Horatio Fizzlewick', address: '17 Sample Street', city: 'Fernwick', phone: '(555) 010-0191' },
+    c12: { name: 'Beatrix Thistledown', address: '8 Example Lane', city: 'Sampleton', phone: '(555) 010-0102' },
+    c13: { name: 'Leopold Crumpet', address: '51 Placeholder Road', city: 'Sampleton', phone: '(555) 010-0109' },
+    c14: { name: 'Dorothea Plumtree', address: '24 Demo Court', city: 'Fernwick', phone: '(555) 010-0113' },
+    c15: { name: 'Ignatius Bellweather', address: '70 Mockup Way', city: 'Sampleton', phone: '(555) 010-0121' }
+  };
+
+  var jobs = [], jobSeq = 0, billCycle = ['paid', 'sent', 'none'];
+  function J(o) {
+    o.id = 'j' + (++jobSeq);
+    o.helpers = o.helpers || [];
+    o.ticks = o.ticks || {};
+    if (!o.status) {
+      if (o.day < todayIdx) { o.status = 'completed'; o.worked = Math.round(o.hrs * 60) - (jobSeq % 3) * 6; o.bill = billCycle[jobSeq % 3]; }
+      else { o.status = 'scheduled'; }
+    }
+    jobs.push(o);
+    return o;
+  }
+  function jobById(id) { for (var i = 0; i < jobs.length; i++) if (jobs[i].id === id) return jobs[i]; return null; }
+
+  /* The cleaner's three cleans today. Times follow the clock so the example
+     reads sensibly whenever it is opened. */
+  var bIn = addMin(NOW, -38), bSched = round30(bIn);
+  var aSched = addMin(bSched, -150), sevenAm = new Date(NOW.getFullYear(), NOW.getMonth(), NOW.getDate(), 7, 0);
+  if (aSched < sevenAm && bSched > sevenAm) aSched = sevenAm;
+  var jobA = J({ client: 'c1', day: todayIdx, time: shortTime(aSched), hrs: 2, lead: 'p', rec: 'Weekly', status: 'completed', worked: 128, actual: '2.13', bill: 'none', ticks: { 0: 1, 1: 1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 1 } });
+  var jobB = J({ client: 'c2', day: todayIdx, time: shortTime(bSched), hrs: 2.5, lead: 'p', helpers: ['t'], trainee: 't', rec: 'Weekly', status: 'in_progress', clockIn: bIn, ticks: { 0: 1, 1: 1, 2: 1 } });
+  var jobC = J({ client: 'c3', day: todayIdx, time: shortTime(addMin(bSched, 180)), hrs: 2, lead: 'p', rec: null, firstTime: true, status: 'scheduled' });
+
+  var rota = ['c11', 'c13', 'c14', 'c15', 'c12'];
+  for (var d0 = 0; d0 < 5; d0++) { if (d0 !== todayIdx) J({ client: rota[d0], day: d0, time: '9am', hrs: 3, lead: 'p', rec: d0 % 2 ? 'Every 2 weeks' : 'Weekly' }); }
+  J({ client: 'c4', day: 0, time: '10am', hrs: 2, lead: 'd', rec: 'Weekly' });
+  J({ client: 'c6', day: 1, time: '9am', hrs: 3, lead: 'd', rec: 'Every 2 weeks' });
+  J({ client: 'c9', day: 2, time: '8am', hrs: 1.5, lead: 'd', rec: 'Weekly' });
+  J({ client: 'c7', day: 3, time: '1pm', hrs: 2.5, lead: 'd', rec: null });
+  J({ client: 'c4', day: 4, time: '10am', hrs: 2, lead: 'd', rec: 'Weekly', hidden: true });
+  J({ client: 'c10', day: 0, time: '9am', hrs: 2.5, lead: 'n', rec: 'Weekly' });
+  J({ client: 'c8', day: 1, time: '12pm', hrs: 2, lead: 'n', rec: 'Weekly' });
+  J({ client: 'c10', day: 3, time: '9am', hrs: 2.5, lead: 'n', rec: 'Weekly', hidden: true });
+  J({ client: 'c5', day: 4, time: '11am', hrs: 3, lead: 'n', helpers: ['t'], rec: 'Every 2 weeks' });
+  J({ client: 'c7', day: 0, time: '9:30am', hrs: 2, lead: 't', rec: null });
+  J({ client: 'c6', day: 2, time: '1pm', hrs: 2, lead: 't', rec: 'Weekly' });
+  J({ client: 'c8', day: 5, time: '9am', hrs: 2, lead: 't', rec: 'Weekly', hidden: true });
+  J({ client: 'c12', day: 4, time: '2pm', hrs: 2, lead: null, rec: null, status: 'scheduled' });
+
+  var blocks = { 'n2': { cls: '', label: 'Time Off' }, 'd5': { cls: 'pending', label: 'Pending Off' }, 't6': { cls: 'unavail', label: 'Unavailable' }, 'p6': { cls: 'unavail', label: 'Unavailable' } };
+
+  function buildInvoice(o) {
+    o.lines.forEach(function (l) {
+      l.date = addDays(today0, -l.ago);
+      l.billed = Math.floor(l.min / 15 + 0.0001) * 0.25;
+      l.amount = Math.round(l.billed * o.rate * 100) / 100;
+    });
+    o.subtotal = o.lines.reduce(function (s, l) { return s + l.amount; }, 0);
+    o.discount = o.disc ? o.disc.amt : 0;
+    o.feeAmt = Math.round((o.subtotal - o.discount) * o.fee) / 100;
+    o.total = o.subtotal - o.discount + o.feeAmt;
+    o.number = 'INV-' + ('00000' + o.id).slice(-5);
+    o.start = addDays(today0, -o.lines[0].ago);
+    o.end = addDays(today0, -o.lines[o.lines.length - 1].ago);
+    return o;
+  }
+  var invoices = [
+    buildInvoice({ id: 142, client: 'c1', rate: 52, fee: 3, disc: { amt: 20, reason: 'Referral thank you' }, status: 'draft',
+      lines: [{ ago: 21, min: 140, crew: ['p'] }, { ago: 14, min: 185, crew: ['p', 't'] }, { ago: 7, min: 164, crew: ['p'] }] }),
+    buildInvoice({ id: 141, client: 'c2', rate: 48, fee: 3, status: 'draft',
+      lines: [{ ago: 14, min: 150, crew: ['p'] }, { ago: 7, min: 158, crew: ['p', 't'] }] }),
+    buildInvoice({ id: 140, client: 'c9', rate: 55, fee: 0, status: 'sent', issued: addDays(today0, -3), due: addDays(today0, 4),
+      lines: [{ ago: 12, min: 95, crew: ['d'] }, { ago: 5, min: 90, crew: ['d'] }] }),
+    buildInvoice({ id: 139, client: 'c4', rate: 50, fee: 3, status: 'paid', paidOn: addDays(today0, -6), paidWith: 'Card',
+      lines: [{ ago: 21, min: 125, crew: ['d'] }, { ago: 14, min: 131, crew: ['d'] }] }),
+    buildInvoice({ id: 138, client: 'c10', rate: 50, fee: 0, disc: { amt: 10, reason: 'First clean' }, status: 'paid', paidOn: addDays(today0, -9), paidWith: 'Cash',
+      lines: [{ ago: 23, min: 160, crew: ['n'] }, { ago: 16, min: 152, crew: ['n'] }] }),
+    buildInvoice({ id: 137, client: 'c6', rate: 52, fee: 3, status: 'sent', issued: addDays(today0, -24), due: addDays(today0, -17),
+      lines: [{ ago: 38, min: 178, crew: ['d'] }, { ago: 31, min: 185, crew: ['d'] }] })
+  ];
+  function invById(id) { for (var i = 0; i < invoices.length; i++) if (String(invoices[i].id) === String(id)) return invoices[i]; return null; }
+
+  var BUSINESS_NUMBER = '(555) 010-0100';
+  var convs = [
+    { id: 'm1', client: 'c1', phone: '(555) 010-0142', unread: false, unresolved: true, msgs: [
+      { out: true, body: 'Hi Marigold, this is Sample Cleaning Co. Your clean is booked for tomorrow morning.', at: addMin(NOW, -1500), status: 'delivered' },
+      { out: false, body: 'Great, thank you! The side gate will be unlocked.', at: addMin(NOW, -1470) },
+      { out: false, body: 'Quick question. Could the team also do the inside of the oven next visit?', at: addMin(NOW, -25) } ] },
+    { id: 'm2', client: 'c2', phone: '(555) 010-0155', unread: false, unresolved: false, msgs: [
+      { out: false, body: 'Is Poppy still coming today?', at: addMin(NOW, -96) },
+      { out: true, body: 'On our way!', at: addMin(NOW, -92), status: 'delivered' } ] },
+    { id: 'm3', client: null, phone: '(555) 010-0177', unread: true, unresolved: true, msgs: [
+      { out: false, body: 'Hi, do you have any openings for a move out clean next week?', at: addMin(NOW, -190) } ] },
+    { id: 'm4', client: 'c3', phone: '(555) 010-0163', unread: false, unresolved: false, msgs: [
+      { out: false, body: 'Looking forward to our first clean. Is there anything I should put away first?', at: addMin(NOW, -1620) },
+      { out: true, body: 'Nothing special. Just clear the counters if you can. See you soon!', at: addMin(NOW, -1600), status: 'delivered' },
+      { out: false, body: 'Will do, thanks!', at: addMin(NOW, -1590) } ] },
+    { id: 'm5', client: 'c4', phone: '(555) 010-0118', unread: false, unresolved: false, msgs: [
+      { out: true, body: 'Hi Otis, your invoice for the last two cleans is ready.', at: addMin(NOW, -8700), status: 'delivered' },
+      { out: false, body: 'Paid it just now. Thanks for the great work!', at: addMin(NOW, -8640) } ] }
+  ];
+  function convById(id) { for (var i = 0; i < convs.length; i++) if (convs[i].id === id) return convs[i]; return null; }
+  var QUICK = ['On our way!', 'Running about 15 minutes late', 'Thanks, see you next visit!'];
+
+  /* ---------- invented financial data ----------
+     Nothing here is typed in as a total. Cleans, expenses and the monthly
+     corporate estimate are generated once, and every figure on the Financials
+     screen is added up from them. The last few weeks of cleans come straight
+     from the invoices above, so marking an invoice paid moves the numbers. */
+  var MONL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  var WAGE = { p: 22, d: 21, n: 20, t: 18 };
+  var FIN_Y0 = NOW.getFullYear() - 2, FIN_START = new Date(FIN_Y0, 0, 1);
+  function dayNum(d) { return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000); }
+  function rnd(seed) { var x = Math.sin(seed * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); }
+  var roster = [
+    { c: 'c1', by: 'p', dow: 1, hrs: 2.5, rate: 52, every: 1, since: 0 },
+    { c: 'c2', by: 'p', dow: 2, hrs: 2.5, rate: 48, every: 1, since: 0 },
+    { c: 'c4', by: 'd', dow: 0, hrs: 2, rate: 50, every: 1, since: 0 },
+    { c: 'c10', by: 'n', dow: 0, hrs: 2.5, rate: 50, every: 1, since: 0 },
+    { c: 'c11', by: 'p', dow: 0, hrs: 3, rate: 50, every: 1, since: 30 },
+    { c: 'c8', by: 'n', dow: 1, hrs: 2, rate: 49, every: 1, since: 60 },
+    { c: 'c6', by: 'd', dow: 1, hrs: 3, rate: 52, every: 2, since: 120 },
+    { c: 'c9', by: 'd', dow: 2, hrs: 1.5, rate: 55, every: 1, since: 180 },
+    { c: 'c14', by: 'p', dow: 2, hrs: 3, rate: 51, every: 1, since: 240 },
+    { c: 'c13', by: 'p', dow: 1, hrs: 3, rate: 50, every: 2, since: 330 },
+    { c: 'c12', by: 'p', dow: 4, hrs: 3, rate: 53, every: 1, since: 420 },
+    { c: 'c15', by: 'p', dow: 3, hrs: 3, rate: 50, every: 2, since: 500 },
+    { c: 'c5', by: 'n', dow: 4, hrs: 3, rate: 54, every: 2, since: 580 },
+    { c: 'c7', by: 'd', dow: 3, hrs: 2.5, rate: 51, every: 2, since: 660 }
+  ];
+  var finJobs = [], expenses = [], expSeq = 0, corp = {};
+  (function () {
+    var startDn = dayNum(FIN_START), todayDn = dayNum(today0), invCut = {}, dn;
+    /* Clients with invoices: their recent cleans are the invoice lines. */
+    invoices.forEach(function (v) { invCut[v.client] = [dayNum(v.start) - 6, dayNum(v.end) + 6]; });
+    function gen(dn) {
+      var date = addDays(FIN_START, dn - startDn), dow = (date.getDay() + 6) % 7, wk = Math.floor((dn + 3) / 7);
+      roster.forEach(function (r, i) {
+        if (r.dow !== dow || dn - startDn < r.since) return;
+        if (r.every === 2 && (wk + i) % 2) return;
+        if (invCut[r.c] && dn >= invCut[r.c][0] && dn <= invCut[r.c][1]) return;
+        var seed = dn * 31 + i * 7;
+        var min = r.hrs * 60 + Math.round((rnd(seed) - 0.4) * 30);
+        var billed = Math.floor(min / 15) * 0.25, pr = rnd(seed + 4);
+        var pending = todayDn - dn <= 9 && rnd(seed + 3) < 0.45;
+        finJobs.push({ date: date, client: r.c, by: r.by, charged: Math.round(billed * r.rate * 100),
+          tip: !pending && rnd(seed + 1) < 0.18 ? [500, 1000, 1500, 2000][Math.floor(rnd(seed + 2) * 4)] : 0,
+          labor: Math.round(min / 60 * WAGE[r.by] * 100),
+          paid: pending ? 'Pending' : (pr < 0.62 ? 'Card' : (pr < 0.84 ? 'Check' : 'Cash')) });
+      });
+    }
+    for (dn = startDn; dn < todayDn; dn++) gen(dn);
+    invoices.forEach(function (v) {
+      v.lines.forEach(function (l) {
+        finJobs.push({ date: l.date, client: v.client, by: l.crew[0], charged: Math.round(l.amount * 100), tip: 0, inv: v,
+          labor: l.crew.reduce(function (s, x) { return s + Math.round(l.min / 60 * WAGE[x] * 100); }, 0) });
+      });
+    });
+    finJobs.sort(function (a, b) { return a.date - b.date; });
+
+    function ex(y, m, day, cat, cents, vendor, notes) {
+      var d = new Date(y, m, day);
+      if (d <= today0) expenses.push({ id: ++expSeq, date: d, cat: cat, cents: cents, vendor: vendor, notes: notes || '' });
+    }
+    function amt(seed, lo, hi) { return Math.round((lo + rnd(seed) * (hi - lo)) * 100); }
+    for (var mi = 0; mi < 36; mi++) {
+      var y = FIN_Y0 + Math.floor(mi / 12), m = mi % 12, s = mi * 97 + 5;
+      if (new Date(y, m, 1) > today0) break;
+      ex(y, m, 1, 'Insurance', 14500, 'Umbrella Mutual', 'Liability cover');
+      ex(y, m, 2, 'Software / Subscriptions', 8900, 'Cleaning Ops', 'Monthly plan');
+      ex(y, m, 4, 'Supplies', amt(s + 1, 60, 140), 'Sudsy Supply Co', 'Cloths and sprays');
+      ex(y, m, 7, 'Vehicle / Gas', amt(s + 2, 38, 70), 'Corner Fuel Stop');
+      ex(y, m, 12, 'Phone / Internet', 6500, 'Sample Telecom');
+      if (rnd(s + 3) < 0.6) ex(y, m, 15, 'Marketing', amt(s + 4, 80, 220), 'Sampleton Gazette', 'Local advert');
+      if (m % 3 === 0) ex(y, m, 15, 'Taxes', amt(s + 5, 400, 700), '', 'Quarterly estimate');
+      ex(y, m, 16, 'Vehicle / Gas', amt(s + 6, 38, 70), 'Corner Fuel Stop');
+      ex(y, m, 19, 'Supplies', amt(s + 7, 40, 110), 'Sudsy Supply Co', 'Vacuum bags and mop heads');
+      if (rnd(s + 8) < 0.35) ex(y, m, 21, 'Office', amt(s + 9, 18, 60), 'Paper and Pencil Co', 'Printer paper');
+      ex(y, m, 25, 'Vehicle / Gas', amt(s + 10, 38, 70), 'Corner Fuel Stop');
+      ex(y, m, 28, 'Owner Draw', [80000, 100000, 120000][Math.floor(mi / 12)], '', 'Monthly draw');
+      if (mi >= 8) corp[y * 12 + m] = 30000 + Math.floor(rnd(s + 11) * 9) * 5000;
+    }
+  })();
+  var EXP_CATS = ['Supplies', 'Vehicle / Gas', 'Insurance', 'Software / Subscriptions', 'Phone / Internet', 'Marketing', 'Office', 'Taxes', 'Owner Draw', 'Other'];
+  var OWNER_DRAW = 'Owner Draw';
+  function jobPaid(j) { return j.inv ? (j.inv.status === 'paid' ? j.inv.paidWith : 'Pending') : j.paid; }
+  function total(list, fn) { return list.reduce(function (s, x) { return s + fn(x); }, 0); }
+  function byCategory(list) { var o = {}; list.forEach(function (e) { o[e.cat] = (o[e.cat] || 0) + e.cents; }); return Object.keys(o).map(function (k) { return [k, o[k]]; }).sort(function (a, b) { return b[1] - a[1]; }); }
+  /* Every number on Profit & Loss and Cash Flow comes from here (all in cents). */
+  function finReport(start, end) {
+    var r = {}, k;
+    r.jobs = finJobs.filter(function (j) { return j.date >= start && j.date <= end; });
+    var exps = expenses.filter(function (e) { return e.date >= start && e.date <= end; });
+    r.service = total(r.jobs, function (j) { return j.charged; });
+    r.tips = total(r.jobs, function (j) { return j.tip; });
+    r.corp = 0;
+    for (k = start.getFullYear() * 12 + start.getMonth(); k <= end.getFullYear() * 12 + end.getMonth(); k++) r.corp += corp[k] || 0;
+    r.revenue = r.service + r.tips + r.corp;
+    r.labor = total(r.jobs, function (j) { return j.labor; });
+    r.gross = r.revenue - r.labor;
+    r.margin = r.revenue ? (r.gross / r.revenue * 100).toFixed(1) : '0.0';
+    r.opexBy = byCategory(exps.filter(function (e) { return e.cat !== OWNER_DRAW; }));
+    r.opex = total(r.opexBy, function (c) { return c[1]; });
+    r.net = r.gross - r.opex;
+    r.draw = total(exps.filter(function (e) { return e.cat === OWNER_DRAW; }), function (e) { return e.cents; });
+    var methods = {};
+    r.jobs.forEach(function (j) { var m = methods[jobPaid(j)] || (methods[jobPaid(j)] = { name: jobPaid(j), count: 0, revenue: 0, labor: 0 }); m.count++; m.revenue += j.charged + j.tip; m.labor += j.labor; });
+    r.byMethod = Object.keys(methods).map(function (m) { return methods[m]; }).sort(function (a, b) { return b.revenue - a.revenue; });
+    r.cashIn = total(r.jobs.filter(function (j) { return jobPaid(j) !== 'Pending'; }), function (j) { return j.charged + j.tip; });
+    r.outstanding = total(r.jobs.filter(function (j) { return jobPaid(j) === 'Pending'; }), function (j) { return j.charged + j.tip; });
+    r.netOps = r.cashIn + r.corp - r.opex - r.labor;
+    r.netCash = r.netOps - r.draw;
+    return r;
+  }
+  var finDefault = NOW.getDate() >= 10 ? today0 : new Date(NOW.getFullYear(), NOW.getMonth(), 0);
+  function finPeriod() {
+    var f = state.fin, thisYear = f.year === NOW.getFullYear();
+    if (f.range === 'ytd') return { start: new Date(f.year, 0, 1), end: thisYear ? today0 : new Date(f.year, 11, 31), label: f.year + ' year to date' };
+    if (f.range === 'year') return { start: new Date(f.year, 0, 1), end: new Date(f.year, 11, 31), label: f.year + ' (full year)' };
+    return { start: new Date(f.year, f.month, 1), end: new Date(f.year, f.month + 1, 0), label: MONL[f.month] + ' ' + f.year };
+  }
+
+  /* ---------- invented call log ---------- */
+  var calls = [
+    { client: 'c5', phone: '(555) 010-0127', inbound: true, at: addMin(NOW, -52), secs: 252, status: 'completed' },
+    { client: null, phone: '(555) 010-0177', inbound: true, at: addMin(NOW, -200), secs: 23, voicemail: true, status: 'completed' },
+    { client: 'c8', phone: '(555) 010-0149', inbound: false, at: addMin(NOW, -260), secs: 95, status: 'completed' },
+    { client: 'c12', phone: '(555) 010-0102', inbound: false, at: addMin(NOW, -1590), secs: 185, status: 'completed' },
+    { client: 'c12', phone: '(555) 010-0102', inbound: true, at: addMin(NOW, -1620), secs: 0, status: 'no-answer' },
+    { client: null, phone: '(555) 010-0196', inbound: true, at: addMin(NOW, -2900), secs: 400, status: 'completed' },
+    { client: 'c6', phone: '(555) 010-0131', inbound: true, at: addMin(NOW, -4400), secs: 41, voicemail: true, status: 'completed' },
+    { client: 'c1', phone: '(555) 010-0142', inbound: true, at: addMin(NOW, -5800), secs: 132, status: 'completed' },
+    { client: 'c10', phone: '(555) 010-0184', inbound: false, at: addMin(NOW, -7300), secs: 48, status: 'completed' },
+    { client: 'c14', phone: '(555) 010-0113', inbound: true, at: addMin(NOW, -8650), secs: 3725, status: 'completed' }
+  ];
+  var MISSED = ['no-answer', 'no_answer', 'missed', 'busy', 'failed', 'canceled', 'cancelled', 'rejected'];
+
+  /* ---------- state ---------- */
+  var state = { fin: { tab: 'pnl', range: 'month', year: finDefault.getFullYear(), month: finDefault.getMonth() }, expMonth: { y: NOW.getFullYear(), m: NOW.getMonth() }, view: 'schedule', filled: false, flashFill: false, myJob: null, myPage: 'list', invId: null, convId: 'm1', msgOpen: false, search: '', draft: '', newMsg: null, autoReplied: false };
+  var statusBadge = { scheduled: 'badge-info', in_progress: 'badge-warning', completed: 'badge-success', cancelled: 'badge-ghost' };
+  var statusLabel = { scheduled: 'Scheduled', in_progress: 'In progress', completed: 'Completed' };
+  function clockState(j) { return j.clockOut ? 'out' : (j.clockIn ? 'in' : 'none'); }
+  function workedMin(j) { if (j.status === 'completed' && j.worked) return j.worked; if (j.clockIn && j.clockOut) return (j.clockOut - j.clockIn) / 60000; return j.worked || 0; }
+  function visibleJobs() { return jobs.filter(function (j) { return !j.hidden || state.filled; }); }
+
+  /* ---------- owner: schedule ---------- */
+  function jobCard(j, rowId) {
+    var c = clients[j.client];
+    var color = j.firstTime ? '#16a34a' : (j.lead ? cleaners[j.lead].color : '#9ca3af');
+    var helperRow = rowId && j.lead !== rowId;
+    var h = '<button class="jcard' + (j.hidden && state.flashFill ? ' flash' : '') + '" data-act="job" data-id="' + j.id + '" style="background:' + color + '1f;border-left-color:' + color + '" title="' + esc(c.name) + '">';
+    h += '<div class="row between gap1"><span class="mono" style="opacity:.8">' + j.time + '</span><span class="row gap1">';
+    if (j.firstTime) h += '<span class="badge badge-xs badge-success" title="First clean for this client">1st</span>';
+    if (helperRow && j.trainee === rowId) h += '<span class="badge badge-xs badge-outline" title="Trainee on this job">T</span>';
+    h += '<span class="badge badge-xs ' + statusBadge[j.status] + '" title="' + statusLabel[j.status] + '">' + j.status[0] + '</span>';
+    if (j.bill === 'sent') h += '<span class="badge badge-xs badge-info" title="Invoice sent, waiting for payment">$</span>';
+    if (j.bill === 'paid') h += '<span class="badge badge-xs badge-success" title="Paid">$✓</span>';
+    h += '</span></div>';
+    h += '<div class="name trunc">' + esc(c.name) + '</div>';
+    h += '<div class="tiny dim trunc">' + esc(c.city) + ' · ' + hrsText(j.hrs) + ' hr</div>';
+    if (j.rec) h += '<div class="tiny dim trunc">' + ic('repeat') + ' ' + j.rec + '</div>';
+    if (j.helpers.length) {
+      var others = helperRow ? [cleaners[j.lead]] : j.helpers.map(function (x) { return cleaners[x]; });
+      h += '<div class="tiny dim trunc">' + ic('users') + ' with ' + sentence(others.map(function (u) { return first(u.name); })) + '</div>';
+    }
+    if (!helperRow || !rowId) {
+      var cs = clockState(j);
+      if (j.status === 'completed') h += '<div class="tiny dim" style="margin-top:2px">' + ic('checkcircle') + ' Done · ' + dur(workedMin(j)) + '</div>';
+      else if (cs === 'in') h += '<div class="clockline"><span class="clockdot"></span><span>Clocked in ' + ago((Date.now() - j.clockIn) / 60000) + ' ago</span></div>';
+      else if (cs === 'out') h += '<div class="tiny dim" style="margin-top:2px">' + ic('checkcircle') + ' Clocked out · ' + dur(workedMin(j)) + '</div>';
+    }
+    return h + '</button>';
+  }
+  function addBtn() { return '<button class="addbtn" data-act="noop">' + ic('plus') + ' Add</button>'; }
+  function viewSchedule() {
+    var vis = visibleJobs(), i;
+    var h = '<div class="row between wrap gap2 mb2"><h2 class="h-page">Schedule</h2><div class="row gap2">' +
+      '<button class="btn btn-sm btn-outline btn-primary" data-act="fill">' + ic('wand') + ' Fill recurring</button>' +
+      '<button class="btn btn-sm btn-primary" data-act="noop">' + ic('plus') + ' New Job</button></div></div>';
+    h += '<p class="xs dim mb4">' + ic('info') + ' "Fill recurring" only adds missing jobs in the visible week. It never overwrites or deletes existing jobs.</p>';
+    h += '<div class="row wrap gap2 mb4"><button class="btn btn-ghost btn-sm" data-act="noop">' + ic('left') + ' Prev</button>' +
+      '<button class="btn btn-sm" data-act="noop">Today</button>' +
+      '<button class="btn btn-ghost btn-sm" data-act="noop">Next ' + ic('right') + '</button>' +
+      '<div class="join" style="margin-left:8px"><button class="btn btn-sm btn-primary">Week</button><button class="btn btn-sm btn-outline" data-act="noop">Two Weeks</button></div>' +
+      '<div class="ml-auto sm" style="opacity:.7">' + md(weekStart) + ' to ' + mdy(weekEnd) + '</div></div>';
+
+    h += '<div class="card sched-card"><div>';
+    h += '<div class="grid head"><div class="who">Cleaner</div>';
+    for (i = 0; i < 7; i++) h += '<div class="dayhead' + (i === todayIdx ? ' today' : '') + '"><div class="d">' + DOW[i] + '</div><div class="n">' + addDays(weekStart, i).getDate() + '</div></div>';
+    h += '</div>';
+    h += '<div class="grid open"><div class="who"><span class="dot" style="width:8px;height:8px;background:var(--warning)"></span>Open Shifts</div>';
+    for (i = 0; i < 7; i++) {
+      h += '<div class="cell">';
+      vis.filter(function (j) { return !j.lead && j.day === i; }).forEach(function (j) { h += jobCard(j, null); });
+      h += addBtn() + '</div>';
+    }
+    h += '</div>';
+    cleanerOrder.forEach(function (id) {
+      var cl = cleaners[id];
+      var mine = vis.filter(function (j) { return j.lead === id || j.helpers.indexOf(id) > -1; });
+      var total = mine.reduce(function (s, j) { return s + j.hrs; }, 0);
+      h += '<div class="grid"><div class="who"><span class="dot" style="background:' + cl.color + '"></span><div style="min-width:0;flex:1"><div class="trunc" style="font-weight:500;font-size:14px">' + cl.name + '</div><div class="dim" style="font-size:11px">' + hrsText(total) + ' hrs</div></div></div>';
+      for (var d = 0; d < 7; d++) {
+        h += '<div class="cell' + (d === todayIdx ? ' today' : '') + '">';
+        var b = blocks[id + d];
+        if (b) h += '<div class="block ' + b.cls + '">' + b.label + '</div>';
+        mine.filter(function (j) { return j.day === d; }).forEach(function (j) { h += jobCard(j, id); });
+        h += addBtn() + '</div>';
+      }
+      h += '</div>';
+    });
+    h += '</div></div>';
+    h += '<div class="legend"><span><span class="badge badge-xs badge-info">s</span> scheduled</span><span><span class="badge badge-xs badge-warning">i</span> in progress</span><span><span class="badge badge-xs badge-success">c</span> completed</span><span><span class="badge badge-xs badge-info">$</span> invoice sent</span><span><span class="badge badge-xs badge-success">$✓</span> paid</span><span>' + ic('repeat') + ' repeats from the client\'s regular schedule</span></div>';
+    h += '<p class="xs dim" style="margin-top:8px">Tip: tap any job to see its details. A "T" badge means that cleaner is a trainee on that job. Clock in on the cleaner\'s phone under My Schedule and the job updates here.</p>';
+    return h;
+  }
+  function jobModal(j) {
+    var c = clients[j.client], cs = clockState(j);
+    var crew = j.lead ? [cleaners[j.lead].name + (j.helpers.length ? ' (lead)' : '')].concat(j.helpers.map(function (x) { return cleaners[x].name + (j.trainee === x ? ' (trainee)' : ''); })) : ['Not assigned yet'];
+    var clk = 'Not started';
+    if (j.status === 'completed') clk = 'Worked ' + dur(workedMin(j));
+    else if (cs === 'in') clk = 'Clocked in at ' + clock(j.clockIn);
+    else if (cs === 'out') clk = 'Clocked out, worked ' + dur(workedMin(j));
+    return '<div class="modal-box"><div class="row between gap2 mb3"><h3 style="margin:0">' + esc(c.name) + '</h3><span class="badge ' + statusBadge[j.status] + '">' + statusLabel[j.status] + '</span></div>' +
+      '<dl class="dl">' +
+      '<div><dt>When:</dt> <dd>' + DOWL[j.day] + ', ' + md(addDays(weekStart, j.day)) + ' at ' + j.time + ' · ' + hrsText(j.hrs) + ' hr scheduled</dd></div>' +
+      '<div><dt>Crew:</dt> <dd>' + sentence(crew) + '</dd></div>' +
+      '<div><dt>Repeats:</dt> <dd>' + (j.rec || 'One time job') + '</dd></div>' +
+      '<div><dt>Address:</dt> <dd>' + esc(c.address) + ', ' + esc(c.city) + '</dd></div>' +
+      '<div><dt>Client phone:</dt> <dd>' + c.phone + '</dd></div>' +
+      '<div><dt>Time clock:</dt> <dd>' + clk + '</dd></div>' +
+      '</dl><div class="modal-actions"><button class="btn btn-sm" data-act="close">Close</button></div></div>';
+  }
+
+  /* ---------- cleaner: my schedule ---------- */
+  function myJobs() { return visibleJobs().filter(function (j) { return j.lead === ME; }); }
+  function myList() {
+    var h = '<div class="mb4"><h2 class="h-page">My Schedule</h2><p class="sm dim">Hi ' + first(cleaners[ME].name) + ', here are your jobs for the week.</p></div>';
+    h += '<div class="row gap1 mb4"><button class="btn btn-ghost btn-sm" style="padding:0 8px" data-act="noop">' + ic('left') + ' Prev</button><button class="btn btn-sm" data-act="noop">This Week</button><button class="btn btn-ghost btn-sm" style="padding:0 8px" data-act="noop">Next ' + ic('right') + '</button><div class="ml-auto xs" style="opacity:.7;white-space:nowrap">' + md(weekStart) + ' to ' + md(weekEnd) + '</div></div>';
+    h += '<div class="stack">';
+    var mine = myJobs();
+    for (var d = 0; d < 7; d++) {
+      var dj = mine.filter(function (j) { return j.day === d; });
+      if (!dj.length && d < todayIdx) continue;
+      h += '<div class="card daycard' + (d === todayIdx ? ' today' : '') + '"><div class="card-body" style="gap:0"><div class="row between" style="align-items:baseline;margin-bottom:12px"><div><div class="xs dim" style="text-transform:uppercase">' + DOWL[d] + '</div><div style="font-weight:700;font-size:18px">' + md(addDays(weekStart, d)) + '</div></div>' + (d === todayIdx ? '<span class="badge badge-primary">Today</span>' : '') + '</div>';
+      if (!dj.length) h += '<p class="sm dim">No jobs.</p>';
+      else {
+        h += '<div style="display:flex;flex-direction:column;gap:8px">';
+        dj.forEach(function (j) {
+          var c = clients[j.client], cs = clockState(j);
+          h += '<button class="joblink" data-act="my-open" data-id="' + j.id + '"><div class="row between gap2" style="align-items:flex-start"><div style="flex:1;min-width:0"><div style="font-weight:500">' + esc(c.name) + '</div>' +
+            '<div class="sm trunc" style="opacity:.7"><span class="mono">' + j.time + '</span> · ' + esc(c.address) + ', ' + esc(c.city) + '</div>' +
+            '<div class="xs dim" style="margin-top:4px">' + hrsText(j.hrs) + ' hr scheduled</div>';
+          if (j.helpers.length) h += '<div class="xs dim" style="margin-top:4px">' + ic('users') + ' Working with ' + sentence(j.helpers.map(function (x) { return first(cleaners[x].name); })) + '</div>';
+          if (j.status === 'completed' || cs === 'out') h += '<div class="xs dim" style="margin-top:4px">' + ic('checkcircle') + ' Done · worked ' + dur(workedMin(j)) + '</div>';
+          else if (cs === 'in') h += '<div class="xs row gap1" style="margin-top:4px;color:#b45309"><span class="clockdot"></span>Clocked in at ' + clock(j.clockIn) + '</div>';
+          h += '</div><span class="badge badge-sm ' + statusBadge[j.status] + '">' + statusLabel[j.status] + '</span></div></button>';
+        });
+        h += '</div>';
+      }
+      h += '</div></div>';
+    }
+    return h + '</div>';
+  }
+  function checklistFor(j) { return clients[j.client].checklist || defaultChecklist; }
+  function tickCount(j) { var n = 0, l = checklistFor(j); for (var i = 0; i < l.length; i++) if (j.ticks[i]) n++; return n; }
+  function myJob(j) {
+    var c = clients[j.client], cs = clockState(j), list = checklistFor(j), done = tickCount(j);
+    var h = '<div class="row gap3 mb4"><button class="btn btn-ghost btn-sm" data-act="my-back" aria-label="Back to My Schedule">' + ic('arrowleft') + '</button><h2 style="font-size:20px;font-weight:700;flex:1;min-width:0" class="trunc">' + esc(c.name) + '</h2><span class="badge ' + statusBadge[j.status] + '">' + statusLabel[j.status] + '</span></div>';
+    h += '<div class="stack4">';
+    h += '<div class="card"><div class="card-body"><h3 class="card-title">Job details</h3><dl class="dl">' +
+      '<div><dt>Date:</dt> <dd>' + DOWL[j.day] + ', ' + mdy(addDays(weekStart, j.day)) + '</dd></div>' +
+      '<div><dt>Scheduled time:</dt> <dd>' + j.time + '</dd></div>' +
+      (j.helpers.length ? '<div><dt>Working with:</dt> <dd>' + sentence(j.helpers.map(function (x) { return cleaners[x].name; })) + '</dd></div>' : '') +
+      '<div><dt>Estimated hours:</dt> <dd>' + hrsText(j.hrs) + '</dd></div>' +
+      '<div><dt>Address:</dt> <dd>' + esc(c.address) + ', ' + esc(c.city) + '</dd> <button class="link xs" data-act="noop" style="margin-left:6px">' + ic('pin') + 'Get Directions</button></div>' +
+      '<div><dt>Client phone:</dt> <dd>' + c.phone + '</dd></div>' +
+      (c.pets ? '<div><dt>Pets:</dt> <dd>' + esc(c.pets) + '</dd></div>' : '') +
+      '</dl></div></div>';
+    if (c.notes) h += '<div class="card"><div class="card-body"><h3 class="card-title">Notes from the office</h3><p class="sm" style="white-space:pre-wrap">' + esc(c.notes) + '</p></div></div>';
+
+    h += '<div class="card"><div class="card-body"><div class="row between"><h3 class="card-title">Cleaning checklist</h3><span class="xs dim" id="tickCount">' + done + ' of ' + list.length + ' done</span></div><div class="progress"><i id="tickBar" style="width:' + (done / list.length * 100) + '%"></i></div><div>';
+    list.forEach(function (t, i) {
+      h += '<label class="check"><input type="checkbox" data-tick="' + i + '"' + (j.ticks[i] ? ' checked' : '') + '><span class="box">' + ic('check') + '</span><span class="txt">' + esc(t) + '</span></label>';
+    });
+    h += '</div></div></div>';
+
+    if (j.status === 'completed') {
+      h += '<div class="card done"><div class="card-body"><h3 class="card-title" style="color:#007a50">' + ic('checkcircle') + ' Completed</h3><dl class="dl" style="gap:4px"><div><dt>Actual hours:</dt> <dd>' + (j.actual || hrsText(workedMin(j) / 60)) + '</dd></div>' + (j.clockIn && j.clockOut ? '<div><dt>Time clock:</dt> <dd>' + clock(j.clockIn) + ' to ' + clock(j.clockOut) + '</dd></div>' : '') + '</dl></div></div>';
+    } else if (cs === 'none') {
+      h += '<button class="btn btn-warning btn-block btn-lg" data-act="clockin">' + ic('clock') + ' Clock In</button>';
+    } else if (cs === 'in') {
+      h += '<div class="card warn"><div class="card-body" style="gap:2px"><p class="xs" style="opacity:.7;text-transform:uppercase;letter-spacing:.05em;font-weight:600">On the clock</p><div class="timer" data-timer="' + j.id + '">' + timerText(j) + '</div><p class="xs" style="opacity:.7">Started at ' + clock(j.clockIn) + '</p></div></div>';
+      h += '<button class="btn btn-warning btn-block btn-lg" data-act="clockout">' + ic('stop') + ' Clock Out</button>';
+    } else {
+      h += '<div class="card soft"><div class="card-body" style="gap:2px"><h3 class="card-title">Worked ' + dur(workedMin(j)) + '</h3><p class="xs" style="opacity:.7">' + clock(j.clockIn) + ' to ' + clock(j.clockOut) + '</p></div></div>';
+      h += '<button class="btn btn-primary btn-block btn-lg" data-act="complete-form">' + ic('check') + ' Mark job complete</button>';
+    }
+    return h + '</div>';
+  }
+  function timerText(j) {
+    var s = Math.max(0, Math.floor((Date.now() - j.clockIn) / 1000));
+    var h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), sec = s % 60;
+    return h + ':' + (m < 10 ? '0' : '') + m + ':' + (sec < 10 ? '0' : '') + sec;
+  }
+  function myComplete(j) {
+    var c = clients[j.client];
+    return '<div class="row gap3 mb4"><button class="btn btn-ghost btn-sm" data-act="my-open" data-id="' + j.id + '" aria-label="Back">' + ic('arrowleft') + '</button><h2 style="font-size:20px;font-weight:700" class="trunc">Complete: ' + esc(c.name) + '</h2></div>' +
+      '<div class="card"><div class="card-body"><form data-form="complete" class="stack4">' +
+      '<div><label class="label" for="f-hours">How long did it take? (hours)</label><input class="input" id="f-hours" type="number" step="any" min="0" inputmode="decimal" required value="' + (workedMin(j) >= 1 ? (workedMin(j) / 60).toFixed(2) : hrsText(j.hrs)) + '"></div>' +
+      '<div><label class="label" for="f-paid">How did they pay?</label><select class="select" id="f-paid" style="width:100%"><option>Pending</option><option>Cash</option><option>Check</option><option>Card</option></select></div>' +
+      '<div><label class="label" for="f-notes">Notes (optional)</label><textarea class="textarea" id="f-notes" rows="3"></textarea></div>' +
+      '<div class="row gap2"><button type="submit" class="btn btn-primary" style="flex:1;height:56px;font-size:16px">Mark complete</button><button type="button" class="btn btn-ghost" style="height:56px" data-act="my-open" data-id="' + j.id + '">Cancel</button></div>' +
+      '</form></div></div>';
+  }
+  function viewMy() {
+    var j = state.myJob ? jobById(state.myJob) : null;
+    var inner = state.myPage === 'job' && j ? myJob(j) : (state.myPage === 'complete' && j ? myComplete(j) : myList());
+    var t = clock(new Date()).replace(/ [AP]M/, '');
+    return '<div class="phone-wrap"><div class="phone-aside"><h2>Cleaner view</h2><p class="sm dim">This is what a cleaner sees on their own phone after signing in. Try it:</p><ol><li>Open one of today\'s cleans.</li><li>Tap Clock In and watch the timer run.</li><li>Tick off the cleaning checklist.</li><li>Clock out, then mark the job complete.</li></ol><p class="sm dim" style="margin-top:12px">The owner\'s Schedule updates to match.</p></div>' +
+      '<div class="phone"><div class="phone-status"><span>' + t + '</span><span class="sig">' + ic('signal') + ic('battery', 'width:20px;height:15px') + '</span></div>' +
+      '<div class="navbar phone-nav"><button class="btn btn-square btn-ghost" data-act="noop" aria-label="Menu">' + ic('bars', 'width:20px;height:20px') + '</button><div class="wordmark"><svg><use href="#i-sparkle"/></svg>Cleaning Ops</div></div>' +
+      '<div class="phone-screen" id="phoneScreen">' + inner + '</div></div></div>';
+  }
+
+  /* ---------- owner: invoices ---------- */
+  var invBadge = { draft: 'badge-ghost', sent: 'badge-info', paid: 'badge-success' };
+  function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+  function invList() {
+    var h = '<div class="row between wrap gap2 mb6"><h2 class="h-page">Invoices</h2><button class="btn btn-primary btn-sm" data-act="noop">' + ic('plus') + ' New invoice</button></div>';
+    h += '<div class="card" style="overflow-x:auto"><table class="table"><thead><tr><th class="wide">Invoice</th><th>Client</th><th class="wide">Period</th><th class="right">Total</th><th class="wide">Status</th><th></th></tr></thead><tbody>';
+    invoices.forEach(function (v) {
+      var badge = '<span class="badge badge-sm ' + invBadge[v.status] + '">' + cap(v.status) + '</span>';
+      h += '<tr><td class="mono xs wide" style="white-space:nowrap">' + v.number + '</td><td>' + esc(clients[v.client].name) + '<div class="narrow xs" style="margin-top:2px"><span class="mono dim">' + v.number + '</span> ' + badge + '</div></td><td class="xs wide" style="white-space:nowrap">' + md(v.start) + ' to ' + mdy(v.end) + '</td><td class="right mono">' + money(v.total) + '</td><td class="wide">' + badge + '</td><td class="right" style="white-space:nowrap">' +
+        (v.status === 'draft' ? '<button class="btn btn-accent btn-xs" data-act="inv-send" data-id="' + v.id + '">' + ic('plane') + ' Send</button> ' : '') +
+        '<button class="btn btn-ghost btn-xs" data-act="inv-open" data-id="' + v.id + '">View</button></td></tr>';
+    });
+    h += '</tbody></table></div>';
+    h += '<p class="xs dim" style="margin-top:10px">' + ic('info') + ' Each invoice is built from the hours the cleaners clocked on that client\'s cleans. Open one to see the math.</p>';
+    return h;
+  }
+  function invShow(v) {
+    var c = clients[v.client];
+    var h = '<div class="row between wrap gap2 mb6"><div class="row gap3"><button class="btn btn-ghost btn-sm" data-act="inv-back" title="Back to Invoices">' + ic('arrowleft') + '</button><div><h2 class="h-page">' + v.number + '</h2><p class="sm dim">' + esc(c.name) + ' · ' + md(v.start) + ' to ' + mdy(v.end) + '</p></div></div><span class="badge badge-lg ' + invBadge[v.status] + '">' + cap(v.status) + '</span></div>';
+    h += '<div class="card"><div class="card-body"><div style="overflow-x:auto"><table class="table"><thead><tr><th>Date</th><th>Description</th><th class="right">Amount</th></tr></thead><tbody>';
+    v.lines.forEach(function (l) {
+      var exact = Math.abs(l.min / 60 - l.billed) < 0.001;
+      h += '<tr><td class="xs" style="white-space:nowrap">' + md(l.date) + '</td><td><span>Cleaning on ' + mdy(l.date) + '</span>' +
+        '<div class="xs dim">' + ic('users') + ' Cleaned by ' + sentence(l.crew.map(function (x) { return cleaners[x].name; })) + '</div>' +
+        '<div class="xs dim">' + ic('clock') + ' Clocked ' + dur(l.min) + (exact ? ', billed ' : ', billed as ') + hrsText(l.billed) + ' hrs' + (exact ? '' : ' (full 15 minutes)') + ' × ' + money(v.rate) + '/hr</div></td><td class="right mono">' + money(l.amount) + '</td></tr>';
+    });
+    h += '</tbody><tfoot>';
+    if (v.discount || v.feeAmt) h += '<tr><td colspan="2" class="right">Subtotal</td><td class="right mono">' + money(v.subtotal) + '</td></tr>';
+    if (v.discount) h += '<tr><td colspan="2" class="right">Discount (' + esc(v.disc.reason) + ')</td><td class="right mono">−' + money(v.discount) + '</td></tr>';
+    if (v.feeAmt) h += '<tr><td colspan="2" class="right">Processing fee (' + v.fee + '%)</td><td class="right mono">' + money(v.feeAmt) + '</td></tr>';
+    h += '<tr style="font-weight:700"><td colspan="2" class="right">Total</td><td class="right mono">' + money(v.total) + '</td></tr></tfoot></table></div>';
+    if (v.status === 'paid') h += '<div class="alert alert-success mt4">' + ic('checkcircle') + '<span>Paid ' + mdy(v.paidOn) + ' · ' + v.paidWith + '.</span></div>';
+    else if (v.status === 'sent') h += '<div class="alert mt4">' + ic('plane') + '<span>Sent ' + md(v.issued) + ' · due ' + mdy(v.due) + '.</span></div>';
+    if (v.status !== 'paid') h += '<div class="alert mt4">' + ic('card') + '<span>No card saved on file yet. ' + (v.status === 'sent' ? esc(c.name) + ' can pay this invoice by card on the payment page, and add a tip there.' : 'When this invoice is sent, ' + esc(c.name) + ' can pay by card on the payment page, and add a tip there.') + '</span></div>';
+    h += '</div></div>';
+    h += '<div class="card mt4"><div class="card-body"><h3 class="card-title">Actions</h3><div class="row wrap gap2" style="align-items:flex-end">' +
+      '<button class="btn btn-outline btn-sm" data-act="noop">' + ic('pdf') + ' Download PDF</button>';
+    if (v.status === 'draft') h += '<button class="btn btn-outline btn-sm" data-act="noop">' + ic('pen') + ' Edit</button><button class="btn btn-accent btn-sm" data-act="inv-send" data-id="' + v.id + '">' + ic('plane') + ' Send invoice</button>';
+    if (v.status === 'sent') h += '<div><label class="xs" for="paidWith" style="display:block">Paid with</label><select class="select select-sm" id="paidWith"><option>Cash</option><option>Check</option><option>Card</option><option>Other</option></select></div><button class="btn btn-success btn-sm" data-act="inv-paid" data-id="' + v.id + '">Mark as paid</button>';
+    h += '</div></div></div>';
+    return h;
+  }
+  function viewInvoices() { var v = state.invId ? invById(state.invId) : null; return v ? invShow(v) : invList(); }
+  function sendModal(v) {
+    var c = clients[v.client];
+    return '<div class="modal-box"><h3>Send ' + v.number + '?</h3><p class="sm">Send this invoice for <strong>' + money(v.total) + '</strong> to ' + esc(c.name) + ' so they can pay by card?</p><div class="modal-actions"><button class="btn btn-sm btn-ghost" data-act="close">Cancel</button><button class="btn btn-sm btn-accent" data-act="inv-send-go" data-id="' + v.id + '">' + ic('plane') + ' Send invoice</button></div></div>';
+  }
+
+  /* ---------- owner: messages ---------- */
+  function convName(c) { return c.client ? clients[c.client].name : c.phone; }
+  function dayLabel(d) {
+    var d0 = new Date(d.getFullYear(), d.getMonth(), d.getDate()), diff = Math.round((today0 - d0) / 86400000);
+    if (diff === 0) return 'Today';
+    if (diff === 1) return 'Yesterday';
+    return DOW[(d.getDay() + 6) % 7] + ', ' + md(d);
+  }
+  function threadHtml(c) {
+    var h = '', last = '';
+    c.msgs.forEach(function (m) {
+      var dl = dayLabel(m.at);
+      if (dl !== last) { last = dl; h += '<div class="divider">' + dl + '</div>'; }
+      h += '<div class="chat' + (m.out ? ' end' : '') + (m === state.newMsg ? ' new' : '') + '"><div class="bubble">' + esc(m.body) + '</div><div class="foot">' + (m.out ? 'You' : 'Them') + ' · ' + md(m.at) + ', ' + clock(m.at) + (m.out && m.status ? ' · ' + m.status : '') + '</div></div>';
+    });
+    return h;
+  }
+  function convListHtml() {
+    var q = state.search.trim().toLowerCase(), h = '', n = 0;
+    convs.slice().sort(function (a, b) { return b.msgs[b.msgs.length - 1].at - a.msgs[a.msgs.length - 1].at; }).forEach(function (c) {
+      var lastM = c.msgs[c.msgs.length - 1];
+      var hay = (convName(c) + ' ' + c.phone + ' ' + c.phone.replace(/\D/g, '') + ' ' + c.msgs.map(function (m) { return m.body; }).join(' ')).toLowerCase();
+      if (q && hay.indexOf(q) < 0) return;
+      n++;
+      h += '<li><button class="conv' + (c.unread ? ' unread' : '') + (c.id === state.convId ? ' active' : '') + '" data-act="conv" data-id="' + c.id + '"><span class="top"><span class="nm">' + (c.unread ? '<span class="udot" title="Unread"></span>' : '') + '<span class="trunc">' + esc(convName(c)) + '</span></span><span class="xs" style="opacity:.5;flex:none">' + ago((Date.now() - lastM.at) / 60000) + ' ago</span></span>' +
+        (c.client ? '<span class="xs trunc" style="opacity:.5">' + c.phone + '</span>' : '') +
+        '<span class="xs trunc dim">' + (lastM.out ? 'You: ' : '') + esc(lastM.body) + '</span>' +
+        (c.unread || c.unresolved ? '<span class="row gap1" style="margin-top:4px">' + (c.unread ? '<span class="badge badge-sm badge-primary">Unread</span>' : '') + (c.unresolved ? '<span class="badge badge-sm badge-warning">Unresolved</span>' : '') + '</span>' : '') +
+        '</button></li>';
+    });
+    if (!n) h = '<li class="sm dim" style="padding:12px">No conversation matches.</li>';
+    return h;
+  }
+  function viewMessages() {
+    var c = convById(state.convId), detail = state.msgOpen ? 'open' : 'closed';
+    var unresolved = convs.filter(function (x) { return x.unresolved; }).length;
+    var h = '<div class="msg-page" data-detail="' + detail + '" style="max-width:1152px;margin:0 auto"><div class="msg-head mb4">' + commTabs('messages') + '<h1 class="h-page">Messages</h1><p class="sm dim">Your business number: ' + BUSINESS_NUMBER + '</p></div>';
+    h += '<div class="msg-layout" data-detail="' + detail + '">';
+    h += '<div class="card col-list"><div class="list-head"><span style="font-weight:600">Conversations' + (unresolved ? ' <span class="badge badge-sm badge-warning" style="vertical-align:middle;margin-left:4px">' + unresolved + ' unresolved</span>' : '') + '</span><button class="btn btn-primary btn-sm" data-act="noop">' + ic('compose') + ' New</button></div>' +
+      '<label class="search">' + ic('search') + '<input type="search" id="convSearch" placeholder="Search conversations" aria-label="Search conversations" autocomplete="off" value="' + esc(state.search) + '"></label>' +
+      '<ul class="convs" id="convList">' + convListHtml() + '</ul></div>';
+    h += '<div class="card col-thread">';
+    if (c) {
+      h += '<div class="thread-head"><button class="msg-back" data-act="conv-back" aria-label="Back to conversations">' + ic('left') + ' Messages</button><div style="min-width:0"><div class="trunc" style="font-weight:600">' + esc(convName(c)) + '</div>' + (c.client ? '<div class="xs dim">' + c.phone + '</div>' : '') + '</div><div class="ml-auto" style="flex:none">' +
+        (c.unresolved ? '<button class="btn btn-sm btn-success" data-act="resolve">' + ic('check') + ' Resolve</button>' : '<span class="xs" style="opacity:.5">' + ic('check') + ' Resolved</span>') + '</div></div>';
+      h += '<div class="thread-scroll" id="thread">' + threadHtml(c) + '</div>';
+      h += '<div class="compose"><div class="row wrap gap2 mb2">' + QUICK.map(function (q) { return '<button type="button" class="btn btn-xs btn-outline" data-act="quick" data-text="' + esc(q) + '">' + esc(q) + '</button>'; }).join('') + '</div>' +
+        '<form class="reply" data-form="reply"><textarea class="textarea" id="replyBox" rows="1" placeholder="Type a message…" aria-label="Message">' + esc(state.draft) + '</textarea><button type="submit" class="btn btn-primary">Send</button></form></div>';
+    }
+    h += '</div></div></div>';
+    return h;
+  }
+
+  /* ---------- owner: financials ---------- */
+  function fm(c) { return (c < 0 ? '-' : '') + money(Math.abs(c) / 100); }
+  function fm0(c) { return (c < 0 ? '-' : '') + '$' + String(Math.round(Math.abs(c) / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function paren(c) { return '(' + fm(c) + ')'; }
+  function sign(c) { return c >= 0 ? 't-success' : 't-error'; }
+  function plural(n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); }
+  function stat(title, value, cls, desc) { return '<div class="stat"><div class="stat-title">' + title + '</div><div class="stat-value ' + (cls || '') + '">' + value + '</div>' + (desc ? '<div class="stat-desc">' + desc + '</div>' : '') + '</div>'; }
+  function srow(cls, label, value, vcls) { return '<tr class="' + cls + '"><td>' + label + '</td><td class="right mono ' + (vcls || '') + '">' + value + '</td></tr>'; }
+  function opt(v, label, sel) { return '<option value="' + v + '"' + (sel ? ' selected' : '') + '>' + label + '</option>'; }
+  function finSelector() {
+    var f = state.fin, y, m;
+    var h = '<div class="row between wrap gap3 mb6"><div class="tabs" role="tablist">' +
+      [['pnl', 'Profit &amp; Loss'], ['cashflow', 'Cash Flow'], ['ar', 'AR (owed)']].map(function (t) { return '<button role="tab" class="tab' + (f.tab === t[0] ? ' tab-active' : '') + '" data-act="fin-tab" data-tab="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>';
+    if (f.tab !== 'ar') {
+      h += '<form class="row wrap gap2" data-form="fin-period"><select class="select select-sm" id="finRange" aria-label="Period">' + opt('month', 'Month', f.range === 'month') + opt('ytd', 'Year to date', f.range === 'ytd') + opt('year', 'Full year', f.range === 'year') + '</select>' +
+        '<select class="select select-sm" id="finMonth" aria-label="Month"' + (f.range !== 'month' ? ' disabled style="opacity:.45"' : '') + '>';
+      for (m = 0; m < 12; m++) h += opt(m, MONL[m], m === f.month);
+      h += '</select><select class="select select-sm" id="finYear" aria-label="Year">';
+      for (y = FIN_Y0; y <= NOW.getFullYear(); y++) h += opt(y, y, y === f.year);
+      h += '</select><button type="submit" class="btn btn-sm btn-primary">View</button></form>';
+    }
+    return h + '</div>';
+  }
+  function readPeriod() {
+    var f = state.fin;
+    f.range = $('#finRange').value; f.year = +$('#finYear').value;
+    if (f.range === 'month') f.month = +$('#finMonth').value;
+  }
+  function corpBlock(r) {
+    if (state.fin.range === 'month') {
+      return '<form class="row wrap gap2" style="align-items:flex-end;border-top:1px solid var(--b3);padding-top:10px;margin-top:12px" data-form="corp"><div style="min-width:0"><label class="xs" for="corpAmt" style="display:block;margin-bottom:4px">Corporate / B2B revenue this month <span style="opacity:.5">(estimated, these invoices are sent outside the app)</span></label>' +
+        '<div class="row gap2"><span class="money-in">$<input id="corpAmt" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0.00" value="' + (r.corp ? (r.corp / 100).toFixed(2) : '') + '"></span><button type="submit" class="btn btn-sm btn-primary">Save</button></div></div></form>';
+    }
+    return '<div class="memo line" style="opacity:.7"><span>Corporate / B2B revenue (estimated) <span style="opacity:.6">· open a single month to edit</span></span><span class="mono">' + fm(r.corp) + '</span></div>';
+  }
+  var CLEAN_ROWS = 60;
+  function finPnl() {
+    var p = finPeriod(), r = finReport(p.start, p.end);
+    var h = '<h2 class="h-page" style="margin-bottom:4px">Profit &amp; Loss</h2><p class="sm dim mb6">' + p.label + '</p>' + finSelector();
+    h += '<div class="stats c4">' + stat('Total Revenue', fm0(r.revenue), 't-primary', plural(r.jobs.length, 'clean')) + stat('Gross Profit', fm0(r.gross), sign(r.gross), r.margin + '% margin') + stat('Operating Expenses', fm0(r.opex), 't-warning') + stat('Net Income', fm0(r.net), sign(r.net)) + '</div>';
+
+    h += '<div class="card mb6"><div class="card-body"><h3 class="card-title">Statement</h3><table class="table stmt"><tbody>';
+    h += '<tr class="sect"><td colspan="2">Revenue</td></tr>' + srow('pl', 'Service revenue', fm(r.service)) + srow('pl', 'Tips', fm(r.tips)) + srow('pl', 'Corporate / B2B <span style="opacity:.5">· estimated</span>', fm(r.corp)) + srow('tot', 'Total revenue', fm(r.revenue));
+    h += '<tr class="sect"><td colspan="2">Cost of services</td></tr>' + srow('pl', 'Cleaner labor', paren(r.labor), 't-warning') + srow('tot', 'Gross profit <span style="opacity:.5;font-weight:400">· ' + r.margin + '% margin</span>', fm(r.gross), sign(r.gross));
+    h += '<tr class="sect"><td colspan="2">Operating expenses <button class="link" data-act="fin-tab" data-tab="expenses">· manage</button></td></tr>';
+    if (r.opexBy.length) r.opexBy.forEach(function (c) { h += srow('pl', esc(c[0]), paren(c[1]), 't-warning'); });
+    else h += '<tr class="pl"><td colspan="2"><span style="opacity:.5">None logged.</span> <button class="link" data-act="fin-tab" data-tab="expenses">Add an expense →</button></td></tr>';
+    h += srow('tot', 'Total operating expenses', paren(r.opex), 't-warning') + srow('net', 'Net income', fm(r.net), sign(r.net)) + '</tbody></table>';
+    if (r.draw > 0) h += '<div class="memo line" style="opacity:.7"><span>Owner\'s draw <span style="opacity:.6">(a distribution of profit, not a business expense)</span></span><span class="mono">' + paren(r.draw) + '</span></div><div class="memo" style="font-weight:500"><span>Retained after owner\'s draw</span><span class="mono">' + fm(r.net - r.draw) + '</span></div>';
+    h += corpBlock(r) + '</div></div>';
+
+    h += '<div class="card mb6"><div class="card-body"><h3 class="card-title">Revenue by payment method</h3>';
+    if (r.byMethod.length) {
+      h += '<div style="overflow-x:auto"><table class="table"><thead><tr><th>Method</th><th class="right">Cleans</th><th class="right">Revenue</th><th class="right">Labor</th></tr></thead><tbody>';
+      r.byMethod.forEach(function (m) { h += '<tr><td style="font-weight:500">' + esc(m.name) + '</td><td class="right">' + m.count + '</td><td class="right mono">' + fm(m.revenue) + '</td><td class="right mono t-warning">' + fm(m.labor) + '</td></tr>'; });
+      h += '</tbody></table></div>';
+    } else h += '<p class="sm dim">No completed cleans in this period.</p>';
+    h += '</div></div>';
+
+    h += '<div class="card"><div class="card-body"><h3 class="card-title">Completed cleans · ' + p.label + '</h3>';
+    if (r.jobs.length) {
+      h += '<div style="overflow-x:auto"><table class="table zebra"><thead><tr><th>Date</th><th>Client</th><th>Cleaner</th><th class="right">Charged</th><th class="right">Tip</th><th class="right">Labor</th><th class="right">Profit</th><th>Paid</th></tr></thead><tbody>';
+      r.jobs.slice(0, CLEAN_ROWS).forEach(function (j) {
+        var profit = j.charged + j.tip - j.labor;
+        h += '<tr><td class="nowrap">' + md(j.date) + '</td><td class="nowrap">' + esc(clients[j.client].name) + '</td><td class="nowrap">' + esc(cleaners[j.by].name) + '</td><td class="right mono">' + fm(j.charged) + '</td><td class="right mono">' + (j.tip ? fm(j.tip) : '—') + '</td><td class="right mono t-warning">' + fm(j.labor) + '</td><td class="right mono ' + sign(profit) + '">' + fm(profit) + '</td><td class="xs">' + esc(jobPaid(j)) + '</td></tr>';
+      });
+      h += '</tbody></table></div>';
+      if (r.jobs.length > CLEAN_ROWS) h += '<p class="xs dim" style="margin-top:8px">' + ic('info') + ' Showing the first ' + CLEAN_ROWS + ' of ' + r.jobs.length + ' cleans to keep the example short. The totals above count all ' + r.jobs.length + '.</p>';
+    } else h += '<p class="sm dim">No completed cleans in this period.</p>';
+    return h + '</div></div>';
+  }
+  function finCashflow() {
+    var p = finPeriod(), r = finReport(p.start, p.end);
+    var h = '<h2 class="h-page" style="margin-bottom:4px">Cash Flow</h2><p class="sm dim mb6">' + p.label + '</p>' + finSelector();
+    h += '<div class="alert alert-info mb6">' + ic('info') + '<span>This is a working estimate of cash movement. The system records that a clean is <em>paid</em> but not the exact date the money arrived, so cash collected and cleaner labor are counted in the period the clean was done. It doesn\'t yet track a starting or ending bank balance. Great for a month-to-month picture; not a substitute for your bank statement.</span></div>';
+    h += '<div class="stats c3">' + stat('Cash In (collected)', fm0(r.cashIn), 't-success') + stat('Cash Out', fm0(r.labor + r.opex + r.draw), 't-warning') + stat('Net Change in Cash', fm0(r.netCash), sign(r.netCash)) + '</div>';
+    var est = ' <span style="opacity:.5">· estimated</span>';
+    h += '<div class="card mb6"><div class="card-body"><h3 class="card-title">Statement</h3><table class="table stmt"><tbody>';
+    h += '<tr class="sect"><td colspan="2">Operating activities</td></tr>' + srow('pl', 'Cash collected from clients' + est, fm(r.cashIn), 't-success') + srow('pl', 'Corporate / B2B collected' + est, fm(r.corp), 't-success') + srow('pl', 'Cleaner labor paid' + est, paren(r.labor), 't-warning') + srow('pl', 'Operating expenses paid', paren(r.opex), 't-warning') + srow('tot', 'Net cash from operations', fm(r.netOps), sign(r.netOps));
+    h += '<tr class="sect"><td colspan="2">Owner activities</td></tr>' + srow('pl', 'Owner\'s draw', paren(r.draw), 't-warning') + srow('net', 'Net change in cash', fm(r.netCash), sign(r.netCash)) + '</tbody></table>';
+    h += '<div class="memo line" style="opacity:.7"><span>' + ic('clock') + ' Outstanding: cleans done but not yet marked paid</span><span class="mono">' + fm(r.outstanding) + '</span></div>';
+    return h + corpBlock(r) + '</div></div>';
+  }
+  var AR_BUCKETS = ['Not due yet', '1–30 days', '31–60 days', '61–90 days', '90+ days'];
+  function finAr() {
+    var cents = function (v) { return Math.round(v.total * 100); };
+    var pending = invoices.filter(function (v) { return v.status === 'draft'; });
+    var sent = invoices.filter(function (v) { return v.status === 'sent'; }).sort(function (a, b) { return a.due - b.due; });
+    var pendingTotal = total(pending, cents), sentTotal = total(sent, cents);
+    var h = '<h2 class="h-page" style="margin-bottom:4px">Accounts Receivable</h2><p class="sm dim mb6">What\'s owed and what\'s waiting to go out · as of ' + mdy(today0) + '</p>' + finSelector();
+    h += '<div class="stats c3">' + stat('Waiting to send', fm0(pendingTotal), 't-warning', pending.length + ' draft ' + (pending.length === 1 ? 'invoice' : 'invoices')) + stat('Sent &amp; unpaid', fm0(sentTotal), 't-primary') + stat('Total owed', fm0(pendingTotal + sentTotal)) + '</div>';
+    h += '<div class="card pinned mb6"><div class="card-body"><h3 class="card-title"><span class="t-warning">' + ic('clock') + '</span> Waiting for approval, not sent yet</h3>';
+    if (pending.length) {
+      h += '<div style="overflow-x:auto"><table class="table"><thead><tr><th>Invoice</th><th>Client</th><th class="right">Amount</th><th></th></tr></thead><tbody>';
+      pending.forEach(function (v) { h += '<tr><td class="mono xs nowrap">' + v.number + '</td><td>' + esc(clients[v.client].name) + '</td><td class="right mono">' + fm(cents(v)) + '</td><td class="right"><button class="btn btn-warning btn-xs" data-act="ar-open" data-id="' + v.id + '">Review &amp; send</button></td></tr>'; });
+      h += '</tbody></table></div>';
+    } else h += '<p class="sm dim">Nothing waiting. Every invoice has been sent.</p>';
+    h += '</div></div><div class="card mb6"><div class="card-body"><h3 class="card-title">Sent &amp; unpaid, by age</h3>';
+    if (sentTotal > 0) {
+      AR_BUCKETS.forEach(function (label, i) {
+        var list = sent.filter(function (v) { var days = Math.round((today0 - v.due) / 86400000); return (days <= 0 ? 0 : days <= 30 ? 1 : days <= 60 ? 2 : days <= 90 ? 3 : 4) === i; });
+        if (!list.length) return;
+        h += '<div style="margin-top:12px"><div class="memo" style="align-items:baseline"><span class="b">' + label + '</span><span class="mono">' + fm(total(list, cents)) + '</span></div><div style="overflow-x:auto"><table class="table"><tbody>';
+        list.forEach(function (v) { h += '<tr><td class="mono xs nowrap" style="width:96px">' + v.number + '</td><td>' + esc(clients[v.client].name) + '</td><td class="xs nowrap" style="opacity:.7">due ' + md(v.due) + '</td><td class="right mono">' + fm(cents(v)) + '</td><td class="right"><button class="btn btn-ghost btn-xs" data-act="ar-open" data-id="' + v.id + '">View</button></td></tr>'; });
+        h += '</tbody></table></div></div>';
+      });
+    } else h += '<p class="sm dim">Nothing outstanding. No sent invoices are waiting on payment.</p>';
+    h += '</div></div><p class="sm" style="opacity:.7">' + ic('info') + ' Corporate / B2B invoices are emailed outside the app, so they aren\'t tracked here yet. Keep an eye on those separately.</p>';
+    return h;
+  }
+  function isoDate(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function finExpenses() {
+    var em = state.expMonth, label = MONL[em.m] + ' ' + em.y;
+    var list = expenses.filter(function (e) { return e.date.getFullYear() === em.y && e.date.getMonth() === em.m; }).sort(function (a, b) { return b.date - a.date || b.id - a.id; });
+    var sum = total(list, function (e) { return e.cents; }), cats = byCategory(list);
+    var h = '<div class="row between wrap gap2 mb6"><div class="row gap3"><button class="btn btn-ghost btn-sm" data-act="fin-tab" data-tab="pnl" title="Back to Financials">' + ic('arrowleft') + '</button><h2 class="h-page">Expenses</h2></div><div class="row gap2"><button class="btn btn-ghost btn-sm" data-act="exp-month" data-step="-1">' + ic('left') + ' Prev</button><span class="sm" style="font-weight:500;padding:0 8px">' + label + '</span><button class="btn btn-ghost btn-sm" data-act="exp-month" data-step="1">Next ' + ic('right') + '</button></div></div>';
+    h += '<div class="stats c3" style="margin-bottom:16px">' + stat('Total · ' + label, fm0(sum), 't-warning', list.length + ' ' + (list.length === 1 ? 'entry' : 'entries'));
+    h += '<div class="stat span2"><div class="stat-title">By category</div>';
+    if (cats.length) { h += '<div class="sm" style="margin-top:8px;display:flex;flex-direction:column;gap:4px">'; cats.forEach(function (c) { h += '<div class="memo"><span style="opacity:.7">' + esc(c[0]) + '</span><span class="mono">' + fm(c[1]) + '</span></div>'; }); h += '</div>'; }
+    else h += '<div class="sm dim" style="margin-top:8px">No expenses yet this month.</div>';
+    h += '</div></div>';
+    h += '<div class="card mb4"><div class="card-body"><h3 class="card-title">Quick add</h3><form class="quick" data-form="expense">' +
+      '<div><label class="label" for="x-date">Date</label><input class="input" id="x-date" type="date" required value="' + isoDate(em.y === NOW.getFullYear() && em.m === NOW.getMonth() ? today0 : new Date(em.y, em.m, 1)) + '"></div>' +
+      '<div><label class="label" for="x-cat">Category</label><select class="select" id="x-cat" required><option value="">— select —</option>' + EXP_CATS.map(function (c) { return opt(esc(c), esc(c), false); }).join('') + '</select></div>' +
+      '<div><label class="label" for="x-amount">Amount ($)</label><input class="input" id="x-amount" type="number" step="0.01" min="0" required placeholder="0.00" inputmode="decimal"></div>' +
+      '<div><label class="label" for="x-vendor">Vendor</label><input class="input" id="x-vendor" type="text" placeholder="Shop name…"></div>' +
+      '<div><label class="label" for="x-notes">Notes</label><input class="input" id="x-notes" type="text"></div>' +
+      '<button type="submit" class="btn btn-primary">Add</button></form></div></div>';
+    h += '<div class="card">';
+    if (list.length) {
+      h += '<div style="overflow-x:auto"><table class="table"><thead><tr><th>Date</th><th>Category</th><th class="right">Amount</th><th>Vendor</th><th>Notes</th><th></th></tr></thead><tbody>';
+      list.forEach(function (e) { h += '<tr><td class="nowrap">' + md(e.date) + '</td><td><span class="badge badge-sm">' + esc(e.cat) + '</span></td><td class="right mono">' + fm(e.cents) + '</td><td class="nowrap" style="opacity:.8">' + esc(e.vendor) + '</td><td class="nowrap" style="opacity:.8">' + esc(e.notes) + '</td><td class="right"><button class="btn btn-ghost btn-xs t-error" data-act="exp-del" data-id="' + e.id + '" aria-label="Delete expense">' + ic('trash') + '</button></td></tr>'; });
+      h += '</tbody></table></div>';
+    } else h += '<div style="padding:48px;text-align:center;opacity:.6"><p>No expenses logged for ' + label + ' yet.</p><p class="xs" style="margin-top:8px">Use the quick-add form above to log your first one.</p></div>';
+    return h + '</div>';
+  }
+  function viewFinancials() {
+    var t = state.fin.tab;
+    return '<div class="fin">' + (t === 'cashflow' ? finCashflow() : t === 'ar' ? finAr() : t === 'expenses' ? finExpenses() : finPnl()) + '</div>';
+  }
+
+  /* ---------- owner: phone ---------- */
+  function commTabs(active) {
+    return '<div><div class="tabs mb4" role="tablist"><button role="tab" class="tab' + (active === 'phone' ? ' tab-active' : '') + '" data-act="nav" data-view="phone">' + ic('phone') + ' Phone</button><button role="tab" class="tab' + (active === 'messages' ? ' tab-active' : '') + '" data-act="nav" data-view="messages">' + ic('chat') + ' Messages</button></div></div>';
+  }
+  function callLength(s) {
+    if (s <= 0) return '—';
+    var hh = Math.floor(s / 3600), mm = Math.floor(s % 3600 / 60), ss = s % 60, parts = [];
+    if (hh) parts.push(hh + 'h');
+    if (mm) parts.push(mm + 'm');
+    if (!hh && (ss || !parts.length)) parts.push(ss + 's');
+    return parts.join(' ');
+  }
+  function callBadge(c) {
+    if (c.voicemail) return '<span class="badge badge-sm badge-warning">Voicemail</span>';
+    if (MISSED.indexOf(c.status) > -1) return '<span class="badge badge-sm badge-error">Missed</span>';
+    return '<span class="badge badge-sm badge-success">Answered</span>';
+  }
+  function viewPhone() {
+    var h = '<div style="max-width:1152px;margin:0 auto">' + commTabs('phone') + '<div class="mb4"><h1 class="h-page">Phone</h1><p class="sm dim">Your business number: ' + BUSINESS_NUMBER + '</p></div>';
+    h += '<div class="card"><ul class="calls">';
+    calls.slice().sort(function (a, b) { return b.at - a.at; }).forEach(function (c) {
+      h += '<li class="call"><div class="who2"><span class="' + (c.inbound ? 't-success' : 't-primary') + '">' + ic(c.inbound ? 'down' : 'up', 'width:16px;height:16px') + '</span><div>' +
+        (c.client ? '<button class="nm trunc" data-act="noop">' + esc(clients[c.client].name) + '</button><span class="xs trunc" style="opacity:.5">' + c.phone + '</span>' : '<span class="nm trunc">' + c.phone + '</span>') +
+        '<span class="xs" style="opacity:.5">' + (c.inbound ? 'Incoming' : 'Outgoing') + ' · ' + md(c.at) + ', ' + clock(c.at) + '</span></div></div>' +
+        '<div class="end"><span class="xs" style="opacity:.6;font-variant-numeric:tabular-nums">' + callLength(c.secs) + '</span>' + callBadge(c) + '</div></li>';
+    });
+    return h + '</ul></div></div>';
+  }
+
+
+  /* ---------- rendering ---------- */
+  var views = { schedule: viewSchedule, my: viewMy, invoices: viewInvoices, messages: viewMessages, financials: viewFinancials, phone: viewPhone };
+  var main = $('#main'), modal = $('#modal'), toastEl = $('#toast'), app = $('#app');
+  function render(keepScroll) {
+    var ps = $('#phoneScreen'), top = ps ? ps.scrollTop : 0, wy = window.scrollY;
+    main.innerHTML = views[state.view]();
+    [].forEach.call(document.querySelectorAll('#menu button'), function (b) { b.classList.toggle('active', b.getAttribute('data-view') === state.view); });
+    var un = convs.filter(function (c) { return c.unread; }).length, uc = $('#unreadCount');
+    uc.textContent = un; uc.hidden = !un;
+    if (keepScroll) { ps = $('#phoneScreen'); if (ps) ps.scrollTop = top; window.scrollTo(0, wy); }
+    else { window.scrollTo(0, 0); }
+    var th = $('#thread'); if (th) th.scrollTop = th.scrollHeight;
+    state.flashFill = false; state.newMsg = null;
+  }
+  var toastTimer;
+  function toast(msg) { toastEl.textContent = msg; toastEl.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 2600); }
+  function openModal(html) { modal.innerHTML = html; modal.hidden = false; }
+  function closeModal() { modal.hidden = true; modal.innerHTML = ''; }
+  function go(view) {
+    state.view = view; state.myPage = 'list'; state.myJob = null; state.invId = null; state.msgOpen = false; state.fin.tab = 'pnl';
+    app.classList.remove('drawer-open');
+    try { history.replaceState(null, '', '#' + view); } catch (e) {}
+    render();
+  }
+
+  function sendText(body) {
+    var c = convById(state.convId); if (!c) return;
+    var m = { out: true, body: body, at: new Date(), status: 'sent' };
+    c.msgs.push(m); state.draft = ''; state.newMsg = m;
+    render(true);
+    var box = $('#replyBox'); if (box) box.focus();
+    setTimeout(function () { m.status = 'delivered'; if (state.view === 'messages') render(true); }, 1400);
+    if (c.id === 'm1' && !state.autoReplied) {
+      state.autoReplied = true;
+      setTimeout(function () {
+        var r = { out: false, body: 'Perfect, thank you so much!', at: new Date() };
+        c.msgs.push(r); c.unresolved = true;
+        if (state.view === 'messages' && state.convId === 'm1') { state.newMsg = r; var b = $('#replyBox'); state.draft = b ? b.value : ''; render(true); }
+        else { c.unread = true; if (state.view === 'messages') render(true); else { var u = $('#unreadCount'); u.textContent = convs.filter(function (x) { return x.unread; }).length; u.hidden = false; } }
+      }, 4200);
+    }
+  }
+
+  /* ---------- actions ---------- */
+  var actions = {
+    nav: function (el) { go(el.getAttribute('data-view')); },
+    drawer: function () { app.classList.toggle('drawer-open'); },
+    noop: function () { toast('This button is switched off in the example.'); },
+    close: closeModal,
+    fill: function () {
+      if (state.filled) { toast('Nothing to add. This week is already filled.'); return; }
+      state.filled = true; state.flashFill = true;
+      var n = jobs.filter(function (j) { return j.hidden; }).length;
+      render(true);
+      toast('Added ' + n + ' recurring jobs. Existing jobs were not touched.');
+    },
+    job: function (el) { openModal(jobModal(jobById(el.getAttribute('data-id')))); },
+    'my-open': function (el) { state.myJob = el.getAttribute('data-id'); state.myPage = 'job'; render(); var ps = $('#phoneScreen'); if (ps) ps.scrollTop = 0; },
+    'my-back': function () { state.myPage = 'list'; state.myJob = null; render(); },
+    clockin: function () { var j = jobById(state.myJob); j.clockIn = new Date(); j.clockOut = null; j.status = 'in_progress'; render(true); toast('Clocked in at ' + clock(j.clockIn) + '.'); },
+    clockout: function () { var j = jobById(state.myJob); j.clockOut = new Date(); render(true); toast('Clocked out. Worked ' + dur(workedMin(j)) + '.'); },
+    'complete-form': function () { state.myPage = 'complete'; render(); },
+    'inv-open': function (el) { state.invId = el.getAttribute('data-id'); render(); },
+    'inv-back': function () { state.invId = null; render(); },
+    'inv-send': function (el) { openModal(sendModal(invById(el.getAttribute('data-id')))); },
+    'inv-send-go': function (el) {
+      var v = invById(el.getAttribute('data-id'));
+      v.status = 'sent'; v.issued = today0; v.due = addDays(today0, 7);
+      closeModal(); render(true);
+      toast(v.number + ' sent to ' + clients[v.client].name + '.');
+    },
+    'inv-paid': function (el) {
+      var v = invById(el.getAttribute('data-id')), sel = $('#paidWith');
+      v.status = 'paid'; v.paidOn = today0; v.paidWith = sel ? sel.value : 'Card';
+      render(true); toast(v.number + ' marked as paid.');
+    },
+    conv: function (el) { var c = convById(el.getAttribute('data-id')); state.convId = c.id; c.unread = false; state.msgOpen = true; state.draft = ''; render(true); },
+    'conv-back': function () { state.msgOpen = false; render(); },
+    quick: function (el) { var b = $('#replyBox'); b.value = el.getAttribute('data-text'); state.draft = b.value; b.focus(); },
+    'fin-tab': function (el) {
+      var t = el.getAttribute('data-tab'), f = state.fin;
+      if (t === 'expenses') state.expMonth = f.range === 'month' ? { y: f.year, m: f.month } : { y: NOW.getFullYear(), m: NOW.getMonth() };
+      f.tab = t; render();
+    },
+    'ar-open': function (el) { go('invoices'); state.invId = el.getAttribute('data-id'); render(); },
+    'exp-month': function (el) { var d = new Date(state.expMonth.y, state.expMonth.m + (+el.getAttribute('data-step')), 1); state.expMonth = { y: d.getFullYear(), m: d.getMonth() }; render(true); },
+    'exp-del': function (el) {
+      var e = expenses.filter(function (x) { return String(x.id) === el.getAttribute('data-id'); })[0]; if (!e) return;
+      openModal('<div class="modal-box"><h3>Delete expense?</h3><p class="sm">Delete this ' + fm(e.cents) + ' ' + esc(e.cat.toLowerCase()) + ' expense?</p><div class="modal-actions"><button class="btn btn-sm btn-ghost" data-act="close">Cancel</button><button class="btn btn-sm btn-primary" data-act="exp-del-go" data-id="' + e.id + '">Delete</button></div></div>');
+    },
+    'exp-del-go': function (el) {
+      expenses = expenses.filter(function (x) { return String(x.id) !== el.getAttribute('data-id'); });
+      closeModal(); render(true); toast('Expense deleted.');
+    },
+    resolve: function () { var c = convById(state.convId); c.unresolved = false; var b = $('#replyBox'); state.draft = b ? b.value : ''; render(true); toast('Conversation resolved.'); }
+  };
+  document.addEventListener('click', function (e) {
+    if (e.target === modal) { closeModal(); return; }
+    var el = e.target.closest('[data-act]');
+    if (!el) return;
+    var fn = actions[el.getAttribute('data-act')];
+    if (fn) { e.preventDefault(); fn(el); }
+  });
+  document.addEventListener('change', function (e) {
+    var t = e.target;
+    if (t.id === 'finRange' || t.id === 'finMonth' || t.id === 'finYear') { readPeriod(); render(true); return; }
+    if (t.hasAttribute && t.hasAttribute('data-tick')) {
+      var j = jobById(state.myJob); if (!j) return;
+      j.ticks[t.getAttribute('data-tick')] = t.checked ? 1 : 0;
+      var n = tickCount(j), total = checklistFor(j).length;
+      $('#tickCount').textContent = n + ' of ' + total + ' done';
+      $('#tickBar').style.width = (n / total * 100) + '%';
+      if (n === total) toast('Checklist finished. Nice work!');
+    }
+  });
+  document.addEventListener('input', function (e) {
+    if (e.target.id === 'convSearch') { state.search = e.target.value; $('#convList').innerHTML = convListHtml(); }
+    if (e.target.id === 'replyBox') { state.draft = e.target.value; }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !modal.hidden) closeModal();
+    if (e.target.id === 'replyBox' && e.key === 'Enter' && !e.shiftKey && window.matchMedia('(min-width:768px)').matches) {
+      e.preventDefault(); var v = e.target.value.trim(); if (v) sendText(v);
+    }
+  });
+  document.addEventListener('submit', function (e) {
+    var f = e.target, kind = f.getAttribute('data-form');
+    if (!kind) return;
+    e.preventDefault();
+    if (kind === 'reply') { var v = $('#replyBox').value.trim(); if (v) sendText(v); }
+    if (kind === 'fin-period') { readPeriod(); render(true); }
+    if (kind === 'corp') {
+      var p = finPeriod(), amt = Math.max(0, parseFloat($('#corpAmt').value) || 0);
+      corp[p.start.getFullYear() * 12 + p.start.getMonth()] = Math.round(amt * 100);
+      render(true); toast('Corporate revenue for ' + p.label + ' saved.');
+    }
+    if (kind === 'expense') {
+      var dp = $('#x-date').value.split('-'), xd = new Date(+dp[0], +dp[1] - 1, +dp[2]), xa = parseFloat($('#x-amount').value);
+      if (isNaN(xd.getTime()) || isNaN(xa) || xa < 0 || !$('#x-cat').value) { toast('Please fill in the date, category and amount.'); return; }
+      expenses.push({ id: ++expSeq, date: xd, cat: $('#x-cat').value, cents: Math.round(xa * 100), vendor: $('#x-vendor').value.trim(), notes: $('#x-notes').value.trim() });
+      state.expMonth = { y: xd.getFullYear(), m: xd.getMonth() };
+      render(true); toast('Expense added.');
+    }
+    if (kind === 'complete') {
+      var j = jobById(state.myJob);
+      var hv = parseFloat($('#f-hours').value) || 0; j.status = 'completed'; j.actual = hrsText(hv); j.worked = hv * 60; j.bill = 'none';
+      state.myPage = 'job'; render();
+      toast('Job marked complete.');
+    }
+  });
+  setInterval(function () {
+    [].forEach.call(document.querySelectorAll('[data-timer]'), function (el) { var j = jobById(el.getAttribute('data-timer')); if (j && j.clockIn) el.textContent = timerText(j); });
+  }, 1000);
+
+  var start = (location.hash || '').replace('#', '');
+  if (views.hasOwnProperty(start)) state.view = start;
+  render();
+})();
+</script>
+</body>
+</html>

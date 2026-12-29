@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shop Task Board · example with sample data</title>
+<link rel="icon" href="data:,">
+<style>
+/* ---------- tokens ---------- */
+:root{--primary:#df1623;--primary-soft:rgba(223,22,35,.12);--white:#fff;--g50:#f9fafb;--g100:#f3f4f6;--g200:#e5e7eb;--g300:#d2d6dc;--g400:#9fa6b2;--g500:#6b7280;--g600:#4b5563;--g700:#374151;--g800:#1f2937;--g900:#111827;--warning:#ff831b;--danger:#ff4136;--success:#00b851;--note:#0369a1;--h-avail:#27ae60;--h-out:#d7263d;--h-res:#2f6fd0;--h-att:#d99b00;--bar:34px}
+*{box-sizing:border-box}
+html{background:var(--g100)}
+body{margin:0;background:var(--g100);color:var(--g800);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+h1,h2,h3,p{margin:0}
+button{font-family:inherit;color:inherit}
+input,select,textarea{font-family:inherit;font-size:14px;color:var(--g800);background:var(--white);border:1px solid var(--g300);border-radius:4px;padding:7px 9px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--primary)}
+table{border-collapse:collapse}
+svg{flex:none}
+
+/* ---------- example bar (not part of the app) ---------- */
+.demo-bar{position:sticky;top:0;z-index:70;height:var(--bar);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:0 16px;background:#0f1311;color:#dfe4e0;font-size:12px;letter-spacing:.01em}
+.demo-bar a{color:#fff;font-weight:600;justify-self:start;text-decoration:none}
+.demo-bar a:hover{text-decoration:underline}
+.demo-bar .c{text-align:center;white-space:nowrap}
+.demo-bar .r{justify-self:end;color:#a7b0aa;white-space:nowrap}
+
+/* ---------- app frame ---------- */
+.app{display:flex;min-height:calc(100vh - var(--bar));width:100%}
+.sidebar{width:236px;flex:none;background:var(--white);border-right:1px solid var(--g200);display:flex;flex-direction:column;position:sticky;top:var(--bar);height:calc(100vh - var(--bar));overflow-y:auto}
+.sb-logo{display:flex;align-items:center;gap:10px;padding:18px 16px 14px}
+.logo-mark{width:34px;height:34px;border-radius:8px;background:var(--primary);color:#fff;display:grid;place-items:center;flex:none}
+.sb-logo .name{font-weight:700;font-size:15px;line-height:1.2;color:var(--g900)}
+.sb-logo .tag{font-size:11.5px;color:var(--g500)}
+.sb-nav{display:flex;flex-direction:column;gap:2px;padding:4px 10px;flex:1}
+.sb-head{padding:14px 10px 4px;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--g400);font-weight:700}
+.sb-link{display:flex;align-items:center;gap:10px;width:100%;border:0;border-left:3px solid transparent;padding:8px 10px;border-radius:4px;font-size:14px;cursor:pointer;text-align:left;background:transparent;color:var(--g700)}
+.sb-link:hover{background:var(--g100)}
+.sb-link.active{background:rgba(223,22,35,.14);color:var(--g900);font-weight:600;border-left-color:var(--primary)}
+.sb-link svg{color:var(--g500)}
+.sb-link.active svg{color:var(--primary)}
+.sb-link .n{margin-left:auto;font-size:11.5px;font-weight:700;color:var(--g500)}
+.sb-link.sub{padding-left:22px;font-size:13.5px;color:var(--g600)}
+.sb-user{display:flex;align-items:center;gap:10px;padding:14px 16px;border-top:1px solid var(--g200)}
+.avatar{width:32px;height:32px;border-radius:99px;background:var(--g200);display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--g700);flex:none}
+.avatar.sm{width:24px;height:24px;font-size:10px}
+.sb-user .name{font-size:13.5px;font-weight:600;color:var(--g900)}.sb-user .title{font-size:12px;color:var(--g500)}
+.main{flex:1;min-width:0}
+.shell{max-width:1100px;margin:0 auto;padding:1.5rem 1.25rem 4rem}
+.shell.wide{max-width:none}
+.appbar,.drawer-scrim,.drawer-close{display:none}
+
+/* ---------- shared bits ---------- */
+.shop-pick{display:inline-flex;border:1px solid var(--g300);border-radius:4px;overflow:hidden;background:var(--white)}
+.shop-pick button{border:0;background:none;padding:.3rem .7rem;font-size:.8rem;font-weight:700;color:var(--g600);cursor:pointer;white-space:nowrap}
+.shop-pick button.is-on{background:var(--primary);color:#fff}
+.shop-pick button:not(.is-on):hover{background:var(--g100)}
+.xbtn{display:inline-flex;align-items:center;gap:6px;border:1px solid transparent;background:none;color:var(--primary);padding:.35rem .7rem;border-radius:4px;font-size:.82rem;font-weight:700;cursor:pointer;white-space:nowrap}
+.xbtn:hover{background:var(--primary-soft)}
+.xbtn.primary{background:var(--primary);color:#fff}
+.xbtn.primary:hover{opacity:.9;background:var(--primary)}
+.xbtn.line{border-color:var(--g300);color:var(--g700);background:var(--white)}
+.xbtn.line:hover{border-color:var(--primary);background:var(--white)}
+.back{display:inline-flex;align-items:center;gap:6px;border:0;background:none;padding:0;margin-bottom:.9rem;font-size:.85rem;color:var(--g500);cursor:pointer}
+.back:hover{color:var(--primary)}
+.eyebrow{margin:0 0 .25rem;font-size:.75rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--primary)}
+.title{margin:0 0 .5rem;font-size:1.8rem;font-weight:700;line-height:1.15;color:var(--g900)}
+.lede{max-width:62ch;color:var(--g600)}
+.head{display:flex;flex-wrap:wrap;gap:1.5rem;align-items:flex-start;justify-content:space-between;padding-bottom:1.1rem;margin-bottom:1rem;border-bottom:3px solid var(--primary)}
+.head-main{flex:1 1 380px;min-width:0}
+.counts{display:flex;flex-direction:column;gap:.2rem;min-width:190px}
+.counts-n{font-size:2.4rem;font-weight:800;line-height:1;color:var(--g900);font-variant-numeric:tabular-nums}
+.counts-label{font-size:.78rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);white-space:nowrap}
+.counts-sub{font-size:.82rem;font-weight:700;color:var(--g500)}
+.counts-sub.is-late{color:var(--danger)}.counts-sub.is-warn{color:var(--warning)}
+.card{background:var(--white);border:1px solid var(--g200);border-radius:4px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:var(--g900);color:#fff;padding:10px 16px;border-radius:6px;font-size:13.5px;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;z-index:120;max-width:calc(100vw - 32px);text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- overview ---------- */
+.masthead{display:flex;flex-wrap:wrap;gap:2rem;align-items:flex-start;justify-content:space-between;padding-bottom:1.5rem;margin-bottom:2rem;border-bottom:3px solid var(--primary)}
+.wordmark{display:flex;align-items:center;gap:12px;margin-bottom:.9rem}
+.wordmark .logo-mark{width:44px;height:44px;border-radius:6px}
+.wordmark b{display:block;font-size:1.25rem;line-height:1.1;color:var(--g900);letter-spacing:.01em}
+.wordmark span{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--g500);font-weight:600}
+.greeting{font-size:1rem;color:var(--g600);margin-bottom:.35rem}
+.ov-title{margin:0 0 .5rem;font-size:1.9rem;font-weight:700;line-height:1.15;color:var(--g900)}
+.today{display:flex;flex-direction:column;gap:.45rem;min-width:220px}
+.today-row{display:flex;align-items:baseline;gap:.6rem;border:0;background:none;padding:0;cursor:pointer;text-align:left}
+.today-row b{font-size:1.5rem;font-weight:800;color:var(--g900);min-width:2ch;font-variant-numeric:tabular-nums}
+.today-row span{font-size:.85rem;color:var(--g600)}
+.today-row:hover span{color:var(--primary)}
+.sec-title{display:flex;flex-wrap:wrap;gap:.6rem;align-items:baseline;margin:0 0 1rem;font-size:.8rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--g700)}
+.sec-note{font-size:.78rem;font-weight:400;letter-spacing:normal;text-transform:none;color:var(--g500)}
+.mod-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:.75rem}
+.mod{position:relative;display:flex;gap:.85rem;align-items:flex-start;padding:1rem 1rem 1rem .9rem;color:inherit;background:var(--white);border:1px solid var(--g200);border-left:3px solid var(--g300);border-radius:4px;transition:border-color .15s,transform .15s,box-shadow .15s;cursor:pointer;text-align:left;font-size:inherit}
+.mod:hover{border-left-color:var(--primary);box-shadow:0 2px 10px rgba(0,0,0,.07);transform:translateY(-1px)}
+.mod-icon{flex:none;width:2rem;height:2rem;display:flex;align-items:center;justify-content:center;color:var(--primary);background:var(--g100);border-radius:4px}
+.mod-body{display:flex;flex:1;flex-direction:column;gap:.2rem;min-width:0}
+.mod-name{font-weight:600;line-height:1.25;color:var(--g900)}
+.mod-sum{font-size:.82rem;line-height:1.4;color:var(--g600)}
+
+/* ---------- workflow board ---------- */
+.wb-search{display:inline-flex;align-items:center;gap:.3rem;margin-top:.1rem;margin-bottom:.6rem;padding:.1rem .3rem .1rem .7rem;background:#fff;border:1px solid var(--g300);border-radius:999px;color:var(--g500);max-width:100%}
+.wb-search:focus-within{border-color:var(--primary)}
+.wb-search input{border:0;padding:.3rem .2rem;width:230px;max-width:100%;min-width:0;background:none;font-size:.9rem}
+.wb-search button{border:0;background:none;font-size:1.1rem;line-height:1;color:var(--g500);cursor:pointer;padding:0 .4rem}
+.wb-techs{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.7rem}
+.wb-tech{padding:.15rem .55rem;font-size:.78rem;color:var(--g600);background:var(--white);border:1px solid var(--g200);border-radius:999px;white-space:nowrap}
+.wb-tech strong{color:var(--g900)}
+.wb-loaner-sum{display:flex;flex-wrap:wrap;gap:.2rem .7rem;font-size:.8rem;color:var(--g600);margin-bottom:.5rem;border:0;background:none;padding:0;cursor:pointer;text-align:left}
+.wb-loaner-sum strong{color:var(--g900)}.wb-loaner-sum .is-late{color:var(--danger);font-weight:700}
+.wb-counts-break{font-size:.78rem;color:var(--g500)}
+.wb-advisors{display:flex;flex-wrap:wrap;gap:.3rem .9rem;width:100%;font-size:.8rem;color:var(--g600)}
+.wb-advisor{display:inline-flex;align-items:center;gap:.35rem}
+.wb-advisor i{width:.8rem;height:.8rem;border-radius:2px;display:inline-block}
+.wb-actions{display:flex;flex-wrap:wrap;gap:.5rem .6rem;align-items:center;margin-bottom:1rem}
+.wb-layout{display:inline-flex;border:1px solid var(--g300);border-radius:4px;overflow:hidden;background:var(--white)}
+.wb-layout button{padding:.25rem .7rem;font-size:.8rem;font-weight:700;color:var(--g600);cursor:pointer;background:none;border:0}
+.wb-layout button.is-on{color:#fff;background:var(--primary)}
+.wb-layout button:not(.is-on):hover{background:var(--g100)}
+.wb-legend{display:flex;flex-wrap:wrap;gap:.25rem .8rem;align-items:center;font-size:.76rem;color:var(--g500);flex:1 1 100%}
+.wb-legend span{display:inline-flex;align-items:center;gap:.35rem}
+.sw{width:.9rem;height:.6rem;border-radius:2px;display:inline-block;border-left:4px solid var(--g300);background:#e9ebee}
+.sw.is-warn{border-left-color:var(--warning)}.sw.is-late{border-left-color:var(--danger)}.sw.is-unknown{border-left-style:dashed}.sw.is-over{background:#ffd591;border-left-color:var(--warning)}.sw.is-waiter{background:var(--primary);border-left-color:#9c0d16}
+.wb-board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(200px,1fr);gap:.75rem;align-items:start;padding-bottom:.5rem;overflow-x:auto;max-width:100%}
+.wb-col{padding:.6rem;background:#eceef1;border-radius:6px;min-width:0}
+.wb-col-head{display:flex;gap:.5rem;align-items:baseline;justify-content:space-between;padding-bottom:.45rem;margin-bottom:.55rem;border-bottom:2px solid var(--g300)}
+.wb-col.is-done .wb-col-head{border-bottom-color:var(--success)}
+.wb-col.is-hold .wb-col-head{border-bottom-style:dashed}
+.wb-col-name{font-size:.8rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--g700)}
+.wb-col-n{font-size:.8rem;font-weight:700;color:var(--g500);white-space:nowrap}
+.wb-empty{font-size:.8rem;color:var(--g400);padding:.6rem .2rem}
+.wb-row{margin-bottom:1rem}
+.wb-row-head{display:flex;flex-wrap:wrap;gap:.3rem .8rem;align-items:baseline;padding-bottom:.4rem;margin-bottom:.6rem;border-bottom:2px solid var(--g300)}
+.wb-row-head b{font-size:1rem;color:var(--g900)}.wb-row-head span{font-size:.8rem;color:var(--g500)}
+.wb-row-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:.5rem}
+.wb-row-cards .wc{margin-bottom:0}
+
+.wc{display:flex;flex-direction:column;min-height:10.5rem;padding:.55rem .6rem;margin-bottom:.5rem;overflow:hidden;line-height:1.3;background:#e9ebee;border:1px solid var(--g200);border-left:4px solid var(--g300);border-radius:4px;cursor:pointer;transition:border-color .12s,box-shadow .12s;min-width:0}
+.wc:last-child{margin-bottom:0}
+.wc:hover,.wc:focus-visible{border-color:var(--primary);box-shadow:0 2px 8px rgba(0,0,0,.08);outline:none}
+.wc.is-warn{border-left-color:var(--warning)}
+.wc.is-late{border-left-color:var(--danger)}
+.wc.is-unknown{border-left-style:dashed}
+.wc.has-note{border-top:2px solid var(--note)}
+.wc.is-compact{min-height:0}
+.wc.is-dim{opacity:.28}
+.wc.is-over{animation:flash 2.4s ease-in-out infinite}
+@keyframes flash{0%,100%{background:#e9ebee}50%{background:#ffd591}}
+@media (prefers-reduced-motion:reduce){.wc.is-over{animation:none;background:#ffd591}}
+.wc.is-waiter{background:var(--primary);border-color:#b5111c;color:#fff}
+.wc.is-waiter .wc-car,.wc.is-waiter .wc-job,.wc.is-waiter .wc-meta,.wc.is-waiter .wc-jobs,.wc.is-waiter .wc-ro,.wc.is-waiter .wc-pencil,.wc.is-waiter .wc-clock,.wc.is-waiter .wc-countdown,.wc.is-waiter .wc-stage{color:#fff}
+.wc.is-waiter .wc-plate{border-color:rgba(255,255,255,.6)}
+.wc.is-waiter .wc-next{background:rgba(255,255,255,.18);color:#fff;border-color:rgba(255,255,255,.5)}
+.wc-waiter{font-size:.68rem;font-weight:800;letter-spacing:.14em}
+.wc-who{overflow:hidden;font-size:1.02rem;font-weight:700;line-height:1.2;text-overflow:ellipsis;white-space:nowrap}
+.wc-car{margin-top:.1rem;overflow:hidden;font-size:.88rem;font-weight:600;color:var(--g700);text-overflow:ellipsis;white-space:nowrap}
+.wc-plate{margin-left:.35rem;padding:0 .3rem;font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--g300);border-radius:3px}
+.wc-job{margin-top:.1rem;overflow:hidden;font-size:.78rem;color:var(--g500);text-overflow:ellipsis;white-space:nowrap}
+.wc-meta{display:flex;gap:.6rem;margin-top:.35rem;overflow:hidden;font-size:.75rem;color:var(--g500);white-space:nowrap}
+.wc-meta>span{display:inline-flex;align-items:center;gap:.25rem;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.wc-loaner{font-weight:700;color:var(--primary)}
+.wc.is-waiter .wc-loaner{color:#fff}
+.wc-jobs{display:flex;gap:.5rem;margin-top:.3rem;overflow:hidden;font-size:.75rem;color:var(--g600);white-space:nowrap}
+.wc-jobs .wc-total{margin-left:auto;font-weight:700}
+.wc-stage{margin-top:.3rem;font-size:.7rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--g600)}
+.wc-foot{display:flex;gap:.4rem;align-items:center;min-width:0;margin-top:auto;padding-top:.35rem}
+.wc-ro{min-width:0;overflow:hidden;font-size:.78rem;font-weight:800;letter-spacing:.04em;color:var(--g600);text-overflow:ellipsis;white-space:nowrap;text-decoration:underline dotted;text-underline-offset:2px;border:0;background:none;padding:0;cursor:pointer}
+.wc-pencil{display:inline-flex;align-items:center;padding:.2rem;color:var(--g400);background:none;border:0;border-radius:3px;cursor:pointer}
+.wc-pencil:hover,.wc-pencil.has-note{color:var(--note)}
+.wc-clock{margin-left:auto;font-size:1.05rem;font-weight:800;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}
+.is-warn .wc-clock{color:var(--warning)}.is-late .wc-clock{color:var(--danger)}
+.wc-countdown{margin-top:.25rem;font-size:.72rem;color:var(--g500);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wc-countdown.is-over{color:#9a4a00;font-weight:700}
+.wc-next{display:inline-flex;align-items:center;justify-content:center;gap:.3rem;margin-top:.4rem;padding:.3rem .4rem;font-size:.74rem;font-weight:700;color:var(--g700);background:var(--white);border:1px solid var(--g300);border-radius:3px;cursor:pointer;line-height:1.2;text-align:center;min-width:0}
+.wc-next:hover{border-color:var(--primary);color:var(--primary)}
+.wc-note-text{margin-top:.25rem;font-size:.75rem;color:var(--note);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wc.is-waiter .wc-note-text{color:#fff}
+.wc-note-editor{margin-top:.4rem;cursor:default}
+.wc-note-editor textarea{width:100%;font-size:.82rem;resize:vertical;color:var(--g800)}
+.wc-note-actions{display:flex;gap:.35rem;margin-top:.3rem;flex-wrap:wrap}
+.wc-note-btn{padding:.2rem .55rem;font-size:.75rem;font-weight:700;border:1px solid var(--g300);background:var(--white);color:var(--g700);border-radius:3px;cursor:pointer}
+.wc-note-btn.is-primary{background:var(--primary);border-color:var(--primary);color:#fff}
+.wc-note-btn.is-danger{color:var(--danger)}
+
+/* ---------- tasks ---------- */
+.tk-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:1rem;align-items:start}
+.tk-bar{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;padding:.7rem .9rem;border-bottom:1px solid var(--g200)}
+.chip{border:1px solid var(--g300);background:var(--white);color:var(--g600);padding:.25rem .7rem;border-radius:99px;font-size:.8rem;font-weight:600;cursor:pointer;white-space:nowrap}
+.chip.is-on{background:var(--g900);color:#fff;border-color:var(--g900)}
+.tk-done-toggle{margin-left:auto;display:inline-flex;align-items:center;gap:.4rem;font-size:.82rem;color:var(--g600);cursor:pointer;white-space:nowrap}
+.tk-done-toggle input{width:15px;height:15px;padding:0;accent-color:var(--primary)}
+.tk-add{display:flex;gap:.5rem;padding:.7rem .9rem;border-bottom:1px solid var(--g200)}
+.tk-add input{flex:1;min-width:0}
+.tk-row{display:flex;align-items:flex-start;gap:.7rem;padding:.65rem .9rem;border-bottom:1px solid var(--g100)}
+.tk-row:last-child{border-bottom:0}
+.tk-row:hover{background:var(--g50)}
+.tk-check{width:20px;height:20px;border-radius:99px;border:2px solid var(--g400);background:var(--white);display:grid;place-items:center;cursor:pointer;flex:none;margin-top:1px;color:transparent;padding:0}
+.tk-check:hover{border-color:var(--primary)}
+.tk-row.is-done .tk-check{background:var(--primary);border-color:var(--primary);color:#fff}
+.tk-body{flex:1;min-width:0}
+.tk-title{font-size:.95rem;color:var(--g900);font-weight:500}
+.tk-row.is-done .tk-title{text-decoration:line-through;color:var(--g400)}
+.tk-sub{font-size:.8rem;color:var(--g500);margin-top:.1rem}
+.tk-tags{display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.3rem}
+.tg{font-size:.68rem;font-weight:700;letter-spacing:.04em;padding:.1rem .45rem;border-radius:3px;background:var(--g100);color:var(--g600);white-space:nowrap}
+.tg.byrule{background:var(--primary-soft);color:#a80f19}
+.tg.shop-n{background:#e3ecfb;color:#1f4c9c}.tg.shop-h{background:#e4f4ea;color:#17683a}
+.tk-side{display:flex;flex-direction:column;align-items:flex-end;gap:.3rem;flex:none}
+.due{font-size:.78rem;font-weight:700;color:var(--g500);white-space:nowrap}
+.due.over{color:var(--danger)}.due.today{color:var(--warning)}
+.tk-empty{padding:2.5rem 1rem;text-align:center;color:var(--g500);font-size:.9rem}
+.rules-head{padding:.8rem .9rem;border-bottom:1px solid var(--g200)}
+.rules-head h2{font-size:.8rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--g700)}
+.rules-head p{font-size:.8rem;color:var(--g500);margin-top:.3rem}
+.rule{display:flex;gap:.7rem;align-items:flex-start;padding:.7rem .9rem;border-bottom:1px solid var(--g100)}
+.rule:last-child{border-bottom:0}
+.rule.is-off .rule-body{opacity:.5}
+.rule-body{flex:1;min-width:0}
+.rule-metric{font-weight:600;color:var(--g900);font-size:.9rem}
+.rule-when{font-size:.8rem;color:var(--g600)}
+.rule-who{font-size:.78rem;color:var(--g500);margin-top:.15rem}
+.switch{width:34px;height:20px;border-radius:99px;background:var(--g300);border:0;position:relative;cursor:pointer;flex:none;padding:0;margin-top:2px}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:99px;background:#fff;transition:left .15s}
+.switch.is-on{background:var(--primary)}.switch.is-on::after{left:16px}
+
+/* ---------- loaners ---------- */
+.lf-counts{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1rem}
+.lf-count{padding:.35rem .7rem;font-size:.85rem;color:var(--g800);border-left:4px solid var(--h-avail);border-radius:4px;background:#e2f1e9;border-top:0;border-right:0;border-bottom:0;cursor:pointer}
+.lf-count strong{font-size:1.05rem;margin-right:.3rem}
+.lf-count.is-out{background:#f4dfe3;border-left-color:var(--h-out)}
+.lf-count.is-reserved{background:#e0e8f4;border-left-color:var(--h-res)}
+.lf-count.is-attention{background:#f3ebd6;border-left-color:var(--h-att)}
+.lf-count.is-on{outline:2px solid var(--g900);outline-offset:1px}
+.lf-wrap{overflow-x:auto;background:var(--white);border:1px solid var(--g200);border-radius:4px}
+.lf-table{width:100%;font-size:.86rem}
+.lf-table th{text-align:left;font-size:.7rem;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);font-weight:700;padding:.6rem .6rem;border-bottom:2px solid var(--g200);white-space:nowrap}
+.lf-table td{padding:.55rem .5rem;border-bottom:1px solid var(--g200);vertical-align:middle;white-space:nowrap}
+.lf-table tr:last-child td{border-bottom:0}
+.lf-table tr.is-out td{background:#fbeff1}
+.lf-table tr.is-reserved td{background:#eff3fa}
+.lf-table tr.is-attention td{background:#f9f4e6}
+.lf-car strong{display:block;color:var(--g900)}
+.lf-sub{display:block;font-size:.76rem;color:var(--g500)}
+.lf-status{display:inline-block;padding:.1rem .5rem;border-radius:3px;font-size:.72rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;background:#cfe9da;color:#14532d}
+.is-out .lf-status{background:#f3c5cc;color:#7d1220}.is-reserved .lf-status{background:#c9d9f2;color:#173f85}.is-attention .lf-status{background:#eedba6;color:#6b4c00}
+.lf-late{color:var(--danger);font-weight:700}
+.lf-table input[type=checkbox]{width:17px;height:17px;padding:0;accent-color:var(--h-avail);cursor:pointer}
+.lf-table input[disabled]{cursor:not-allowed;opacity:.4}
+.wait{margin-top:1rem;padding:.8rem .9rem}
+.wait h2{font-size:.8rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--g700);margin-bottom:.5rem}
+.wait-row{display:flex;flex-wrap:wrap;gap:.2rem .8rem;align-items:baseline;padding:.4rem 0;border-top:1px solid var(--g100);font-size:.88rem}
+.wait-row b{color:var(--g900)}.wait-row span{color:var(--g500);font-size:.8rem}
+
+/* ---------- phone ---------- */
+@media (max-width:900px){
+  .demo-bar{position:static;height:auto;grid-template-columns:1fr auto;padding:7px 12px;gap:2px 10px;font-size:11.5px}
+  .demo-bar .c{grid-column:1 / -1;grid-row:2;text-align:left;color:#a7b0aa;white-space:normal}
+  .demo-bar .r{color:#dfe4e0}
+  .app{display:block}
+  .appbar{display:flex;align-items:center;gap:12px;height:56px;padding:0 14px;background:var(--white);border-bottom:1px solid var(--g200);position:sticky;top:0;z-index:30}
+  .appbar-btn{width:44px;height:44px;margin-left:-10px;flex:none;border:0;background:none;display:grid;place-items:center;cursor:pointer;border-radius:8px}
+  .appbar .grow{flex:1;min-width:0}
+  .appbar-name{font-weight:700;font-size:14px;line-height:1.2;color:var(--g900)}
+  .appbar-sub{font-size:11.5px;color:var(--g500)}
+  .appbar .logo-mark{width:28px;height:28px;border-radius:7px}
+  .sidebar{position:fixed;inset:0 auto 0 0;z-index:90;width:288px;max-width:86vw;height:100dvh;top:0;transform:translateX(-100%);transition:transform .22s ease}
+  body.drawer-open .sidebar{transform:translateX(0)}
+  .drawer-scrim{display:block;position:fixed;inset:0;z-index:80;border:0;padding:0;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .22s ease}
+  body.drawer-open .drawer-scrim{opacity:1;pointer-events:auto}
+  body.drawer-open{overflow:hidden}
+  .drawer-close{display:grid;place-items:center;flex:none;width:40px;height:40px;margin-left:auto;border:0;background:none;color:var(--g500);cursor:pointer;border-radius:8px}
+  .sb-link{min-height:44px}
+  .shell{padding:1rem .85rem 3rem}
+  .title,.ov-title{font-size:1.5rem}
+  .head,.masthead{gap:1rem}
+  .counts{min-width:0;width:100%}
+  .today{width:100%;min-width:0}
+  .wb-search{display:flex}.wb-search input{flex:1;width:auto;font-size:16px}
+  .wb-board{grid-auto-columns:78vw}
+  .xbtn,.shop-pick button,.wb-layout button,.chip{min-height:38px}
+  .wc-next{min-height:36px}
+  .tk-grid{grid-template-columns:minmax(0,1fr)}
+  .tk-done-toggle{margin-left:0;width:100%}
+  .tk-add input{font-size:16px;min-height:42px}
+  .tk-check{width:26px;height:26px}
+  .lf-wrap{overflow-x:visible;background:none;border:0}
+  .lf-table,.lf-table tbody,.lf-table tr,.lf-table td{display:block;width:100%}
+  .lf-table thead{display:none}
+  .lf-table tbody tr{border:1px solid var(--g200);border-radius:6px;margin-bottom:.6rem;overflow:hidden;background:var(--white)}
+  .lf-table td{border:0;white-space:normal;padding:.4rem .8rem}
+  .lf-table td[data-label]{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid rgba(0,0,0,.06);text-align:right}
+  .lf-table td[data-label]::before{content:attr(data-label);font-size:.68rem;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);font-weight:700;text-align:left;flex:none}
+  .lf-table td.lf-act .xbtn{width:100%;justify-content:center}
+  .lf-table td:empty{display:none}
+}
+</style>
+</head>
+<body>
+<div class="demo-bar">
+  <a href="/work">← All examples</a>
+  <span class="c">Shop Task Board · example with sample data</span>
+  <span class="r">Built by SaaSless Forge</span>
+</div>
+
+<div class="app">
+  <div class="appbar">
+    <button class="appbar-btn" type="button" data-act="drawer-open" aria-label="Open menu">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+    </button>
+    <div class="logo-mark"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l4 4 10-10"/></svg></div>
+    <div class="grow">
+      <div class="appbar-name">Shop Task Board</div>
+      <div class="appbar-sub" id="appbarSub"></div>
+    </div>
+    <span class="avatar">AM</span>
+  </div>
+  <button class="drawer-scrim" type="button" data-act="drawer-close" tabindex="-1" aria-hidden="true"></button>
+  <aside class="sidebar" id="sidebar"></aside>
+  <main class="main" id="main"></main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- icons (inline SVG only) ---------- */
+function ic(d, s){ return '<svg width="'+(s||16)+'" height="'+(s||16)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>'; }
+var I = {
+  gauge:'<path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 16l4-5"/>',
+  board:'<rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="10" rx="1"/><rect x="17" y="4" width="4" height="13" rx="1"/>',
+  check:'<path d="M5 12l4 4 10-10"/>',
+  tasks:'<path d="M4 6l2 2 3-3M4 13l2 2 3-3"/><path d="M12 7h8M12 14h8M5 20h15"/>',
+  car:'<path d="M4 16v-3l2-5h12l2 5v3"/><path d="M3 16h18v2H3z"/><circle cx="7.5" cy="18.5" r="1.3"/><circle cx="16.5" cy="18.5" r="1.3"/>',
+  wrench:'<path d="M14.5 6.5a4 4 0 0 0 5 5L11 20a2 2 0 0 1-3-3l8.500-8.500"/><path d="M14.500 6.500l3-3"/>',
+  user:'<circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/>',
+  key:'<circle cx="8" cy="15" r="3.5"/><path d="M10.500 12.500L19 4M16 7l2.500 2.500"/>',
+  pen:'<path d="M4 20l4-1L19 8l-3-3L5 16z"/>',
+  chart:'<path d="M4 19h16"/><path d="M6 15l4-4 3 3 5-7"/>',
+  target:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',
+  cal:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+  box:'<path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/>',
+  phone:'<path d="M6 3h4l1 5-2 1a12 12 0 0 0 6 6l1-2 5 1v4a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z"/>',
+  clip:'<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/>',
+  doc:'<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/>',
+  scale:'<path d="M12 4v16M6 20h12M5 8h14"/><path d="M5 8l-2 6h4zM19 8l-2 6h4z"/>',
+  arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',
+  back:'<path d="M19 12H5M11 6l-6 6 6 6"/>',
+  redo:'<path d="M20 11a8 8 0 1 0-2.300 5.700"/><path d="M20 4v7h-7"/>',
+  grid:'<rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/>',
+  x:'<path d="M6 6l12 12M18 6L6 18"/>'
+};
+
+/* ---------- sample data (all invented) ---------- */
+var SHOPS = [{id:'n', name:'Northside'}, {id:'h', name:'Harbor Road'}];
+var STAGES = [
+  {name:'Dispatch', hold:true},
+  {name:'Diagnosing'},
+  {name:'Waiting on approval'},
+  {name:'Waiting on parts'},
+  {name:'In repair'},
+  {name:'Quality check'},
+  {name:'Ready for pickup', done:true}
+];
+var ADVISORS = {'Dana Pell':'#2f6fd0', 'Kofi Adeyemi':'#8e44ad', 'Shay Lindqvist':'#0e9aa7'};
+function C(id, shop, stage, customer, vehicle, plate, job, tech, advisor, keytag, ro, approved, jobs, hours, total, clock, age, x){
+  var c = {id:id, shop:shop, stage:stage, customer:customer, vehicle:vehicle, plate:plate, job:job, tech:tech, advisor:advisor, keytag:keytag, ro:ro, approved:approved, jobs:jobs, hours:hours, total:total, clock:clock, age:age, countdown:'', note:''};
+  if (x) Object.keys(x).forEach(function(k){ c[k] = x[k]; });
+  return c;
+}
+var S = {
+  view:'overview', shop:'all', search:'', layout:'columns', monitor:false, editing:null,
+  taskFilter:'all', showDone:false, fleetFilter:'', nextId:500,
+  cards:[
+    C(1,'n',0,'Marisol Vance','2019 Subaru Outback','7KD 204','Check engine light','','Dana Pell','14','48213',0,1,0,0,'','ok'),
+    C(2,'n',0,'Otis Granger','2015 Ford F-150','PLT 882','Brake noise, front','','Kofi Adeyemi','22','48216',0,2,0,0,'','ok',{waiter:true}),
+    C(3,'n',1,'Priya Raman','2021 Honda CR-V','4RM 119','A/C not cold','Rico','Dana Pell','09','48198',1,2,1.0,186,'1 h 05 m','ok',{countdown:'Stage due in 55 min'}),
+    C(4,'n',1,'Walt Brennigan','2012 Toyota Tundra','BRN 550','Rough idle, stalls','Maddie','Kofi Adeyemi','31','48190',1,1,1.5,214,'3 h 40 m','late',{over:true, countdown:'Stage overdue 1 hr 10 min'}),
+    C(5,'n',2,'Ingrid Solheim','2018 Volvo XC60','SOL 771','Timing belt + water pump','Rico','Dana Pell','05','48177',1,4,6.2,1840,'2 h 20 m','warn',{countdown:'Stage due in 20 min', note:'Called twice, left a message. Try after 3.'}),
+    C(6,'n',3,'Tomas Reyes','2016 Chevy Silverado','TRY 630','Rear diff rebuild','Jonah','Kofi Adeyemi','18','48152',3,3,8.5,2675,'6 h 15 m','warn',{loaner:true, countdown:'Part due tomorrow morning'}),
+    C(7,'n',4,'Noor Haddad','2020 Kia Telluride','NHD 402','90k service + brakes','Jonah','Dana Pell','27','48185',5,6,5.4,1320,'1 h 50 m','ok',{countdown:'Stage due in 2 hr 10 min'}),
+    C(8,'n',4,'Cal Dunmore','2014 Jeep Wrangler','DUN 915','Clutch replacement','Maddie','Kofi Adeyemi','11','48169',2,2,7.0,1985,'4 h 30 m','ok',{loaner:true, unknown:true, countdown:'Stage due in 1 hr 30 min'}),
+    C(9,'n',5,'June Ashby','2022 Mazda CX-5','ASH 208','Oil change + rotation','Rico','Dana Pell','02','48207',2,2,0.8,128,'0 h 25 m','ok',{countdown:'Stage due in 35 min'}),
+    C(10,'n',6,'Rafael Quintero','2017 Nissan Rogue','RQN 344','Alternator','Jonah','Kofi Adeyemi','19','48181',2,3,2.1,742,'','ok'),
+    C(11,'h',0,'Beth Larkin','2020 Toyota RAV4','LRK 660','State inspection','','Shay Lindqvist','41','61034',0,1,0,0,'','ok'),
+    C(12,'h',1,'Mei Tanaka','2013 Lexus RX 350','TNK 073','Coolant leak','Pete','Shay Lindqvist','44','61029',1,1,1.2,172,'0 h 50 m','ok',{countdown:'Stage due in 1 hr 10 min'}),
+    C(13,'h',2,'Sam Pruitt','2011 Honda Odyssey','PRT 518','Struts, all four','Pete','Shay Lindqvist','38','61012',1,3,4.6,1496,'5 h 05 m','late',{countdown:'Stage overdue 2 hr 05 min', over:true}),
+    C(14,'h',3,'Lena Fischer','2019 VW Tiguan','FSH 227','Turbo wastegate actuator','Odalys','Shay Lindqvist','47','61007',2,2,3.3,1210,'3 h 10 m','ok',{loaner:true, countdown:'Part due today 2 pm'}),
+    C(15,'h',4,'Gus Moretti','2008 GMC Sierra','MRT 801','Head gasket','Odalys','Shay Lindqvist','36','60988',4,4,11.0,3120,'7 h 45 m','warn',{countdown:'Stage due in 40 min', note:'Machine shop has the heads until Thursday.'}),
+    C(16,'h',4,'Aria Bell','2021 Hyundai Tucson','BEL 139','Front pads and rotors','Pete','Shay Lindqvist','50','61031',2,2,1.8,468,'0 h 40 m','ok',{waiter:true, countdown:'Stage due in 50 min'}),
+    C(17,'h',6,'Dwight Kessler','2016 Ram 1500','KSL 904','Ball joints + alignment','Odalys','Shay Lindqvist','33','61015',3,3,4.0,1104,'','ok'),
+    C(18,'h',6,'Fern Castillo','2018 Ford Escape','CST 456','Battery + diagnostic','Pete','Shay Lindqvist','40','61022',2,2,0.9,312,'','ok')
+  ],
+  tasks:[
+    {id:1, title:'Call Ingrid Solheim back about the timing belt estimate', sub:'RO 48177 · waiting on approval since this morning', shop:'n', who:'Dana Pell', due:'Today', dueKind:'today', mine:false},
+    {id:2, title:'Car count is behind pace: 212 against a goal of 240', sub:'Behind pace 3 shop days in a row · gap of 28 cars · due three shop days out', shop:'n', who:'Alex Mercer', due:'Thu', dueKind:'', mine:true, rule:true},
+    {id:3, title:'Sign off on this week\u2019s technician schedule', sub:'Both shops · one tech out Friday', shop:'h', who:'Alex Mercer', due:'Today', dueKind:'today', mine:true},
+    {id:4, title:'Loaner 3 is two days overdue. Call the customer.', sub:'Made by the loaner board when the due date passed', shop:'n', who:'Kofi Adeyemi', due:'2 days late', dueKind:'over', mine:false, rule:true},
+    {id:5, title:'Order shop towels and brake cleaner', sub:'Parts counter is down to one case', shop:'h', who:'Shay Lindqvist', due:'Fri', dueKind:'', mine:false},
+    {id:6, title:'Average repair order closed the month short of goal', sub:'Month closed short · 6% under · review the audit list', shop:'h', who:'Alex Mercer', due:'Mon', dueKind:'', mine:true, rule:true},
+    {id:7, title:'Review three repair orders the audit flagged', sub:'Missing mileage on two, no inspection attached on one', shop:'n', who:'Dana Pell', due:'Tomorrow', dueKind:'', mine:false},
+    {id:8, title:'Calibrate the alignment rack', sub:'Quarterly · last done in the fall', shop:'h', who:'Odalys', due:'Next week', dueKind:'', mine:false},
+    {id:9, title:'Post the new shop hours on both front doors', sub:'', shop:'n', who:'Alex Mercer', due:'Done Monday', dueKind:'', mine:true, done:true}
+  ],
+  rules:[
+    {id:1, metric:'Car count', when:'Behind pace 3 shop days in a row', who:'Alex Mercer', on:true},
+    {id:2, metric:'Average repair order', when:'Month closed short by more than 5%', who:'Alex Mercer', on:true},
+    {id:3, metric:'Billed hours per technician', when:'Behind pace 4 shop days in a row', who:'Dana Pell', on:true},
+    {id:4, metric:'Inspections sent to customers', when:'Month closed short by more than 10%', who:'Shay Lindqvist', on:false}
+  ],
+  fleet:[
+    {id:1, shop:'n', car:'Loaner 1 · 2021 Toyota Corolla', plate:'LNR 101', status:'out', withWho:'Tomas Reyes', ro:'48152', days:2, due:'Tomorrow', fuel:'Full', needs:''},
+    {id:2, shop:'n', car:'Loaner 2 · 2020 Honda Civic', plate:'LNR 102', status:'available', withWho:'', ro:'', days:0, due:'', fuel:'', needs:''},
+    {id:3, shop:'n', car:'Loaner 3 · 2019 Nissan Sentra', plate:'LNR 103', status:'out', withWho:'Cal Dunmore', ro:'48169', days:5, due:'2 days late', late:true, fuel:'3/4', needs:''},
+    {id:4, shop:'n', car:'Loaner 4 · 2022 Kia Forte', plate:'LNR 104', status:'attention', withWho:'', ro:'', days:0, due:'', fuel:'', needs:'Wash and refuel'},
+    {id:5, shop:'h', car:'Loaner 5 · 2021 Hyundai Elantra', plate:'LNR 205', status:'out', withWho:'Lena Fischer', ro:'61007', days:1, due:'Today 5 pm', fuel:'Full', needs:''},
+    {id:6, shop:'h', car:'Loaner 6 · 2020 Toyota Corolla', plate:'LNR 206', status:'reserved', withWho:'Gus Moretti', ro:'60988', days:0, due:'', fuel:'', needs:''},
+    {id:7, shop:'h', car:'Loaner 7 · 2018 Ford Focus', plate:'LNR 207', status:'available', withWho:'', ro:'', days:0, due:'', fuel:'', needs:''},
+    {id:8, shop:'h', car:'Loaner 8 · 2019 Chevy Cruze', plate:'LNR 208', status:'attention', withWho:'', ro:'', days:0, due:'', fuel:'', needs:'Oil change due'}
+  ],
+  waiting:[
+    {shop:'n', who:'Noor Haddad', ro:'48185', note:'Asked at drop-off, needs it by 4'},
+    {shop:'h', who:'Sam Pruitt', ro:'61012', note:'Only if the struts go past today'}
+  ]
+};
+
+/* ---------- helpers ---------- */
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function inShop(x){ return S.shop === 'all' || x.shop === S.shop; }
+function shopName(id){ return id === 'n' ? 'Northside' : 'Harbor Road'; }
+function shopLabel(){ return S.shop === 'all' ? 'Both shops' : shopName(S.shop); }
+function money(n){ return '$' + Math.round(n).toLocaleString('en-US'); }
+function initials(n){ return n.split(' ').map(function(p){ return p[0]; }).join('').slice(0,2).toUpperCase(); }
+function short(n){ var p = n.split(' '); return p.length > 1 ? p[0] + ' ' + p[1][0] + '.' : n; }
+var toastTimer;
+function toast(msg){ var t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2600); }
+var OFF = 'This button is switched off in the example.';
+function shopPick(){
+  var o = [['all','Both shops'],['n','Northside'],['h','Harbor Road']];
+  return '<div class="shop-pick" role="group" aria-label="Shop">' + o.map(function(x){ return '<button type="button" data-act="shop" data-v="'+x[0]+'" class="'+(S.shop===x[0]?'is-on':'')+'">'+x[1]+'</button>'; }).join('') + '</div>';
+}
+function fleetStats(){
+  var f = S.fleet.filter(inShop), r = {available:0, reserved:0, out:0, attention:0, late:0};
+  f.forEach(function(v){ r[v.status]++; if (v.late && v.status === 'out') r.late++; });
+  r.waiting = S.waiting.filter(inShop).length;
+  return r;
+}
+function openTasks(){ return S.tasks.filter(function(t){ return !t.done && inShop(t); }); }
+
+/* ---------- sidebar ---------- */
+function renderSidebar(){
+  var cars = S.cards.filter(inShop).length, fs = fleetStats();
+  function link(v, icon, label, n, sub){ return '<button type="button" class="sb-link'+(sub?' sub':'')+(S.view===v?' active':'')+'" data-act="go" data-v="'+v+'">'+ic(I[icon])+'<span>'+label+'</span>'+(n!==''?'<span class="n">'+n+'</span>':'')+'</button>'; }
+  function off(icon, label){ return '<button type="button" class="sb-link sub" data-act="off">'+ic(I[icon])+'<span>'+label+'</span></button>'; }
+  document.getElementById('sidebar').innerHTML =
+    '<div class="sb-logo"><div class="logo-mark">'+ic(I.check,18)+'</div><div style="min-width:0"><div class="name">Shop Task Board</div><div class="tag">Two shops, one picture</div></div>' +
+    '<button class="drawer-close" type="button" data-act="drawer-close" aria-label="Close menu">'+ic(I.x,18)+'</button></div>' +
+    '<nav class="sb-nav">' +
+      link('overview','gauge','Overview','') +
+      '<div class="sb-head">Live production</div>' +
+      link('board','board','Workflow board',cars,true) +
+      link('loaners','car','Loaner board',fs.out+' out',true) +
+      '<div class="sb-head">Tasks</div>' +
+      link('tasks','tasks','Tasks',openTasks().length,true) +
+      '<div class="sb-head">More modules</div>' +
+      off('chart','Dashboard') + off('target','Goals') + off('clip','Repair order audit') + off('cal','Tech schedule') + off('box','Parts purchasing') + off('phone','Win-back calls') +
+    '</nav>' +
+    '<div class="sb-user"><span class="avatar">AM</span><div><div class="name">Alex Mercer</div><div class="title">Owner · both shops</div></div></div>';
+  document.getElementById('appbarSub').textContent = shopLabel();
+}
+
+/* ---------- overview ---------- */
+var MODULES = [
+  {v:'board', icon:'board', name:'Workflow Board', sum:'Every car in the shop, one card per open repair order, in the stage it is in right now.'},
+  {v:'loaners', icon:'car', name:'Loaner Board', sum:'Where every loaner is: ready to hand over, out and with whom, or needing work.'},
+  {v:'tasks', icon:'tasks', name:'Tasks', sum:'What each person owes and when. Some tasks are made by rules when a number slips.'},
+  {icon:'scale', name:'Accountability Rules', sum:'When a number slips, whose job is it? Each rule watches one number on the dashboard.', v:'tasks'},
+  {icon:'chart', name:'Dashboard', sum:'Car count, average repair order and billed hours against goal, by shop and by person.'},
+  {icon:'target', name:'Goals', sum:'Monthly targets for each shop, and the pace each one needs to hit them.'},
+  {icon:'clip', name:'Repair Order Audit', sum:'Every closed repair order checked against the shop\u2019s own checklist.'},
+  {icon:'cal', name:'Tech Schedule', sum:'Who is in, who is out, and the hours each technician has open this week.'},
+  {icon:'box', name:'Parts Purchasing', sum:'Vendor invoices matched to repair orders, with credits and cores tracked.'},
+  {icon:'phone', name:'Win-back Calls', sum:'Customers who have not been in for a while, queued up for a friendly call.'},
+  {icon:'doc', name:'Documents', sum:'Invoices and statements read in from the shop inbox and filed on their own.'},
+  {icon:'wrench', name:'Shop Hours', sum:'Open hours for each shop. Every clock in the app counts shop hours, not wall time.'}
+];
+function renderOverview(){
+  var cards = S.cards.filter(inShop), late = cards.filter(function(c){ return c.age === 'late'; }).length, fs = fleetStats();
+  var due = openTasks().filter(function(t){ return t.dueKind === 'today' || t.dueKind === 'over'; }).length;
+  return '<div class="shell">' +
+    '<header class="masthead"><div style="min-width:0">' +
+      '<div class="wordmark"><div class="logo-mark">'+ic(I.check,24)+'</div><div><b>SHOP TASK BOARD</b><span>Track the work · own the numbers</span></div></div>' +
+      '<p class="greeting">Good morning, Alex.</p>' +
+      '<h1 class="ov-title">Your shop, one operating picture</h1>' +
+      '<p class="lede" style="max-width:46ch">Everything in Shop Task Board, in one place. Open a module to get to work.</p>' +
+      '<div style="margin-top:1rem">'+shopPick()+'</div>' +
+    '</div>' +
+    '<div class="today">' +
+      '<span class="counts-label">Right now · '+esc(shopLabel())+'</span>' +
+      '<button type="button" class="today-row" data-act="go" data-v="board"><b>'+cards.length+'</b><span>cars on the board'+(late?', '+late+' over the line':'')+'</span></button>' +
+      '<button type="button" class="today-row" data-act="go" data-v="tasks"><b>'+openTasks().length+'</b><span>open tasks'+(due?', '+due+' due today or late':'')+'</span></button>' +
+      '<button type="button" class="today-row" data-act="go" data-v="loaners"><b>'+fs.out+'</b><span>loaners out'+(fs.late?', '+fs.late+' overdue':'')+'</span></button>' +
+    '</div></header>' +
+    '<section><div class="mod-grid">' + MODULES.map(function(m){
+      return '<button type="button" class="mod" data-act="'+(m.v?'go':'off')+'"'+(m.v?' data-v="'+m.v+'"':'')+'><span class="mod-icon">'+ic(I[m.icon])+'</span><span class="mod-body"><span class="mod-name">'+m.name+'</span><span class="mod-sum">'+m.sum+'</span></span></button>';
+    }).join('') + '</div></section></div>';
+}
+
+/* ---------- workflow board ---------- */
+function matches(c){
+  var q = S.search.trim().toLowerCase(); if (!q) return true;
+  return (c.customer+' '+c.vehicle+' '+c.plate+' '+c.ro+' '+c.job+' '+c.tech).toLowerCase().indexOf(q) !== -1;
+}
+function cardHtml(c, showStage){
+  var st = STAGES[c.stage], compact = S.monitor, cls = 'wc is-'+c.age;
+  if (c.waiter) cls += ' is-waiter';
+  if (c.over && !st.hold) cls += ' is-over';
+  if (c.unknown) cls += ' is-unknown';
+  if (c.note) cls += ' has-note';
+  if (compact) cls += ' is-compact';
+  if (!matches(c)) cls += ' is-dim';
+  var nextLabel = st.done ? 'Picked up' : 'Move to ' + STAGES[c.stage+1].name;
+  var h = '<article class="'+cls+'" style="border-left-color:'+(c.age==='ok'||c.waiter ? ADVISORS[c.advisor] : '')+'" tabindex="0" role="button" data-act="tap" data-id="'+c.id+'" title="'+(c.over?'Over its time limit. Tap to clear.':'Advisor: '+esc(c.advisor))+'">';
+  if (c.waiter) h += '<p class="wc-waiter">WAITER</p>';
+  h += '<p class="wc-who">'+esc(c.customer)+'</p>';
+  h += '<p class="wc-car">'+esc(c.vehicle)+(compact?'':'<span class="wc-plate">'+esc(c.plate)+'</span>')+'</p>';
+  if (!compact) h += '<p class="wc-job">'+esc(c.job)+'</p>';
+  if (showStage) h += '<p class="wc-stage">'+esc(st.name)+'</p>';
+  h += '<p class="wc-meta">'+(c.tech?'<span>'+ic(I.wrench,12)+esc(c.tech)+'</span>':'')+'<span>'+ic(I.user,12)+esc(short(c.advisor))+'</span><span>'+ic(I.key,12)+esc(c.keytag)+'</span>'+(c.loaner?'<span class="wc-loaner">'+ic(I.car,12)+'loaner</span>':'')+'</p>';
+  if (!compact) h += '<p class="wc-jobs"><span>'+c.approved+'/'+c.jobs+' jobs approved</span>'+(c.hours?'<span>'+c.hours.toFixed(1)+' h</span>':'')+(c.total?'<span class="wc-total">'+money(c.total)+'</span>':'')+'</p>';
+  if (c.note && S.editing !== c.id && !compact) h += '<p class="wc-note-text" title="'+esc(c.note)+'">'+esc(c.note)+'</p>';
+  h += '<footer class="wc-foot"><button type="button" class="wc-ro" data-act="off" title="In the real app this opens the repair order">'+(compact?'':'RO ')+esc(c.ro)+'</button>' +
+       '<button type="button" class="wc-pencil'+(c.note?' has-note':'')+'" data-act="note" data-id="'+c.id+'" aria-label="'+(c.note?'Edit the note':'Add a note')+'" title="'+(c.note?esc(c.note):'Add a note')+'">'+ic(I.pen,13)+'</button>' +
+       '<span class="wc-clock">'+(st.hold||st.done ? '' : esc(c.clock))+'</span></footer>';
+  if (c.countdown && !st.hold && !st.done && !compact) h += '<p class="wc-countdown'+(c.over?' is-over':'')+'">'+esc(c.countdown)+'</p>';
+  if (S.editing === c.id) {
+    h += '<div class="wc-note-editor" data-act="noop"><textarea id="noteInput" rows="2" maxlength="500" placeholder="A note for the board">'+esc(c.note)+'</textarea><div class="wc-note-actions">' +
+         '<button type="button" class="wc-note-btn is-primary" data-act="note-save" data-id="'+c.id+'">Save</button>' +
+         (c.note?'<button type="button" class="wc-note-btn is-danger" data-act="note-clear" data-id="'+c.id+'">Remove</button>':'') +
+         '<button type="button" class="wc-note-btn" data-act="note-cancel">Cancel</button></div></div>';
+  }
+  h += '<button type="button" class="wc-next" data-act="next" data-id="'+c.id+'">'+esc(nextLabel)+' '+ic(I.arrow,12)+'</button>';
+  return h + '</article>';
+}
+function renderBoard(){
+  var cards = S.cards.filter(inShop), fs = fleetStats();
+  var late = cards.filter(function(c){ return c.age==='late'; }).length, warn = cards.filter(function(c){ return c.age==='warn'; }).length;
+  var techs = {}; cards.forEach(function(c){ if (!c.tech) return; techs[c.tech] = techs[c.tech] || {n:0,h:0}; techs[c.tech].n++; techs[c.tech].h += c.hours; });
+  var advisors = {}; cards.forEach(function(c){ advisors[c.advisor] = 1; });
+  var inWork = cards.filter(function(c){ return !STAGES[c.stage].done && !STAGES[c.stage].hold; }).reduce(function(a,c){ return a+c.hours; },0);
+  var ready = cards.filter(function(c){ return STAGES[c.stage].done; }).reduce(function(a,c){ return a+c.total; },0);
+  var found = S.search.trim() ? cards.filter(matches).length : -1;
+  var body;
+  if (S.layout === 'columns') {
+    body = '<div class="wb-board">' + STAGES.map(function(st, i){
+      var col = cards.filter(function(c){ return c.stage === i; });
+      var sum = st.done && col.length ? ' · ' + money(col.reduce(function(a,c){ return a+c.total; },0)) : '';
+      return '<section class="wb-col'+(st.done?' is-done':'')+(st.hold?' is-hold':'')+'"><header class="wb-col-head"><span class="wb-col-name">'+st.name+'</span><span class="wb-col-n">'+col.length+sum+'</span></header>' +
+        (col.length ? col.map(function(c){ return cardHtml(c,false); }).join('') : '<p class="wb-empty">Nothing here.</p>') + '</section>';
+    }).join('') + '</div>';
+  } else {
+    var names = Object.keys(techs).sort(); names.push('');
+    body = names.map(function(n){
+      var row = cards.filter(function(c){ return c.tech === n; }).sort(function(a,b){ return a.stage-b.stage; });
+      if (!row.length) return '';
+      return '<section class="wb-row"><header class="wb-row-head"><b>'+(n?esc(n):'Not assigned yet')+'</b><span>'+row.length+' car'+(row.length===1?'':'s')+(n?' · '+techs[n].h.toFixed(1)+' h sold':'')+'</span></header><div class="wb-row-cards">'+row.map(function(c){ return cardHtml(c,true); }).join('')+'</div></section>';
+    }).join('');
+  }
+  return '<div class="shell wide">' +
+    '<button type="button" class="back" data-act="go" data-v="overview">'+ic(I.back,14)+' Live Production / Workflow Board</button>' +
+    '<header class="head"><div class="head-main">' +
+      '<h1 class="title">Every car in the shop</h1>' +
+      '<div class="wb-search">'+ic('<circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/>',14)+'<input id="search" type="text" value="'+esc(S.search)+'" placeholder="Search cars, customers, RO#…" aria-label="Search cars, customers, RO number">'+(S.search?'<button type="button" data-act="search-clear" aria-label="Clear the search">×</button>':'')+'</div>' +
+      (S.monitor?'':'<p class="lede">One card per open repair order, in the stage it is in right now. The clock on each card is shop hours in that stage, not wall time, so a car left overnight does not read as sixteen hours.</p>') +
+      '<p class="wb-techs">'+Object.keys(techs).sort().map(function(n){ return '<span class="wb-tech"><strong>'+esc(n)+'</strong> '+techs[n].n+' · '+techs[n].h.toFixed(1)+' h</span>'; }).join('')+'</p>' +
+    '</div>' +
+    '<div class="counts">' +
+      '<button type="button" class="wb-loaner-sum" data-act="go" data-v="loaners"><strong>Loaners</strong><span>'+fs.available+' available</span><span>'+fs.reserved+' reserved</span><span>'+fs.out+' out</span>'+(fs.attention?'<span>'+fs.attention+' need work</span>':'')+(fs.late?'<span class="is-late">'+fs.late+' overdue</span>':'')+(fs.waiting?'<span>'+fs.waiting+' waiting</span>':'')+'</button>' +
+      '<span class="counts-n">'+cards.length+'</span><span class="counts-label">cars on the board</span>' +
+      (late?'<span class="counts-sub is-late">'+late+' over the line</span>':'') + (warn?'<span class="counts-sub is-warn">'+warn+' getting long</span>':'') +
+      '<span class="wb-counts-break">'+inWork.toFixed(1)+' h in work · '+money(ready)+' ready for pickup</span>' +
+      (found>=0?'<span class="counts-sub">'+found+' match'+(found===1?'':'es')+' the search</span>':'') +
+    '</div>' +
+    '<span class="wb-advisors">'+Object.keys(advisors).map(function(a){ return '<span class="wb-advisor"><i style="background:'+ADVISORS[a]+'"></i>'+esc(a)+'</span>'; }).join('')+'</span>' +
+    '</header>' +
+    '<div class="wb-actions">' + shopPick() +
+      '<button type="button" class="xbtn" data-act="off">'+ic(I.redo,13)+' Refresh</button>' +
+      '<button type="button" class="xbtn" data-act="monitor">'+ic(I.grid,13)+' '+(S.monitor?'Full board':'Monitor')+'</button>' +
+      '<div class="wb-layout" role="tablist" aria-label="Layout"><button type="button" role="tab" data-act="layout" data-v="columns" class="'+(S.layout==='columns'?'is-on':'')+'">Columns</button><button type="button" role="tab" data-act="layout" data-v="whiteboard" class="'+(S.layout==='whiteboard'?'is-on':'')+'">Whiteboard</button></div>' +
+      '<button type="button" class="xbtn" data-act="off">Display</button><button type="button" class="xbtn" data-act="off">Stages</button><button type="button" class="xbtn" data-act="off">Time limits</button>' +
+      (S.monitor?'':'<span class="wb-legend"><span><i class="sw is-warn"></i>getting long</span><span><i class="sw is-late"></i>over the line</span><span><i class="sw is-unknown"></i>clock started when we first saw the car</span><span><i class="sw is-over"></i>over its time limit, tap to clear</span><span><i class="sw is-waiter"></i>customer is waiting</span><span>'+ic(I.pen,12)+'has a note</span></span>') +
+    '</div>' + body + '</div>';
+}
+
+/* ---------- tasks ---------- */
+function renderTasks(){
+  var list = S.tasks.filter(inShop).filter(function(t){
+    if (S.taskFilter === 'mine' && !t.mine) return false;
+    if (S.taskFilter === 'rule' && !t.rule) return false;
+    return S.showDone || !t.done;
+  }).sort(function(a,b){ return (a.done?1:0) - (b.done?1:0); });
+  var open = openTasks().length, on = S.rules.filter(function(r){ return r.on; }).length;
+  var doneN = S.tasks.filter(function(t){ return t.done && inShop(t); }).length;
+  function chip(v, l){ return '<button type="button" class="chip'+(S.taskFilter===v?' is-on':'')+'" data-act="tfilter" data-v="'+v+'">'+l+'</button>'; }
+  var rows = list.length ? list.map(function(t){
+    return '<div class="tk-row'+(t.done?' is-done':'')+'"><button type="button" class="tk-check" data-act="tdone" data-id="'+t.id+'" aria-label="'+(t.done?'Mark not done':'Mark done')+'">'+ic(I.check,12)+'</button>' +
+      '<div class="tk-body"><div class="tk-title">'+esc(t.title)+'</div>'+(t.sub?'<div class="tk-sub">'+esc(t.sub)+'</div>':'') +
+      '<div class="tk-tags"><span class="tg shop-'+t.shop+'">'+shopName(t.shop)+'</span>'+(t.rule?'<span class="tg byrule">Made by a rule</span>':'')+'</div></div>' +
+      '<div class="tk-side"><span class="due '+(t.done?'':t.dueKind)+'">'+esc(t.due)+'</span><span class="avatar sm" title="'+esc(t.who)+'">'+esc(initials(t.who))+'</span></div></div>';
+  }).join('') : '<div class="tk-empty">Nothing here. '+(S.showDone?'':'Tick "Show done tasks" to see what is finished.')+'</div>';
+  return '<div class="shell">' +
+    '<button type="button" class="back" data-act="go" data-v="overview">'+ic(I.back,14)+' Overview / Tasks</button>' +
+    '<header class="head"><div class="head-main"><p class="eyebrow">Tasks · Accountability rules</p><h1 class="title">When a number slips, whose job is it?</h1>' +
+      '<p class="lede">Everyone\u2019s tasks for both shops in one list. Each rule on the right watches one number on the dashboard. When it runs behind, the app makes a task for the person named, with the number, the goal and the gap written in. One task per rule per month, never a duplicate.</p>' +
+      '<div style="margin-top:.9rem">'+shopPick()+'</div></div>' +
+      '<div class="counts"><span class="counts-n">'+open+'</span><span class="counts-label">open tasks</span><span class="counts-sub">'+on+' rule'+(on===1?'':'s')+' watching</span><span class="counts-sub">'+doneN+' done</span></div></header>' +
+    '<div class="tk-grid"><div class="card">' +
+      '<div class="tk-add"><input id="newTask" type="text" maxlength="140" placeholder="Add a task and press Enter…" aria-label="New task"><button type="button" class="xbtn primary" data-act="tadd">Add</button></div>' +
+      '<div class="tk-bar">'+chip('all','All')+chip('mine','Assigned to me')+chip('rule','Made by a rule')+'<label class="tk-done-toggle"><input type="checkbox" id="showDone"'+(S.showDone?' checked':'')+'> Show done tasks</label></div>' +
+      rows + '</div>' +
+    '<div class="card"><div class="rules-head"><h2>The rules</h2><p>Switch a rule off and it stops making tasks. Tasks it already made stay put.</p></div>' +
+      S.rules.map(function(r){ return '<div class="rule'+(r.on?'':' is-off')+'"><div class="rule-body"><div class="rule-metric">'+esc(r.metric)+'</div><div class="rule-when">'+esc(r.when)+'</div><div class="rule-who">Task goes to '+esc(r.who)+'</div></div><button type="button" class="switch'+(r.on?' is-on':'')+'" data-act="rule" data-id="'+r.id+'" role="switch" aria-checked="'+r.on+'" aria-label="'+esc(r.metric)+' rule"></button></div>'; }).join('') +
+      '<div class="rule"><button type="button" class="xbtn line" data-act="off">Add a rule</button><button type="button" class="xbtn" data-act="off">Who can change these rules</button></div>' +
+    '</div></div></div>';
+}
+
+/* ---------- loaners ---------- */
+var FLEET_LABEL = {available:'Available', reserved:'Reserved', out:'Out', attention:'Needs work'};
+function renderLoaners(){
+  var fs = fleetStats(), rows = S.fleet.filter(inShop).filter(function(v){ return !S.fleetFilter || v.status === S.fleetFilter; });
+  var wait = S.waiting.filter(inShop);
+  function count(k, n){ return '<button type="button" class="lf-count is-'+k+(S.fleetFilter===k?' is-on':'')+'" data-act="ffilter" data-v="'+k+'"><strong>'+n+'</strong>'+FLEET_LABEL[k]+'</button>'; }
+  function td(label, v, cls){ return '<td data-label="'+label+'"'+(cls?' class="'+cls+'"':'')+'>'+v+'</td>'; }
+  var body = rows.length ? rows.map(function(v){
+    var act = v.status === 'out' ? '<button type="button" class="xbtn line" data-act="checkin" data-id="'+v.id+'">Check in</button>'
+      : v.status === 'attention' ? '<button type="button" class="xbtn" data-act="off">Schedule work</button>'
+      : '<button type="button" class="xbtn primary" data-act="handover" data-id="'+v.id+'">Hand over</button>';
+    return '<tr class="is-'+v.status+'"><td class="lf-car"><strong>'+esc(v.car)+'</strong><span class="lf-sub">'+esc(v.plate)+' · '+shopName(v.shop)+'</span></td>' +
+      td('Status','<span class="lf-status">'+FLEET_LABEL[v.status]+'</span>') +
+      td('With', v.withWho ? esc(v.withWho)+' <span class="lf-sub">RO '+esc(v.ro)+'</span>' : '—') +
+      td('Days out', v.status==='out' ? v.days : '—') +
+      td('Due back', v.status==='out' ? esc(v.due) : '—', v.late && v.status==='out' ? 'lf-late' : '') +
+      td('Fuel out', v.status==='out' ? esc(v.fuel) : '—') +
+      td('Needs', v.needs ? esc(v.needs) : '—') +
+      td('Ready','<input type="checkbox" data-act-change="ready" data-id="'+v.id+'"'+(v.status==='available'||v.status==='reserved'?' checked disabled':'')+(v.status==='out'?' disabled':'')+' aria-label="Ready to hand over">') +
+      '<td class="lf-act">'+act+'</td></tr>';
+  }).join('') : '<tr><td colspan="9" style="padding:1.5rem;text-align:center;color:var(--g500)">No loaners match.</td></tr>';
+  return '<div class="shell wide">' +
+    '<button type="button" class="back" data-act="go" data-v="overview">'+ic(I.back,14)+' Live Production / Loaner Board</button>' +
+    '<header class="head"><div class="head-main"><h1 class="title">Where every loaner is</h1>' +
+      '<p class="lede">One picture of the fleet: what\u2019s ready to hand over, what\u2019s out and with whom, and what needs work before it can go again.</p>' +
+      '<div style="margin-top:.9rem">'+shopPick()+'</div></div>' +
+      '<div class="counts"><span class="counts-n">'+fs.available+'</span><span class="counts-label">ready to hand over</span>'+(fs.late?'<span class="counts-sub is-late">'+fs.late+' overdue</span>':'')+(fs.waiting?'<span class="counts-sub">'+fs.waiting+' customer'+(fs.waiting===1?'':'s')+' waiting</span>':'')+'</div></header>' +
+    '<div class="lf-counts">'+count('available',fs.available)+count('reserved',fs.reserved)+count('out',fs.out)+count('attention',fs.attention)+(S.fleetFilter?'<button type="button" class="xbtn" data-act="ffilter" data-v="">Show all</button>':'')+'</div>' +
+    '<div class="lf-wrap"><table class="lf-table"><thead><tr><th>Loaner</th><th>Status</th><th>With</th><th>Days out</th><th>Due back</th><th>Fuel out</th><th>Needs</th><th>Ready</th><th></th></tr></thead><tbody>'+body+'</tbody></table></div>' +
+    '<div class="card wait"><h2>Waiting for a loaner</h2>' + (wait.length ? wait.map(function(w){ return '<div class="wait-row"><b>'+esc(w.who)+'</b><span>RO '+esc(w.ro)+' · '+shopName(w.shop)+'</span><span>'+esc(w.note)+'</span></div>'; }).join('') : '<div class="wait-row"><span>Nobody is waiting.</span></div>') +
+      '<div class="wait-row"><button type="button" class="xbtn line" data-act="off">Send the agreement to sign</button><button type="button" class="xbtn" data-act="off">Loaner reports</button></div></div>' +
+    '</div>';
+}
+
+/* ---------- render ---------- */
+function render(keepFocus){
+  renderSidebar();
+  var m = document.getElementById('main');
+  m.innerHTML = S.view === 'board' ? renderBoard() : S.view === 'tasks' ? renderTasks() : S.view === 'loaners' ? renderLoaners() : renderOverview();
+  if (keepFocus) { var el = document.getElementById(keepFocus); if (el) { el.focus(); var n = el.value.length; try { el.setSelectionRange(n, n); } catch (e) {} } }
+}
+function card(id){ return S.cards.filter(function(c){ return c.id === +id; })[0]; }
+function addTask(){
+  var el = document.getElementById('newTask'), v = el ? el.value.trim() : '';
+  if (!v) { toast('Type a task first.'); return; }
+  S.tasks.unshift({id:S.nextId++, title:v, sub:'Added just now', shop:S.shop==='all'?'n':S.shop, who:'Alex Mercer', due:'No due date', dueKind:'', mine:true});
+  if (S.taskFilter === 'rule') S.taskFilter = 'all';
+  render('newTask'); toast('Task added and assigned to you.');
+}
+
+document.addEventListener('click', function(e){
+  var el = e.target.closest('[data-act]'); if (!el) return;
+  var act = el.getAttribute('data-act'), v = el.getAttribute('data-v'), id = el.getAttribute('data-id'), c, t, f;
+  switch (act) {
+    case 'noop': return;
+    case 'off': toast(OFF); return;
+    case 'drawer-open': document.body.classList.add('drawer-open'); return;
+    case 'drawer-close': document.body.classList.remove('drawer-open'); return;
+    case 'go': S.view = v; S.editing = null; document.body.classList.remove('drawer-open'); render(); window.scrollTo(0,0); return;
+    case 'shop': S.shop = v; render(); return;
+    case 'layout': S.layout = v; render(); return;
+    case 'monitor': S.monitor = !S.monitor; S.editing = null; render(); return;
+    case 'search-clear': S.search = ''; render('search'); return;
+    case 'tap':
+      c = card(id);
+      if (c.over) { c.over = false; c.countdown = 'Cleared just now. Next limit is counting.'; render(); toast('Cleared. The tap is recorded and the next limit starts counting.'); }
+      else toast(c.customer + ' · ' + c.vehicle + ' · ' + STAGES[c.stage].name);
+      return;
+    case 'note': S.editing = S.editing === +id ? null : +id; S.monitor = false; render('noteInput'); return;
+    case 'note-cancel': S.editing = null; render(); return;
+    case 'note-save': c = card(id); c.note = document.getElementById('noteInput').value.trim(); S.editing = null; render(); toast(c.note ? 'Note saved on the card.' : 'Note removed.'); return;
+    case 'note-clear': card(id).note = ''; S.editing = null; render(); toast('Note removed.'); return;
+    case 'next':
+      c = card(id);
+      if (STAGES[c.stage].done) { S.cards = S.cards.filter(function(x){ return x !== c; }); render(); toast(c.customer + ' picked up. Off the board.'); return; }
+      c.stage++; c.clock = '0 h 00 m'; c.age = 'ok'; c.over = false; c.unknown = false; c.countdown = STAGES[c.stage].done ? '' : 'Stage clock just started';
+      if (c.stage === 1 && !c.tech) { c.tech = c.shop === 'n' ? 'Rico' : 'Pete'; c.approved = 0; }
+      if (STAGES[c.stage].done) c.approved = c.jobs;
+      render(); toast(c.customer + ' moved to ' + STAGES[c.stage].name + '.'); return;
+    case 'tfilter': S.taskFilter = v; render(); return;
+    case 'tdone': t = S.tasks.filter(function(x){ return x.id === +id; })[0]; t.done = !t.done; render(); toast(t.done ? 'Done. Nice work.' : 'Task reopened.'); return;
+    case 'tadd': addTask(); return;
+    case 'rule': t = S.rules.filter(function(x){ return x.id === +id; })[0]; t.on = !t.on; render(); toast(t.metric + ' rule switched ' + (t.on ? 'on.' : 'off.')); return;
+    case 'ffilter': S.fleetFilter = S.fleetFilter === v ? '' : v; render(); return;
+    case 'checkin':
+      f = S.fleet.filter(function(x){ return x.id === +id; })[0];
+      c = S.cards.filter(function(x){ return x.ro === f.ro; })[0]; if (c) c.loaner = false;
+      toast(f.car.split(' · ')[0] + ' checked in from ' + f.withWho + '. Tick Ready once it is washed and fueled.');
+      f.status = 'attention'; f.needs = 'Wash and refuel'; f.withWho = ''; f.ro = ''; f.late = false; render(); return;
+    case 'handover':
+      f = S.fleet.filter(function(x){ return x.id === +id; })[0];
+      if (f.status === 'available') {
+        var w = S.waiting.filter(function(x){ return x.shop === f.shop; })[0];
+        if (!w) { toast('Nobody at ' + shopName(f.shop) + ' is waiting for a loaner.'); return; }
+        S.waiting = S.waiting.filter(function(x){ return x !== w; }); f.withWho = w.who; f.ro = w.ro;
+      }
+      f.status = 'out'; f.days = 0; f.due = 'Tomorrow 5 pm'; f.fuel = 'Full'; f.late = false;
+      c = S.cards.filter(function(x){ return x.ro === f.ro; })[0]; if (c) c.loaner = true;
+      render(); toast(f.car.split(' · ')[0] + ' handed to ' + f.withWho + '. Their card on the board now shows a loaner.'); return;
+  }
+});
+document.addEventListener('change', function(e){
+  if (e.target.id === 'showDone') { S.showDone = e.target.checked; render(); return; }
+  if (e.target.getAttribute('data-act-change') === 'ready') {
+    var f = S.fleet.filter(function(x){ return x.id === +e.target.getAttribute('data-id'); })[0];
+    f.status = 'available'; f.needs = ''; render(); toast(f.car.split(' · ')[0] + ' is ready to hand over.');
+  }
+});
+document.addEventListener('input', function(e){
+  if (e.target.id === 'search') { S.search = e.target.value; render('search'); }
+});
+document.addEventListener('keydown', function(e){
+  if (e.target.id === 'newTask' && e.key === 'Enter') { e.preventDefault(); addTask(); return; }
+  if (e.target.id === 'noteInput') { if (e.key === 'Escape') { S.editing = null; render(); } return; }
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('wc')) { e.preventDefault(); e.target.click(); }
+  if (e.key === 'Escape') document.body.classList.remove('drawer-open');
+});
+
+render();
+})();
+</script>
+</body>
+</html>

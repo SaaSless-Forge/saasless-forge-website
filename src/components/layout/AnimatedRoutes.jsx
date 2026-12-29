@@ -5,6 +5,7 @@ import PageLayout from './PageLayout'
 
 const Home = lazy(() => import('@/pages/Home'))
 const About = lazy(() => import('@/pages/About'))
+const OurWork = lazy(() => import('@/pages/OurWork'))
 const ScorecardPlaceholder = lazy(() => import('@/pages/ScorecardPlaceholder'))
 const Privacy = lazy(() => import('@/pages/Privacy'))
 const Terms = lazy(() => import('@/pages/Terms'))
@@ -18,6 +19,7 @@ const SprintSuccessPage = lazy(() => import('@/pages/SprintSuccessPage'))
 const pages = [
   ['/', Home],
   ['/about', About],
+  ['/work', OurWork],
   ['/scorecard', ScorecardPlaceholder],
   ['/privacy', Privacy],
   ['/terms', Terms],
