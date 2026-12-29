@@ -58,12 +58,35 @@ const builds = [
   {
     title: 'Shop Task Board',
     kind: 'Auto repair business with two shops',
-    need: 'Every car, task and loaner across both shops on one operating picture.',
+    need: 'One system that runs both shops, from the car on the lift to the numbers the owner watches. The four below are a small piece of what is in it.',
     built: [
-      'Workflow board of every car by stage',
-      'Tasks with accountability rules',
-      'Loaner car board with a waiting list',
-      'Filter everything by shop',
+      'Live board of every car by stage',
+      'Tasks the system creates itself when a number slips',
+      'Loaner cars: where each one is and whether the fleet pays for itself',
+      'Every repair order checked before it is billed',
+    ],
+    more: [
+      'Shop data foundation',
+      'Loaner vehicle management',
+      'Repair order auditor',
+      'Parts document reconciliation',
+      'Live workflow board',
+      'Inspection quality and consistency',
+      'Task management and accountability',
+      'Executive dashboard and KPIs',
+      'Win back and declined work recovery',
+      'Profitability and P&L',
+      'Employee hub, performance and goals',
+      'Owner and manager command center',
+      'Capacity and production planning',
+      'Marketing attribution',
+      'Forecasting and goal pace',
+      'Vendor and overhead savings',
+      'Parts pricing',
+      'Parts purchasing and warranty',
+      'SOPs, training and knowledge',
+      'Customer retention',
+      'Goals and scorecards',
     ],
     href: '/work/auto-shop-tasks.html',
   },
@@ -165,6 +188,20 @@ export default function OurWork() {
                   </li>
                 ))}
               </ul>
+              {build.more && (
+                <details className="mb-8 -mt-3">
+                  <summary className="cursor-pointer text-xs font-heading font-bold uppercase tracking-widest text-brand-secondary hover:text-white transition-colors">
+                    See all {build.more.length} modules
+                  </summary>
+                  <ul className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2">
+                    {build.more.map((item) => (
+                      <li key={item} className="text-xs text-brand-outline leading-relaxed">
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              )}
               <div className="mt-auto flex flex-wrap items-center gap-x-8 gap-y-4">
                 <a
                   href={build.href}

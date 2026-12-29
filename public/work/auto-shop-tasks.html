@@ -7,48 +7,61 @@
 <link rel="icon" href="data:,">
 <style>
 /* ---------- tokens ---------- */
-:root{--primary:#df1623;--primary-soft:rgba(223,22,35,.12);--white:#fff;--g50:#f9fafb;--g100:#f3f4f6;--g200:#e5e7eb;--g300:#d2d6dc;--g400:#9fa6b2;--g500:#6b7280;--g600:#4b5563;--g700:#374151;--g800:#1f2937;--g900:#111827;--warning:#ff831b;--danger:#ff4136;--success:#00b851;--note:#0369a1;--h-avail:#27ae60;--h-out:#d7263d;--h-res:#2f6fd0;--h-att:#d99b00;--bar:34px}
+:root{color-scheme:dark;--primary:hsl(356,84%,56%);--primary-soft:hsla(356,84%,56%,.14);--bg:hsl(222,10%,5%);--white:hsl(220,8%,11.5%);--sunk:hsl(220,9%,8.5%);--cb:hsl(220,7%,18%);--g50:hsl(220,8%,13%);--g100:hsl(220,7%,14%);--g200:hsl(220,6%,22%);--g300:hsl(215,13.8%,34.1%);--g400:hsl(220,8.9%,46.1%);--g500:hsl(217.9,10.6%,64.9%);--g600:hsl(216,12.2%,83.9%);--g700:hsl(220,13%,91%);--g800:hsl(220,14.3%,95.9%);--g900:hsl(210,20%,98%);--warning:hsl(27.9,100%,55.3%);--danger:hsl(3.3,100%,60.6%);--success:hsl(146.3,100%,42.9%);--note:#4aa3dc;--h-avail:#27ae60;--h-out:#d7263d;--h-res:#2f6fd0;--h-att:#d99b00;--bar:34px;--nav:4rem}
 *{box-sizing:border-box}
-html{background:var(--g100)}
-body{margin:0;background:var(--g100);color:var(--g800);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--g800);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased;overflow-x:hidden}
 h1,h2,h3,p{margin:0}
 button{font-family:inherit;color:inherit}
-input,select,textarea{font-family:inherit;font-size:14px;color:var(--g800);background:var(--white);border:1px solid var(--g300);border-radius:4px;padding:7px 9px;outline:none}
+input,select,textarea{font-family:inherit;font-size:14px;color:var(--g800);background:var(--white);border:1px solid var(--g200);border-radius:4px;padding:7px 9px;outline:none}
 input:focus,select:focus,textarea:focus{border-color:var(--primary)}
 table{border-collapse:collapse}
 svg{flex:none}
 
 /* ---------- example bar (not part of the app) ---------- */
-.demo-bar{position:sticky;top:0;z-index:70;height:var(--bar);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:0 16px;background:#0f1311;color:#dfe4e0;font-size:12px;letter-spacing:.01em}
+.demo-bar{position:sticky;top:0;z-index:70;height:var(--bar);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:0 16px;background:#000;color:#dfe4e0;font-size:12px;letter-spacing:.01em;border-bottom:1px solid var(--cb)}
 .demo-bar a{color:#fff;font-weight:600;justify-self:start;text-decoration:none}
 .demo-bar a:hover{text-decoration:underline}
 .demo-bar .c{text-align:center;white-space:nowrap}
 .demo-bar .r{justify-self:end;color:#a7b0aa;white-space:nowrap}
 
 /* ---------- app frame ---------- */
-.app{display:flex;min-height:calc(100vh - var(--bar));width:100%}
-.sidebar{width:236px;flex:none;background:var(--white);border-right:1px solid var(--g200);display:flex;flex-direction:column;position:sticky;top:var(--bar);height:calc(100vh - var(--bar));overflow-y:auto}
-.sb-logo{display:flex;align-items:center;gap:10px;padding:18px 16px 14px}
-.logo-mark{width:34px;height:34px;border-radius:8px;background:var(--primary);color:#fff;display:grid;place-items:center;flex:none}
-.sb-logo .name{font-weight:700;font-size:15px;line-height:1.2;color:var(--g900)}
-.sb-logo .tag{font-size:11.5px;color:var(--g500)}
-.sb-nav{display:flex;flex-direction:column;gap:2px;padding:4px 10px;flex:1}
-.sb-head{padding:14px 10px 4px;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--g400);font-weight:700}
-.sb-link{display:flex;align-items:center;gap:10px;width:100%;border:0;border-left:3px solid transparent;padding:8px 10px;border-radius:4px;font-size:14px;cursor:pointer;text-align:left;background:transparent;color:var(--g700)}
-.sb-link:hover{background:var(--g100)}
-.sb-link.active{background:rgba(223,22,35,.14);color:var(--g900);font-weight:600;border-left-color:var(--primary)}
-.sb-link svg{color:var(--g500)}
+.navbar{position:sticky;top:var(--bar);z-index:60;height:var(--nav);display:flex;align-items:center;gap:.9rem;padding:0 1.25rem 0 .9rem;background:var(--bg);border-bottom:1px solid var(--cb)}
+.nav-btn{width:44px;height:44px;flex:none;border:0;background:none;display:grid;place-items:center;cursor:pointer;border-radius:8px;color:var(--g400)}
+.nav-btn:hover{color:var(--g800)}
+.navbar .grow{flex:1;min-width:0}
+.nb-brand{display:none;align-items:center;gap:10px;min-width:0}
+.appbar-name{font-weight:800;font-size:14px;line-height:1.2;color:var(--g800)}
+.appbar-sub{font-size:11.5px;color:var(--g500)}
+.nb-user{display:flex;align-items:center;gap:8px;font-size:.85rem;font-weight:600;color:var(--g700);white-space:nowrap}
+.app{display:flex;min-height:calc(100vh - var(--bar) - var(--nav));width:100%}
+.sidebar{width:250px;flex:none;background:var(--bg);border-right:1px solid var(--cb);display:flex;flex-direction:column;position:sticky;top:calc(var(--bar) + var(--nav));height:calc(100vh - var(--bar) - var(--nav));overflow-y:auto;padding:1rem 0 0}
+body.nav-hidden .sidebar{display:none}
+.sb-logo{display:flex;align-items:center;gap:10px;padding:.25rem 1rem 1.1rem}
+.logo-mark{width:30px;height:30px;border-radius:8px;background:linear-gradient(145deg,#2c2e33,#050506);border:1px solid #777b82;color:var(--primary);display:grid;place-items:center;flex:none;box-shadow:0 6px 16px hsla(356,84%,56%,.35)}
+.sb-logo .name{font-weight:800;font-size:15px;line-height:1.05;color:var(--g800)}
+.sb-logo .tag{margin-top:3px;font-weight:600;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--g500)}
+.sb-nav{display:flex;flex-direction:column;flex:1 0 auto}
+.sb-head{padding:1rem 1rem .3rem;font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--g500);font-weight:700}
+.sb-link{display:flex;align-items:center;gap:.6rem;width:100%;min-height:44px;flex:none;border:0;border-left:2.5px solid transparent;padding:.4rem .75rem .4rem 1.25rem;font-size:.95rem;font-weight:600;cursor:pointer;text-align:left;background:transparent;color:var(--g700)}
+.sb-link:hover{background:var(--white)}
+.sb-link.active{color:var(--g800);background:hsla(356,84%,56%,.14);border-left-color:var(--primary);border-radius:9px}
+.sb-link svg{color:var(--g400)}
 .sb-link.active svg{color:var(--primary)}
-.sb-link .n{margin-left:auto;font-size:11.5px;font-weight:700;color:var(--g500)}
-.sb-link.sub{padding-left:22px;font-size:13.5px;color:var(--g600)}
-.sb-user{display:flex;align-items:center;gap:10px;padding:14px 16px;border-top:1px solid var(--g200)}
+.sb-link .l{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sb-link .n{font-size:.72rem;font-weight:700;color:var(--g500);white-space:nowrap}
+.sb-link.first{font-weight:700}
+.sb-link.sub{position:relative;min-height:38px;padding-left:2.55rem;font-size:.9rem}
+.sb-link.sub::before{content:"";position:absolute;top:0;bottom:0;left:1.55rem;width:1px;background:var(--g200)}
+.sb-user{display:flex;align-items:center;gap:10px;padding:14px 16px;margin-top:1rem;border-top:1px solid var(--cb)}
 .avatar{width:32px;height:32px;border-radius:99px;background:var(--g200);display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--g700);flex:none}
 .avatar.sm{width:24px;height:24px;font-size:10px}
 .sb-user .name{font-size:13.5px;font-weight:600;color:var(--g900)}.sb-user .title{font-size:12px;color:var(--g500)}
 .main{flex:1;min-width:0}
 .shell{max-width:1100px;margin:0 auto;padding:1.5rem 1.25rem 4rem}
 .shell.wide{max-width:none}
-.appbar,.drawer-scrim,.drawer-close{display:none}
+.drawer-scrim,.drawer-close{display:none}
+.mini{font-size:.8rem;color:var(--g500)}
 
 /* ---------- shared bits ---------- */
 .shop-pick{display:inline-flex;border:1px solid var(--g300);border-radius:4px;overflow:hidden;background:var(--white)}
@@ -73,15 +86,15 @@ svg{flex:none}
 .counts-label{font-size:.78rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--g500);white-space:nowrap}
 .counts-sub{font-size:.82rem;font-weight:700;color:var(--g500)}
 .counts-sub.is-late{color:var(--danger)}.counts-sub.is-warn{color:var(--warning)}
-.card{background:var(--white);border:1px solid var(--g200);border-radius:4px}
-.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:var(--g900);color:#fff;padding:10px 16px;border-radius:6px;font-size:13.5px;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;z-index:120;max-width:calc(100vw - 32px);text-align:center}
+.card{background:var(--white);border:1px solid var(--cb);border-radius:4px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:hsl(220,6%,22%);border:1px solid var(--g300);color:#fff;padding:10px 16px;border-radius:6px;font-size:13.5px;box-shadow:0 10px 30px rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;z-index:120;max-width:calc(100vw - 32px);text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
 /* ---------- overview ---------- */
 .masthead{display:flex;flex-wrap:wrap;gap:2rem;align-items:flex-start;justify-content:space-between;padding-bottom:1.5rem;margin-bottom:2rem;border-bottom:3px solid var(--primary)}
-.wordmark{display:flex;align-items:center;gap:12px;margin-bottom:.9rem}
+.wordmark{display:inline-flex;align-items:center;gap:12px;margin-bottom:.9rem;padding:.8rem 1.2rem .8rem .9rem;background:#000;border:1px solid var(--cb);border-radius:6px}
 .wordmark .logo-mark{width:44px;height:44px;border-radius:6px}
-.wordmark b{display:block;font-size:1.25rem;line-height:1.1;color:var(--g900);letter-spacing:.01em}
+.wordmark b{display:block;font-size:1.3rem;font-style:italic;font-weight:800;line-height:1.1;color:#fff;letter-spacing:.02em}.wordmark b i{color:var(--primary)}
 .wordmark span{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--g500);font-weight:600}
 .greeting{font-size:1rem;color:var(--g600);margin-bottom:.35rem}
 .ov-title{margin:0 0 .5rem;font-size:1.9rem;font-weight:700;line-height:1.15;color:var(--g900)}
@@ -92,16 +105,16 @@ svg{flex:none}
 .today-row:hover span{color:var(--primary)}
 .sec-title{display:flex;flex-wrap:wrap;gap:.6rem;align-items:baseline;margin:0 0 1rem;font-size:.8rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--g700)}
 .sec-note{font-size:.78rem;font-weight:400;letter-spacing:normal;text-transform:none;color:var(--g500)}
-.mod-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:.75rem}
-.mod{position:relative;display:flex;gap:.85rem;align-items:flex-start;padding:1rem 1rem 1rem .9rem;color:inherit;background:var(--white);border:1px solid var(--g200);border-left:3px solid var(--g300);border-radius:4px;transition:border-color .15s,transform .15s,box-shadow .15s;cursor:pointer;text-align:left;font-size:inherit}
-.mod:hover{border-left-color:var(--primary);box-shadow:0 2px 10px rgba(0,0,0,.07);transform:translateY(-1px)}
+.mod-grid{display:grid;margin-bottom:2.2rem;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:.75rem}
+.mod{position:relative;display:flex;gap:.85rem;align-items:flex-start;padding:1rem 1rem 1rem .9rem;color:inherit;background:var(--white);border:1px solid var(--g200);border-left:3px solid var(--g300);border-radius:4px;transition:border-color .15s,transform .15s,box-shadow .15s;cursor:pointer;text-align:left;font-size:inherit;font-family:inherit}
+.mod:hover{border-left-color:var(--primary);box-shadow:0 2px 10px rgba(0,0,0,.5);transform:translateY(-1px)}
 .mod-icon{flex:none;width:2rem;height:2rem;display:flex;align-items:center;justify-content:center;color:var(--primary);background:var(--g100);border-radius:4px}
 .mod-body{display:flex;flex:1;flex-direction:column;gap:.2rem;min-width:0}
 .mod-name{font-weight:600;line-height:1.25;color:var(--g900)}
 .mod-sum{font-size:.82rem;line-height:1.4;color:var(--g600)}
 
 /* ---------- workflow board ---------- */
-.wb-search{display:inline-flex;align-items:center;gap:.3rem;margin-top:.1rem;margin-bottom:.6rem;padding:.1rem .3rem .1rem .7rem;background:#fff;border:1px solid var(--g300);border-radius:999px;color:var(--g500);max-width:100%}
+.wb-search{display:inline-flex;align-items:center;gap:.3rem;margin-top:.1rem;margin-bottom:.6rem;padding:.1rem .3rem .1rem .7rem;background:var(--white);border:1px solid var(--g300);border-radius:999px;color:var(--g500);max-width:100%}
 .wb-search:focus-within{border-color:var(--primary)}
 .wb-search input{border:0;padding:.3rem .2rem;width:230px;max-width:100%;min-width:0;background:none;font-size:.9rem}
 .wb-search button{border:0;background:none;font-size:1.1rem;line-height:1;color:var(--g500);cursor:pointer;padding:0 .4rem}
@@ -121,10 +134,10 @@ svg{flex:none}
 .wb-layout button:not(.is-on):hover{background:var(--g100)}
 .wb-legend{display:flex;flex-wrap:wrap;gap:.25rem .8rem;align-items:center;font-size:.76rem;color:var(--g500);flex:1 1 100%}
 .wb-legend span{display:inline-flex;align-items:center;gap:.35rem}
-.sw{width:.9rem;height:.6rem;border-radius:2px;display:inline-block;border-left:4px solid var(--g300);background:#e9ebee}
-.sw.is-warn{border-left-color:var(--warning)}.sw.is-late{border-left-color:var(--danger)}.sw.is-unknown{border-left-style:dashed}.sw.is-over{background:#ffd591;border-left-color:var(--warning)}.sw.is-waiter{background:var(--primary);border-left-color:#9c0d16}
-.wb-board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(200px,1fr);gap:.75rem;align-items:start;padding-bottom:.5rem;overflow-x:auto;max-width:100%}
-.wb-col{padding:.6rem;background:#eceef1;border-radius:6px;min-width:0}
+.sw{width:.9rem;height:.6rem;border-radius:2px;display:inline-block;border-left:4px solid var(--g300);background:color-mix(in srgb,var(--bg) 70%,var(--g300))}
+.sw.is-warn{border-left-color:var(--warning)}.sw.is-late{border-left-color:var(--danger)}.sw.is-unknown{border-left-style:dashed}.sw.is-over{background:color-mix(in srgb,#f59e0b 45%,var(--bg));border-left-color:var(--warning)}.sw.is-waiter{background:#d7263d;border-left-color:#d7263d}
+.wb-board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(232px,1fr);gap:.75rem;align-items:start;padding-bottom:.5rem;overflow-x:auto;max-width:100%}
+.wb-col{padding:.6rem;background:var(--g100);border-radius:6px;min-width:0}
 .wb-col-head{display:flex;gap:.5rem;align-items:baseline;justify-content:space-between;padding-bottom:.45rem;margin-bottom:.55rem;border-bottom:2px solid var(--g300)}
 .wb-col.is-done .wb-col-head{border-bottom-color:var(--success)}
 .wb-col.is-hold .wb-col-head{border-bottom-style:dashed}
@@ -137,9 +150,9 @@ svg{flex:none}
 .wb-row-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:.5rem}
 .wb-row-cards .wc{margin-bottom:0}
 
-.wc{display:flex;flex-direction:column;min-height:10.5rem;padding:.55rem .6rem;margin-bottom:.5rem;overflow:hidden;line-height:1.3;background:#e9ebee;border:1px solid var(--g200);border-left:4px solid var(--g300);border-radius:4px;cursor:pointer;transition:border-color .12s,box-shadow .12s;min-width:0}
+.wc{display:flex;flex-direction:column;min-height:10.5rem;padding:.55rem .6rem;margin-bottom:.5rem;overflow:hidden;line-height:1.3;background:color-mix(in srgb,var(--bg) 70%,var(--g300));border:1px solid var(--g200);border-left:4px solid var(--g300);border-radius:4px;cursor:pointer;transition:border-color .12s,box-shadow .12s;min-width:0}
 .wc:last-child{margin-bottom:0}
-.wc:hover,.wc:focus-visible{border-color:var(--primary);box-shadow:0 2px 8px rgba(0,0,0,.08);outline:none}
+.wc:hover,.wc:focus-visible{border-color:var(--primary);box-shadow:0 2px 8px rgba(0,0,0,.5);outline:none}
 .wc.is-warn{border-left-color:var(--warning)}
 .wc.is-late{border-left-color:var(--danger)}
 .wc.is-unknown{border-left-style:dashed}
@@ -147,14 +160,14 @@ svg{flex:none}
 .wc.is-compact{min-height:0}
 .wc.is-dim{opacity:.28}
 .wc.is-over{animation:flash 2.4s ease-in-out infinite}
-@keyframes flash{0%,100%{background:#e9ebee}50%{background:#ffd591}}
-@media (prefers-reduced-motion:reduce){.wc.is-over{animation:none;background:#ffd591}}
-.wc.is-waiter{background:var(--primary);border-color:#b5111c;color:#fff}
-.wc.is-waiter .wc-car,.wc.is-waiter .wc-job,.wc.is-waiter .wc-meta,.wc.is-waiter .wc-jobs,.wc.is-waiter .wc-ro,.wc.is-waiter .wc-pencil,.wc.is-waiter .wc-clock,.wc.is-waiter .wc-countdown,.wc.is-waiter .wc-stage{color:#fff}
+@keyframes flash{0%,100%{background:var(--bg)}50%{background:color-mix(in srgb,#f59e0b 28%,var(--bg))}}
+@media (prefers-reduced-motion:reduce){.wc.is-over{animation:none;background:color-mix(in srgb,#f59e0b 28%,var(--bg))}}
+.wc.is-waiter{background:#d7263d;border-color:#d7263d;color:#fff;animation:none}
+.wc.is-waiter .wc-who,.wc.is-waiter .wc-car,.wc.is-waiter .wc-job,.wc.is-waiter .wc-meta,.wc.is-waiter .wc-jobs,.wc.is-waiter .wc-ro,.wc.is-waiter .wc-pencil,.wc.is-waiter .wc-clock,.wc.is-waiter .wc-countdown,.wc.is-waiter .wc-stage{color:#fff}
 .wc.is-waiter .wc-plate{border-color:rgba(255,255,255,.6)}
 .wc.is-waiter .wc-next{background:rgba(255,255,255,.18);color:#fff;border-color:rgba(255,255,255,.5)}
-.wc-waiter{font-size:.68rem;font-weight:800;letter-spacing:.14em}
-.wc-who{overflow:hidden;font-size:1.02rem;font-weight:700;line-height:1.2;text-overflow:ellipsis;white-space:nowrap}
+.wc-waiter{align-self:flex-start;margin-bottom:.25rem;padding:.05rem .4rem;font-size:.66rem;font-weight:800;letter-spacing:.14em;color:#d7263d;background:#fff;border-radius:3px}
+.wc-who{overflow:hidden;font-size:1.02rem;font-weight:700;color:var(--g900);line-height:1.2;text-overflow:ellipsis;white-space:nowrap}
 .wc-car{margin-top:.1rem;overflow:hidden;font-size:.88rem;font-weight:600;color:var(--g700);text-overflow:ellipsis;white-space:nowrap}
 .wc-plate{margin-left:.35rem;padding:0 .3rem;font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--g300);border-radius:3px}
 .wc-job{margin-top:.1rem;overflow:hidden;font-size:.78rem;color:var(--g500);text-overflow:ellipsis;white-space:nowrap}
@@ -172,7 +185,7 @@ svg{flex:none}
 .wc-clock{margin-left:auto;font-size:1.05rem;font-weight:800;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}
 .is-warn .wc-clock{color:var(--warning)}.is-late .wc-clock{color:var(--danger)}
 .wc-countdown{margin-top:.25rem;font-size:.72rem;color:var(--g500);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.wc-countdown.is-over{color:#9a4a00;font-weight:700}
+.wc-countdown.is-over{color:#f5a524;font-weight:700}
 .wc-next{display:inline-flex;align-items:center;justify-content:center;gap:.3rem;margin-top:.4rem;padding:.3rem .4rem;font-size:.74rem;font-weight:700;color:var(--g700);background:var(--white);border:1px solid var(--g300);border-radius:3px;cursor:pointer;line-height:1.2;text-align:center;min-width:0}
 .wc-next:hover{border-color:var(--primary);color:var(--primary)}
 .wc-note-text{margin-top:.25rem;font-size:.75rem;color:var(--note);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -188,7 +201,7 @@ svg{flex:none}
 .tk-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:1rem;align-items:start}
 .tk-bar{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;padding:.7rem .9rem;border-bottom:1px solid var(--g200)}
 .chip{border:1px solid var(--g300);background:var(--white);color:var(--g600);padding:.25rem .7rem;border-radius:99px;font-size:.8rem;font-weight:600;cursor:pointer;white-space:nowrap}
-.chip.is-on{background:var(--g900);color:#fff;border-color:var(--g900)}
+.chip.is-on{background:var(--g800);color:var(--bg);border-color:var(--g800)}
 .tk-done-toggle{margin-left:auto;display:inline-flex;align-items:center;gap:.4rem;font-size:.82rem;color:var(--g600);cursor:pointer;white-space:nowrap}
 .tk-done-toggle input{width:15px;height:15px;padding:0;accent-color:var(--primary)}
 .tk-add{display:flex;gap:.5rem;padding:.7rem .9rem;border-bottom:1px solid var(--g200)}
@@ -205,8 +218,8 @@ svg{flex:none}
 .tk-sub{font-size:.8rem;color:var(--g500);margin-top:.1rem}
 .tk-tags{display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.3rem}
 .tg{font-size:.68rem;font-weight:700;letter-spacing:.04em;padding:.1rem .45rem;border-radius:3px;background:var(--g100);color:var(--g600);white-space:nowrap}
-.tg.byrule{background:var(--primary-soft);color:#a80f19}
-.tg.shop-n{background:#e3ecfb;color:#1f4c9c}.tg.shop-h{background:#e4f4ea;color:#17683a}
+.tg.byrule{background:var(--primary-soft);color:#ff8f97}
+.tg.shop-n{background:color-mix(in srgb,#2f6fd0 24%,var(--bg));color:var(--g800)}.tg.shop-h{background:color-mix(in srgb,#27ae60 22%,var(--bg));color:var(--g800)}
 .tk-side{display:flex;flex-direction:column;align-items:flex-end;gap:.3rem;flex:none}
 .due{font-size:.78rem;font-weight:700;color:var(--g500);white-space:nowrap}
 .due.over{color:var(--danger)}.due.today{color:var(--warning)}
@@ -227,24 +240,24 @@ svg{flex:none}
 
 /* ---------- loaners ---------- */
 .lf-counts{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1rem}
-.lf-count{padding:.35rem .7rem;font-size:.85rem;color:var(--g800);border-left:4px solid var(--h-avail);border-radius:4px;background:#e2f1e9;border-top:0;border-right:0;border-bottom:0;cursor:pointer}
+.lf-count{padding:.35rem .7rem;font-size:.85rem;color:var(--g800);border-left:4px solid var(--h-avail);border-radius:4px;background:color-mix(in srgb,var(--h-avail) 10%,var(--bg));border-top:0;border-right:0;border-bottom:0;cursor:pointer}
 .lf-count strong{font-size:1.05rem;margin-right:.3rem}
-.lf-count.is-out{background:#f4dfe3;border-left-color:var(--h-out)}
-.lf-count.is-reserved{background:#e0e8f4;border-left-color:var(--h-res)}
-.lf-count.is-attention{background:#f3ebd6;border-left-color:var(--h-att)}
+.lf-count.is-out{background:color-mix(in srgb,var(--h-out) 10%,var(--bg));border-left-color:var(--h-out)}
+.lf-count.is-reserved{background:color-mix(in srgb,var(--h-res) 10%,var(--bg));border-left-color:var(--h-res)}
+.lf-count.is-attention{background:color-mix(in srgb,var(--h-att) 12%,var(--bg));border-left-color:var(--h-att)}
 .lf-count.is-on{outline:2px solid var(--g900);outline-offset:1px}
-.lf-wrap{overflow-x:auto;background:var(--white);border:1px solid var(--g200);border-radius:4px}
+.lf-wrap{overflow-x:auto;background:var(--white);border:1px solid var(--cb);border-radius:4px}
 .lf-table{width:100%;font-size:.86rem}
-.lf-table th{text-align:left;font-size:.7rem;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);font-weight:700;padding:.6rem .6rem;border-bottom:2px solid var(--g200);white-space:nowrap}
+.lf-table th{text-align:left;font-size:.7rem;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);font-weight:700;padding:.6rem .5rem;border-bottom:2px solid var(--g200);white-space:nowrap}
 .lf-table td{padding:.55rem .5rem;border-bottom:1px solid var(--g200);vertical-align:middle;white-space:nowrap}
 .lf-table tr:last-child td{border-bottom:0}
-.lf-table tr.is-out td{background:#fbeff1}
-.lf-table tr.is-reserved td{background:#eff3fa}
-.lf-table tr.is-attention td{background:#f9f4e6}
+.lf-table tr.is-out td{background:color-mix(in srgb,var(--h-out) 7%,var(--bg))}
+.lf-table tr.is-reserved td{background:color-mix(in srgb,var(--h-res) 7%,var(--bg))}
+.lf-table tr.is-attention td{background:color-mix(in srgb,var(--h-att) 9%,var(--bg))}
 .lf-car strong{display:block;color:var(--g900)}
 .lf-sub{display:block;font-size:.76rem;color:var(--g500)}
-.lf-status{display:inline-block;padding:.1rem .5rem;border-radius:3px;font-size:.72rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;background:#cfe9da;color:#14532d}
-.is-out .lf-status{background:#f3c5cc;color:#7d1220}.is-reserved .lf-status{background:#c9d9f2;color:#173f85}.is-attention .lf-status{background:#eedba6;color:#6b4c00}
+.lf-status{display:inline-block;padding:.1rem .5rem;border-radius:3px;font-size:.72rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--g900);background:color-mix(in srgb,var(--h-avail) 22%,var(--bg))}
+.is-out .lf-status{background:color-mix(in srgb,var(--h-out) 22%,var(--bg))}.is-reserved .lf-status{background:color-mix(in srgb,var(--h-res) 22%,var(--bg))}.is-attention .lf-status{background:color-mix(in srgb,var(--h-att) 26%,var(--bg))}
 .lf-late{color:var(--danger);font-weight:700}
 .lf-table input[type=checkbox]{width:17px;height:17px;padding:0;accent-color:var(--h-avail);cursor:pointer}
 .lf-table input[disabled]{cursor:not-allowed;opacity:.4}
@@ -253,25 +266,90 @@ svg{flex:none}
 .wait-row{display:flex;flex-wrap:wrap;gap:.2rem .8rem;align-items:baseline;padding:.4rem 0;border-top:1px solid var(--g100);font-size:.88rem}
 .wait-row b{color:var(--g900)}.wait-row span{color:var(--g500);font-size:.8rem}
 
+
+/* ---------- more modules: shared pieces ---------- */
+.tabs{display:flex;flex-wrap:wrap;gap:.15rem;margin:0 0 1rem;border-bottom:1px solid var(--g200)}
+.tab{border:0;border-bottom:2px solid transparent;background:none;padding:.55rem .8rem;margin-bottom:-1px;font-size:.88rem;font-weight:600;color:var(--g500);cursor:pointer;white-space:nowrap}
+.tab:hover{color:var(--g800)}
+.tab.is-on{color:var(--g900);border-bottom-color:var(--primary)}
+.filters{display:flex;flex-wrap:wrap;gap:.45rem .5rem;align-items:center;margin-bottom:.8rem}
+.filters .lbl{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--g500)}
+.filters .push{margin-left:auto}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.6rem;margin-bottom:1.2rem}
+.kpis.k4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.kpi{background:var(--white);border:1px solid var(--cb);border-radius:4px;padding:.75rem .85rem;min-width:0}
+.kpi.is-bind{border-color:var(--primary);box-shadow:inset 3px 0 0 var(--primary)}
+.kpi-l{font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--g500)}
+.kpi-v{margin:.15rem 0;font-size:1.55rem;font-weight:800;line-height:1.1;color:var(--g900);font-variant-numeric:tabular-nums}
+.kpi-s{font-size:.78rem;color:var(--g500)}
+.kpi-s.red,.red-t{color:var(--danger)}.kpi-s.amber,.amber-t{color:var(--warning)}.kpi-s.green,.green-t{color:var(--success)}
+.kpi .bar{margin-top:.45rem}
+.bar{height:6px;background:var(--g200);border-radius:3px;overflow:hidden;min-width:60px}
+.bar i{display:block;height:100%;background:var(--primary);border-radius:3px}
+.bar.green i{background:var(--success)}.bar.amber i{background:var(--warning)}.bar.grey i{background:var(--g400)}
+.pill{--h:var(--g500);display:inline-block;padding:.1rem .5rem;border-radius:3px;font-size:.7rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;color:var(--g900);background:color-mix(in srgb,var(--h) 24%,var(--bg))}
+.pill.red{--h:#d7263d}.pill.amber{--h:#d99b00}.pill.blue{--h:#2f6fd0}.pill.green{--h:#27ae60}
+.wr{display:inline-block;white-space:normal;min-width:13ch;max-width:46ch;vertical-align:middle}
+.lf-table tr.is-click{cursor:pointer}
+.lf-table tr.is-click:hover td{background:var(--g100)}
+.lf-table tr.dt-x td{white-space:normal;background:var(--sunk);font-size:.82rem;color:var(--g600);padding:.6rem .9rem}
+.lf-table tr.is-off td{opacity:.45}
+.lf-table select{padding:4px 6px;font-size:.82rem}
+.sec-title{margin-top:1.6rem}
+.sec-title:first-child{margin-top:0}
+.rows>.it{display:flex;flex-wrap:wrap;gap:.5rem .9rem;align-items:center;padding:.75rem .9rem;border-bottom:1px solid var(--g100)}
+.rows>.it:last-child{border-bottom:0}
+.it-b{flex:1 1 260px;min-width:0}
+.it-t{font-weight:600;color:var(--g900)}
+.it-s{font-size:.8rem;color:var(--g500);margin-top:.1rem}
+.it-a{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}
+.it.is-hot{box-shadow:inset 3px 0 0 var(--danger)}
+.it.is-warm{box-shadow:inset 3px 0 0 var(--warning)}
+.banner{margin-top:.35rem;padding:.2rem .5rem;font-size:.72rem;font-weight:800;letter-spacing:.05em;color:var(--g900);background:color-mix(in srgb,#d99b00 26%,var(--bg));border-radius:3px;display:inline-block}
+.funnel{display:flex;flex-wrap:wrap;gap:.4rem;align-items:stretch;margin-bottom:1.2rem}
+.funnel .kpi{flex:1 1 120px}
+.funnel .arr{align-self:center;color:var(--g400)}
+.daygrid{display:grid;gap:0}
+.day{display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center;padding:.55rem .9rem;border-bottom:1px solid var(--g100)}
+.day:last-child{border-bottom:0}
+.day b{flex:0 0 7rem;color:var(--g900)}
+.day span{color:var(--g600);font-size:.9rem;flex:1}
+.day.is-closed span{color:var(--g400)}
+.stp{display:inline-flex;align-items:center;gap:.35rem}
+.stp button{width:26px;height:26px;border:1px solid var(--g300);background:var(--white);color:var(--g800);border-radius:4px;cursor:pointer;font-weight:700;line-height:1}
+.stp button:hover{border-color:var(--primary)}
+.stp b{min-width:3.2ch;text-align:center;font-variant-numeric:tabular-nums}
+.sop-body{padding:.2rem .9rem 1rem;font-size:.9rem;color:var(--g700);max-width:70ch}
+.sop-body p{margin:.5rem 0}
+.note-line{font-size:.8rem;color:var(--g500);margin:.6rem 0 0}
+.ck{width:17px;height:17px;padding:0;accent-color:var(--primary);cursor:pointer;vertical-align:middle}
+
 /* ---------- phone ---------- */
 @media (max-width:900px){
   .demo-bar{position:static;height:auto;grid-template-columns:1fr auto;padding:7px 12px;gap:2px 10px;font-size:11.5px}
   .demo-bar .c{grid-column:1 / -1;grid-row:2;text-align:left;color:#a7b0aa;white-space:normal}
   .demo-bar .r{color:#dfe4e0}
   .app{display:block}
-  .appbar{display:flex;align-items:center;gap:12px;height:56px;padding:0 14px;background:var(--white);border-bottom:1px solid var(--g200);position:sticky;top:0;z-index:30}
-  .appbar-btn{width:44px;height:44px;margin-left:-10px;flex:none;border:0;background:none;display:grid;place-items:center;cursor:pointer;border-radius:8px}
-  .appbar .grow{flex:1;min-width:0}
-  .appbar-name{font-weight:700;font-size:14px;line-height:1.2;color:var(--g900)}
-  .appbar-sub{font-size:11.5px;color:var(--g500)}
-  .appbar .logo-mark{width:28px;height:28px;border-radius:7px}
-  .sidebar{position:fixed;inset:0 auto 0 0;z-index:90;width:288px;max-width:86vw;height:100dvh;top:0;transform:translateX(-100%);transition:transform .22s ease}
+  .navbar{position:sticky;top:0;height:56px;padding:0 12px 0 4px;gap:10px}
+  .nb-brand{display:flex}.nb-tools{display:none}.nb-user span:last-child{display:none}
+  body.nav-hidden .sidebar{display:flex}
+  .sidebar{position:fixed;inset:0 auto 0 0;z-index:90;width:300px;max-width:86vw;height:100dvh;top:0;padding-top:0;transform:translateX(-100%);transition:transform .22s ease;overscroll-behavior:contain}
+  .sb-logo{position:sticky;top:0;z-index:2;background:var(--bg);padding:.8rem 1rem;border-bottom:1px solid var(--cb)}
   body.drawer-open .sidebar{transform:translateX(0)}
   .drawer-scrim{display:block;position:fixed;inset:0;z-index:80;border:0;padding:0;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .22s ease}
   body.drawer-open .drawer-scrim{opacity:1;pointer-events:auto}
   body.drawer-open{overflow:hidden}
   .drawer-close{display:grid;place-items:center;flex:none;width:40px;height:40px;margin-left:auto;border:0;background:none;color:var(--g500);cursor:pointer;border-radius:8px}
-  .sb-link{min-height:44px}
+  .sb-link.sub{min-height:44px}
+  .tabs{flex-wrap:nowrap;overflow-x:auto}
+  .filters .push{display:none}
+  .kpis,.kpis.k4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kpi-v{font-size:1.3rem}
+  .funnel .arr{display:none}
+  .wr{max-width:none;min-width:0;text-align:right}
+  .lf-table tr.dt-x{margin-top:-.6rem}
+  .it-a .xbtn{min-height:38px}
+  .tab,.stp button{min-height:38px}.stp button{width:38px}
   .shell{padding:1rem .85rem 3rem}
   .title,.ov-title{font-size:1.5rem}
   .head,.masthead{gap:1rem}
@@ -290,7 +368,9 @@ svg{flex:none}
   .lf-table thead{display:none}
   .lf-table tbody tr{border:1px solid var(--g200);border-radius:6px;margin-bottom:.6rem;overflow:hidden;background:var(--white)}
   .lf-table td{border:0;white-space:normal;padding:.4rem .8rem}
-  .lf-table td[data-label]{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid rgba(0,0,0,.06);text-align:right}
+  .lf-table td[data-label]{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--cb);text-align:right}
+  .lf-table td[data-label=""]{justify-content:flex-end;flex-wrap:wrap}
+  .lf-table td[data-label=""]::before{display:none}
   .lf-table td[data-label]::before{content:attr(data-label);font-size:.68rem;letter-spacing:.07em;text-transform:uppercase;color:var(--g500);font-weight:700;text-align:left;flex:none}
   .lf-table td.lf-act .xbtn{width:100%;justify-content:center}
   .lf-table td:empty{display:none}
@@ -304,18 +384,21 @@ svg{flex:none}
   <span class="r">Built by SaaSless Forge</span>
 </div>
 
-<div class="app">
-  <div class="appbar">
-    <button class="appbar-btn" type="button" data-act="drawer-open" aria-label="Open menu">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
-    </button>
-    <div class="logo-mark"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l4 4 10-10"/></svg></div>
-    <div class="grow">
-      <div class="appbar-name">Shop Task Board</div>
-      <div class="appbar-sub" id="appbarSub"></div>
-    </div>
-    <span class="avatar">AM</span>
+<header class="navbar">
+  <button class="nav-btn" type="button" data-act="drawer-open" aria-label="Open or close the menu">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+  </button>
+  <div class="nb-brand">
+    <div class="logo-mark"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l4 4 10-10"/></svg></div>
+    <div style="min-width:0"><div class="appbar-name">Shop Task Board</div><div class="appbar-sub" id="appbarSub"></div></div>
   </div>
+  <div class="grow"></div>
+  <div class="nb-tools" id="navPick"></div>
+  <button class="nav-btn nb-tools" type="button" data-act="off" aria-label="Search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></svg></button>
+  <button class="nav-btn nb-tools" type="button" data-act="off" aria-label="Notifications"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.500 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></button>
+  <div class="nb-user"><span class="avatar">AM</span><span>Alex Mercer</span></div>
+</header>
+<div class="app">
   <button class="drawer-scrim" type="button" data-act="drawer-close" tabindex="-1" aria-hidden="true"></button>
   <aside class="sidebar" id="sidebar"></aside>
   <main class="main" id="main"></main>
@@ -350,7 +433,19 @@ var I = {
   back:'<path d="M19 12H5M11 6l-6 6 6 6"/>',
   redo:'<path d="M20 11a8 8 0 1 0-2.300 5.700"/><path d="M20 4v7h-7"/>',
   grid:'<rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/>',
-  x:'<path d="M6 6l12 12M18 6L6 18"/>'
+  x:'<path d="M6 6l12 12M18 6L6 18"/>',
+  layers:'<path d="M12 4l9 4.500-9 4.500-9-4.500z"/><path d="M3 12.500l9 4.500 9-4.500M3 16.500l9 4.500 9-4.500"/>',
+  check2:'<path d="M2 13l4 4 8-9M11 16l1 1 9-10"/>',
+  search:'<circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/>',
+  history:'<path d="M4 12a8 8 0 1 0 2.300-5.700"/><path d="M4 4v5h5M12 8v4l3 2"/>',
+  users:'<circle cx="9" cy="8" r="3"/><path d="M3 19a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.300"/><path d="M16.500 14.200a5 5 0 0 1 4.500 4.800"/>',
+  bolt:'<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>',
+  horn:'<path d="M4 10v4h3l8 4V6l-8 4z"/><path d="M18 9a4 4 0 0 1 0 6M8 14v5"/>',
+  sort:'<path d="M5 18V6M5 6L3 8M5 6l2 2"/><path d="M11 17h3M11 12h6M11 7h9"/>',
+  percent:'<path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.500"/><circle cx="17" cy="17" r="2.500"/>',
+  table:'<rect x="3" y="5" width="18" height="14" rx="1.500"/><path d="M3 10h18M3 14.500h18M9 5v14M15 5v14"/>',
+  listol:'<path d="M10 7h10M10 12h10M10 17h10"/><path d="M4 5.500l1.500-.800V9M4 14.200c1-1.200 2.700-.300 1.800.900L4 17h2.500"/>',
+  star:'<path d="M12 4l2.400 5.100 5.600.700-4.100 3.900 1 5.600-4.900-2.700-4.900 2.700 1-5.600L4 9.800l5.600-.700z"/>'
 };
 
 /* ---------- sample data (all invented) ---------- */
@@ -451,47 +546,54 @@ function openTasks(){ return S.tasks.filter(function(t){ return !t.done && inSho
 
 /* ---------- sidebar ---------- */
 function renderSidebar(){
-  var cars = S.cards.filter(inShop).length, fs = fleetStats();
-  function link(v, icon, label, n, sub){ return '<button type="button" class="sb-link'+(sub?' sub':'')+(S.view===v?' active':'')+'" data-act="go" data-v="'+v+'">'+ic(I[icon])+'<span>'+label+'</span>'+(n!==''?'<span class="n">'+n+'</span>':'')+'</button>'; }
-  function off(icon, label){ return '<button type="button" class="sb-link sub" data-act="off">'+ic(I[icon])+'<span>'+label+'</span></button>'; }
+  var cars = S.cards.filter(inShop).length, fs = fleetStats(), nums = {board:cars, loaners:fs.out+' out', tasks:openTasks().length};
+  function link(m){ return '<button type="button" class="sb-link'+(S.view===m.v?' active':'')+'" data-act="go" data-v="'+m.v+'" title="'+m.name+'">'+ic(I[m.icon])+'<span class="l">'+m.short+'</span>'+(nums[m.v]!=null?'<span class="n">'+nums[m.v]+'</span>':'')+'</button>' +
+    (m.kids||[]).map(function(k){ var on = S.view===m.v && (k[1]==='taskFilter' ? S.taskFilter===k[2] : U(k[1],'')===k[2]);
+      return '<button type="button" class="sb-link sub'+(on?' active':'')+'" data-act="go" data-v="'+m.v+'" data-k="'+k[1]+'" data-t="'+k[2]+'"><span class="l">'+k[0]+'</span></button>'; }).join(''); }
+  function off(icon, label){ return '<button type="button" class="sb-link" data-act="off">'+ic(I[icon])+'<span class="l">'+label+'</span></button>'; }
   document.getElementById('sidebar').innerHTML =
     '<div class="sb-logo"><div class="logo-mark">'+ic(I.check,18)+'</div><div style="min-width:0"><div class="name">Shop Task Board</div><div class="tag">Two shops, one picture</div></div>' +
     '<button class="drawer-close" type="button" data-act="drawer-close" aria-label="Close menu">'+ic(I.x,18)+'</button></div>' +
-    '<nav class="sb-nav">' +
-      link('overview','gauge','Overview','') +
-      '<div class="sb-head">Live production</div>' +
-      link('board','board','Workflow board',cars,true) +
-      link('loaners','car','Loaner board',fs.out+' out',true) +
-      '<div class="sb-head">Tasks</div>' +
-      link('tasks','tasks','Tasks',openTasks().length,true) +
-      '<div class="sb-head">More modules</div>' +
-      off('chart','Dashboard') + off('target','Goals') + off('clip','Repair order audit') + off('cal','Tech schedule') + off('box','Parts purchasing') + off('phone','Win-back calls') +
+    '<nav class="sb-nav" aria-label="Modules">' +
+      '<button type="button" class="sb-link first'+(S.view==='overview'?' active':'')+'" data-act="go" data-v="overview">'+ic(I.gauge)+'<span class="l">Shop Task Board</span></button>' +
+      '<div class="sb-head">Modules</div>' + MODULES.map(link).join('') +
+      '<div class="sb-head">Workspace</div>' + off('chart','Reports') + off('users','Teams') + off('horn','What\u2019s new') + off('user','Admin') +
     '</nav>' +
-    '<div class="sb-user"><span class="avatar">AM</span><div><div class="name">Alex Mercer</div><div class="title">Owner · both shops</div></div></div>';
+    '<div class="sb-user"><span class="avatar">AM</span><div><div class="name">Alex Mercer</div><div class="title">Owner \u00b7 both shops</div></div></div>';
   document.getElementById('appbarSub').textContent = shopLabel();
+  document.getElementById('navPick').innerHTML = shopPick();
 }
 
-/* ---------- overview ---------- */
+/* ---------- overview: every module, in the real order ---------- */
 var MODULES = [
-  {v:'board', icon:'board', name:'Workflow Board', sum:'Every car in the shop, one card per open repair order, in the stage it is in right now.'},
-  {v:'loaners', icon:'car', name:'Loaner Board', sum:'Where every loaner is: ready to hand over, out and with whom, or needing work.'},
-  {v:'tasks', icon:'tasks', name:'Tasks', sum:'What each person owes and when. Some tasks are made by rules when a number slips.'},
-  {icon:'scale', name:'Accountability Rules', sum:'When a number slips, whose job is it? Each rule watches one number on the dashboard.', v:'tasks'},
-  {icon:'chart', name:'Dashboard', sum:'Car count, average repair order and billed hours against goal, by shop and by person.'},
-  {icon:'target', name:'Goals', sum:'Monthly targets for each shop, and the pace each one needs to hit them.'},
-  {icon:'clip', name:'Repair Order Audit', sum:'Every closed repair order checked against the shop\u2019s own checklist.'},
-  {icon:'cal', name:'Tech Schedule', sum:'Who is in, who is out, and the hours each technician has open this week.'},
-  {icon:'box', name:'Parts Purchasing', sum:'Vendor invoices matched to repair orders, with credits and cores tracked.'},
-  {icon:'phone', name:'Win-back Calls', sum:'Customers who have not been in for a while, queued up for a friendly call.'},
-  {icon:'doc', name:'Documents', sum:'Invoices and statements read in from the shop inbox and filed on their own.'},
-  {icon:'wrench', name:'Shop Hours', sum:'Open hours for each shop. Every clock in the app counts shop hours, not wall time.'}
+  {v:'foundation', icon:'layers', short:'Data Foundation', name:'Shop Data Foundation', sum:'One clean copy of the shop system\u2019s data that every other screen reads from, so the numbers agree everywhere.', kids:[['Connection & coverage','fdTab','cov'],['Shop hours','fdTab','hours']]},
+  {v:'loaners', icon:'car', short:'Loaners', name:'Loaner Vehicle Management & ROI', sum:'Where every loaner is, who has it, when it is due back, and whether the fleet is actually paying for itself.'},
+  {v:'perfectro', icon:'check2', short:'Perfect RO', name:'Perfect RO / Live RO Auditor', sum:'Every repair order checked from write-up to final bill, ending in one answer: ready to bill, or not, and exactly why.'},
+  {v:'documents', icon:'doc', short:'Parts Documents', name:'Parts Document Reconciliation', sum:'Stops money leaking through unreturned parts, missed cores and vendor credits that never showed up.'},
+  {v:'board', icon:'grid', short:'Workflow Board', name:'Live Production / Workflow Board', sum:'A big-screen board of every car in the shop, what stage it is in, how long it has been there and who has the ball.'},
+  {v:'inspections', icon:'search', short:'Inspections', name:'Inspection Quality & Consistency', sum:'Makes sure the same condition gets the same rating no matter which technician is looking at it.'},
+  {v:'tasks', icon:'tasks', short:'Tasks', name:'Task Management & Accountability', sum:'Work assigned to a person with a due date, plus tasks the system creates itself when something slips.', kids:[['Accountability rules','taskFilter','rule'],['Assigned by me','taskFilter','byme']]},
+  {v:'dashboard', icon:'gauge', short:'Dashboard', name:'Executive Dashboard & KPI Intelligence', sum:'One screen: what the shop did, what it is on pace to do, and what has to happen today to hit the goal.', kids:[['Technician schedule','dbTab','sched'],['Tech sheet','dbTab','sheet'],['Goals','dbTab','goals']]},
+  {v:'winback', icon:'history', short:'Win-Back', name:'Win Back & Declined Work Recovery', sum:'The work customers turned down, scored by how likely it is to come back, in a queue advisors can actually work.'},
+  {v:'profit', icon:'chart', short:'Profitability', name:'Profitability & P&L Intelligence', sum:'Where the money actually goes, with every number showing its working and a next action attached.'},
+  {v:'hub', icon:'users', short:'Employee Hub', name:'Employee Hub, Performance & Goals', sum:'A personal home for each person showing their work, their numbers and their goals, and a deeper view for managers.', kids:[['People & logins','hbTab','people']]},
+  {v:'command', icon:'bolt', short:'Command Center', name:'Owner / Manager Command Center', sum:'One exception list: everything across the whole system that needs attention right now, in priority order.'},
+  {v:'capacity', icon:'cal', short:'Capacity', name:'Capacity, Car Count & Production Planning', sum:'Whether you have enough cars, people and bays to hit the goal, and which one is the constraint.'},
+  {v:'marketing', icon:'horn', short:'Marketing', name:'Marketing Attribution, CAC & LTV', sum:'What each marketing source is actually worth, measured in gross profit rather than lead count.'},
+  {v:'forecast', icon:'sort', short:'Forecasting', name:'Forecasting, Goal Pace & Scenarios', sum:'Where the month lands if nothing changes, and an early warning when you drift off pace.'},
+  {v:'vendors', icon:'percent', short:'Vendor Savings', name:'Vendor, Software & Overhead Savings', sum:'A running list of what you pay every month, what quietly went up, and what you are paying for twice.'},
+  {v:'matrix', icon:'table', short:'Parts Matrix', name:'Parts Pricing & Matrix Optimization', sum:'Whether your parts pricing matrix is leaving money on the table, modelled before you change anything.'},
+  {v:'purchasing', icon:'wrench', short:'Parts Purchasing', name:'Parts Purchasing & Warranty Assistance', sum:'One parts manager buying for both shops: advisors send part requests in a few clicks, and every step says who and when.'},
+  {v:'sops', icon:'listol', short:'SOPs & Training', name:'SOP, Training & Knowledge Center', sum:'How the shop does things, written down once, assignable as training, with completion tracked.'},
+  {v:'retention', icon:'star', short:'Retention', name:'Customer Experience, Retention & LTV', sum:'Which customers are drifting away before they are gone, and what each one is worth.'},
+  {v:'scorecards', icon:'check', short:'Scorecards', name:'Goals, Scorecards & Accountability', sum:'Company goals turned into numbers each team and person can see and own.'}
 ];
 function renderOverview(){
   var cards = S.cards.filter(inShop), late = cards.filter(function(c){ return c.age === 'late'; }).length, fs = fleetStats();
   var due = openTasks().filter(function(t){ return t.dueKind === 'today' || t.dueKind === 'over'; }).length;
   return '<div class="shell">' +
     '<header class="masthead"><div style="min-width:0">' +
-      '<div class="wordmark"><div class="logo-mark">'+ic(I.check,24)+'</div><div><b>SHOP TASK BOARD</b><span>Track the work · own the numbers</span></div></div>' +
+      '<div class="wordmark"><div class="logo-mark">'+ic(I.check,24)+'</div><div><b>SHOP TASK <i>BOARD</i></b><span>Track the work · own the numbers</span></div></div>' +
       '<p class="greeting">Good morning, Alex.</p>' +
       '<h1 class="ov-title">Your shop, one operating picture</h1>' +
       '<p class="lede" style="max-width:46ch">Everything in Shop Task Board, in one place. Open a module to get to work.</p>' +
@@ -503,7 +605,7 @@ function renderOverview(){
       '<button type="button" class="today-row" data-act="go" data-v="tasks"><b>'+openTasks().length+'</b><span>open tasks'+(due?', '+due+' due today or late':'')+'</span></button>' +
       '<button type="button" class="today-row" data-act="go" data-v="loaners"><b>'+fs.out+'</b><span>loaners out'+(fs.late?', '+fs.late+' overdue':'')+'</span></button>' +
     '</div></header>' +
-    '<section><div class="mod-grid">' + MODULES.map(function(m){
+    '<section><h2 class="sec-title">'+MODULES.length+' modules<span class="sec-note">every one opens a working screen with sample data</span></h2><div class="mod-grid">' + MODULES.map(function(m){
       return '<button type="button" class="mod" data-act="'+(m.v?'go':'off')+'"'+(m.v?' data-v="'+m.v+'"':'')+'><span class="mod-icon">'+ic(I[m.icon])+'</span><span class="mod-body"><span class="mod-name">'+m.name+'</span><span class="mod-sum">'+m.sum+'</span></span></button>';
     }).join('') + '</div></section></div>';
 }
@@ -599,6 +701,7 @@ function renderTasks(){
   var list = S.tasks.filter(inShop).filter(function(t){
     if (S.taskFilter === 'mine' && !t.mine) return false;
     if (S.taskFilter === 'rule' && !t.rule) return false;
+    if (S.taskFilter === 'byme' && (t.mine || t.rule)) return false;
     return S.showDone || !t.done;
   }).sort(function(a,b){ return (a.done?1:0) - (b.done?1:0); });
   var open = openTasks().length, on = S.rules.filter(function(r){ return r.on; }).length;
@@ -618,7 +721,7 @@ function renderTasks(){
       '<div class="counts"><span class="counts-n">'+open+'</span><span class="counts-label">open tasks</span><span class="counts-sub">'+on+' rule'+(on===1?'':'s')+' watching</span><span class="counts-sub">'+doneN+' done</span></div></header>' +
     '<div class="tk-grid"><div class="card">' +
       '<div class="tk-add"><input id="newTask" type="text" maxlength="140" placeholder="Add a task and press Enter…" aria-label="New task"><button type="button" class="xbtn primary" data-act="tadd">Add</button></div>' +
-      '<div class="tk-bar">'+chip('all','All')+chip('mine','Assigned to me')+chip('rule','Made by a rule')+'<label class="tk-done-toggle"><input type="checkbox" id="showDone"'+(S.showDone?' checked':'')+'> Show done tasks</label></div>' +
+      '<div class="tk-bar">'+chip('all','All')+chip('mine','Assigned to me')+chip('rule','Made by a rule')+chip('byme','Assigned by me')+'<label class="tk-done-toggle"><input type="checkbox" id="showDone"'+(S.showDone?' checked':'')+'> Show done tasks</label></div>' +
       rows + '</div>' +
     '<div class="card"><div class="rules-head"><h2>The rules</h2><p>Switch a rule off and it stops making tasks. Tasks it already made stay put.</p></div>' +
       S.rules.map(function(r){ return '<div class="rule'+(r.on?'':' is-off')+'"><div class="rule-body"><div class="rule-metric">'+esc(r.metric)+'</div><div class="rule-when">'+esc(r.when)+'</div><div class="rule-who">Task goes to '+esc(r.who)+'</div></div><button type="button" class="switch'+(r.on?' is-on':'')+'" data-act="rule" data-id="'+r.id+'" role="switch" aria-checked="'+r.on+'" aria-label="'+esc(r.metric)+' rule"></button></div>'; }).join('') +
@@ -635,7 +738,7 @@ function renderLoaners(){
   function td(label, v, cls){ return '<td data-label="'+label+'"'+(cls?' class="'+cls+'"':'')+'>'+v+'</td>'; }
   var body = rows.length ? rows.map(function(v){
     var act = v.status === 'out' ? '<button type="button" class="xbtn line" data-act="checkin" data-id="'+v.id+'">Check in</button>'
-      : v.status === 'attention' ? '<button type="button" class="xbtn" data-act="off">Schedule work</button>'
+      : v.status === 'attention' ? '<button type="button" class="xbtn" data-act="off">Schedule</button>'
       : '<button type="button" class="xbtn primary" data-act="handover" data-id="'+v.id+'">Hand over</button>';
     return '<tr class="is-'+v.status+'"><td class="lf-car"><strong>'+esc(v.car)+'</strong><span class="lf-sub">'+esc(v.plate)+' · '+shopName(v.shop)+'</span></td>' +
       td('Status','<span class="lf-status">'+FLEET_LABEL[v.status]+'</span>') +
@@ -660,12 +763,480 @@ function renderLoaners(){
     '</div>';
 }
 
+
+/* ---------- the other modules: shared pieces ---------- */
+S.ui = {};
+var V = {}, ACT = {};
+function U(k, d){ return Object.prototype.hasOwnProperty.call(S.ui, k) ? S.ui[k] : d; }
+function opts(cls, k, list, d){ var cur = String(U(k, d)); return list.map(function(o){ return '<button type="button" class="'+cls+(cur===String(o[0])?' is-on':'')+'" data-act="set" data-k="'+k+'" data-v="'+o[0]+'">'+o[1]+'</button>'; }).join(''); }
+function seg(k, l, d){ return '<div class="shop-pick" role="group">'+opts('', k, l, d)+'</div>'; }
+function chips(k, l, d){ return opts('chip', k, l, d); }
+function tabs(k, l, d){ return '<div class="tabs" role="tablist">'+opts('tab', k, l, d)+'</div>'; }
+function pill(t, c){ return '<span class="pill '+(c||'')+'">'+t+'</span>'; }
+function kpi(l, v, s, c, extra){ return '<div class="kpi'+(extra&&extra.bind?' is-bind':'')+'"><div class="kpi-l">'+l+'</div><div class="kpi-v">'+v+'</div>'+(s?'<div class="kpi-s '+(c||'')+'">'+s+'</div>':'')+(extra&&extra.bar!=null?bar(extra.bar, extra.barc):'')+'</div>'; }
+function bar(p, c){ return '<div class="bar '+(c||'')+'"><i style="width:'+Math.max(0, Math.min(100, Math.round(p)))+'%"></i></div>'; }
+function st(t, n){ return '<h2 class="sec-title">'+t+(n?'<span class="sec-note">'+n+'</span>':'')+'</h2>'; }
+function sm(s){ return '<span class="lf-sub">'+s+'</span>'; }
+function wr(s){ return '<span class="wr">'+s+'</span>'; }
+function b(s){ return '<strong>'+esc(s)+'</strong>'; }
+function btn(act, label, cls, id){ return '<button type="button" class="xbtn '+(cls||'')+'" data-act="'+act+'"'+(id!=null?' data-id="'+id+'"':'')+'>'+label+'</button>'; }
+function byId(a, id){ return a.filter(function(x){ return String(x.id) === String(id); })[0]; }
+function fs(a){ return a.filter(inShop); }
+function pct(n){ return Math.round(n) + '%'; }
+function tbl(cols, rows, empty){
+  return '<div class="lf-wrap"><table class="lf-table"><thead><tr>'+cols.map(function(c){ return '<th>'+c+'</th>'; }).join('')+'</tr></thead><tbody>' +
+    (rows.length ? rows.map(function(r){ var d = r.d || r;
+      return '<tr class="'+(r.c||'')+'"'+(r.a||'')+'>'+d.map(function(x, i){ return i===0 ? '<td class="lf-car">'+x+'</td>' : '<td data-label="'+cols[i]+'">'+x+'</td>'; }).join('')+'</tr>' +
+        (r.x ? '<tr class="dt-x"><td colspan="'+cols.length+'">'+r.x+'</td></tr>' : '');
+    }).join('') : '<tr><td colspan="'+cols.length+'" style="padding:1.5rem;text-align:center;color:var(--g500);white-space:normal">'+(empty||'Nothing here.')+'</td></tr>') +
+    '</tbody></table></div>';
+}
+function page(o){
+  return '<div class="shell'+(o.wide?' wide':'')+'">' +
+    '<button type="button" class="back" data-act="go" data-v="overview">'+ic(I.back,14)+' '+o.crumb+'</button>' +
+    '<header class="head"><div class="head-main">'+(o.eye?'<p class="eyebrow">'+o.eye+'</p>':'')+'<h1 class="title">'+o.title+'</h1><p class="lede">'+o.lede+'</p>'+(o.pick?'<div style="margin-top:.9rem">'+shopPick()+'</div>':'')+'</div>' +
+    (o.right?'<div class="counts">'+o.right+'</div>':'')+'</header>'+o.body+'</div>';
+}
+function cnt(n, label, sub, cls){ return '<span class="counts-n">'+n+'</span><span class="counts-label">'+label+'</span>'+(sub?'<span class="counts-sub '+(cls||'')+'">'+sub+'</span>':''); }
+
+/* ---------- Shop Data Foundation ---------- */
+var FD = {
+  eps:[['Repair orders',200,'18,420',64],['Jobs and labor lines',200,'61,077',41],['Customers',200,'9,812',28],['Vehicles',200,'12,304',22],['Employees',200,'31',17],['Inspections',200,'7,655',36],['Appointments',200,'2,940',19],['Parts inventory',403,'\u2014',0],['Canned jobs',200,'412',14]],
+  week:[['Monday',1,'7:30 am to 5:30 pm',10],['Tuesday',1,'7:30 am to 5:30 pm',10],['Wednesday',1,'7:30 am to 5:30 pm',10],['Thursday',1,'7:30 am to 5:30 pm',10],['Friday',1,'7:30 am to 5:30 pm',10],['Saturday',1,'8:00 am to 12:00 pm',4],['Sunday',0,'8:00 am to 12:00 pm',4]],
+  hol:[{id:1,d:'Jan 1',w:'New Year\u2019s Day',h:'Closed',y:1},{id:2,d:'Jul 4',w:'Independence Day',h:'Closed',y:1},{id:3,d:'Nov 27',w:'Day after Thanksgiving',h:'8:00 am to 12:00 pm',y:0},{id:4,d:'Dec 24',w:'Shop vote: half day',h:'7:30 am to 12:00 pm',y:0}]
+};
+ACT.fdDay = function(id){ FD.week[+id][1] = FD.week[+id][1] ? 0 : 1; };
+ACT.fdHol = function(id){ FD.hol = FD.hol.filter(function(h){ return h.id !== +id; }); toast('Removed. Stage clocks use the normal week on that date again.'); };
+ACT.fdOpen = function(id){ S.ui.fdOpen = U('fdOpen','') === id ? '' : id; };
+V.foundation = function(){
+  var tab = U('fdTab','cov'), body, o;
+  var tb = tabs('fdTab', [['cov','Connection & coverage'],['hours','Shop hours']], 'cov');
+  if (tab === 'hours') {
+    var total = FD.week.reduce(function(a, d){ return a + (d[1] ? d[3] : 0); }, 0);
+    body = tb + st('A normal week') + '<div class="card daygrid">' + FD.week.map(function(d, i){
+      return '<div class="day'+(d[1]?'':' is-closed')+'"><b>'+d[0]+'</b><span>'+(d[1]?d[2]:'Closed')+'</span><button type="button" class="switch'+(d[1]?' is-on':'')+'" data-act="fdDay" data-id="'+i+'" role="switch" aria-checked="'+!!d[1]+'" aria-label="'+d[0]+' open"></button></div>';
+    }).join('') + '</div><p class="note-line">'+btn('off','Save the week','primary')+' '+btn('off','Who can change these hours')+'</p>' +
+    st('Holidays and one-off changes','a date here overrides the weekly pattern') +
+    tbl(['Date','What','Hours','Every year',''], FD.hol.map(function(h){ return [b(h.d), esc(h.w), esc(h.h), h.y?'Yes':'\u2014', btn('fdHol','Remove','',h.id)]; }), 'No holidays entered.');
+    o = {eye:'Foundation \u00b7 Shop hours', title:'When is the shop open?', lede:'Every \u201ctime in stage\u201d number is measured against this. Without it, a car dropped off Friday evening and picked up Monday morning reads as 63 hours in stage, a figure nobody at the shop believes. The shop sets these itself: change a day, add a holiday, and it takes effect straight away.', right:cnt(total,'open hours a week', total?'':'Every stage time will measure zero','is-late')};
+  } else {
+    var only = U('fdF','all') === 'bad', open = U('fdOpen','');
+    var rows = FD.eps.filter(function(e){ return !only || e[1] !== 200; }).map(function(e){
+      return {c:'is-click', a:' data-act="fdOpen" data-id="'+e[0]+'"', d:[b(e[0]), pill(e[1], e[1]===200?'green':'red'), e[2], e[3]||'\u2014', e[1]===200?'Well under the limit':'Not on this plan'],
+        x: open===e[0] ? (e[1]===200 ? 'Sampled 25 rows. '+e[3]+' fields seen, and every one this app reads is present. Names, phone numbers and addresses are redacted before anything is stored.' : 'The shop system refused this one. Nothing in the app depends on it yet, so no screen is affected.') : ''};
+    });
+    body = tb + '<div class="filters">'+pill('Connected','green')+'<span class="mini">Last probe 12 min ago \u00b7 8.4 s</span><span class="push"></span>'+chips('fdF',[['all','All endpoints'],['bad','Problems only']],'all')+btn('off',ic(I.redo,13)+' Probe again','line')+'</div>' +
+      st('Endpoints','tap a row to see what it carries') + tbl(['Endpoint','Status','Records','Fields','Rate limit'], rows, 'No problems. Every endpoint answered.');
+    o = {eye:'Foundation \u00b7 Connection & coverage', title:'What the shop system gives us, and the copy we keep', lede:'Is the shop\u2019s management system connected, which parts of it answer, and what they really carry. Every other screen reads from this one clean copy, so the numbers agree everywhere.', right:cnt('8/9','endpoints answering','Synced 12 min ago')};
+  }
+  o.crumb = 'Shop Data Foundation'; o.body = body; return page(o);
+};
+
+/* ---------- Perfect RO ---------- */
+var PRL = {must:['Must fix','red'], review:['Review required','amber'], attn:['Needs attention','blue'], fyi:['FYI',''], ok:['Ready to bill','green']};
+var PR = [
+  {id:'48177',shop:'n',who:'Ingrid Solheim',car:'2018 Volvo XC60',adv:'Dana Pell',sold:1840,lvl:'must',f:'Labor hours sold do not match the hours on the technician\u2019s jobs',m:'6.2 h sold \u2212 4.9 h on jobs = 1.3 h not assigned to anyone'},
+  {id:'48152',shop:'n',who:'Tomas Reyes',car:'2016 Chevy Silverado',adv:'Kofi Adeyemi',sold:2675,lvl:'must',f:'Core charge on the bill with no core return recorded',m:'1 core charge billed \u00b7 0 returns logged in Parts Documents'},
+  {id:'61012',shop:'h',who:'Sam Pruitt',car:'2011 Honda Odyssey',adv:'Shay Lindqvist',sold:1496,lvl:'review',f:'Discount is larger than the advisor limit',m:'$180 off \u00f7 $1,496 sold = 12.0% \u00b7 the limit is 10%'},
+  {id:'60988',shop:'h',who:'Gus Moretti',car:'2008 GMC Sierra',adv:'Shay Lindqvist',sold:3120,lvl:'review',f:'Parts margin on one line is under the floor',m:'Part cost $412 \u00b7 sold $470 \u00b7 margin 12.3% \u00b7 floor is 35%'},
+  {id:'48185',shop:'n',who:'Noor Haddad',car:'2020 Kia Telluride',adv:'Dana Pell',sold:1320,lvl:'attn',f:'Mileage out is missing',m:'Mileage in 91,204 \u00b7 mileage out is blank'},
+  {id:'61031',shop:'h',who:'Aria Bell',car:'2021 Hyundai Tucson',adv:'Shay Lindqvist',sold:468,lvl:'fyi',f:'Inspection was attached after the estimate was sent',m:'Estimate sent 9:12 \u00b7 inspection completed 9:40'},
+  {id:'48207',shop:'n',who:'June Ashby',car:'2022 Mazda CX-5',adv:'Dana Pell',sold:128,lvl:'ok',f:'All six gates passed',m:'Nothing to fix.'}
+];
+ACT.prOpen = function(id){ S.ui.prOpen = U('prOpen','') === id ? '' : id; };
+ACT.prFix = function(id){ var r = byId(PR, id); r.lvl = 'ok'; r.f = 'Fixed just now. All six gates passed'; r.m = 'Nothing left to fix.'; toast('RO ' + id + ' is ready to bill.'); };
+V.perfectro = function(){
+  var all = fs(PR), f = U('prF','all'), open = U('prOpen','');
+  var held = all.filter(function(r){ return r.lvl === 'must'; }).length, ready = all.filter(function(r){ return r.lvl !== 'must'; }).length;
+  var rows = all.filter(function(r){ return f === 'all' || r.lvl === f; }).map(function(r){
+    return {c:'is-click', a:' data-act="prOpen" data-id="'+r.id+'"', d:[b('RO '+r.id)+sm(esc(r.who)+' \u00b7 '+esc(r.car)), esc(r.adv), money(r.sold), pill(PRL[r.lvl][0], PRL[r.lvl][1]), wr(esc(r.f)), r.lvl==='must'||r.lvl==='review' ? btn('prFix','Mark fixed','line',r.id) : ''],
+      x: open===r.id ? '<b>The arithmetic:</b> '+esc(r.m) : ''};
+  });
+  return page({crumb:'Perfect RO / Live RO Auditor', eye:'RO audit', title:'Ready to bill, or not \u2014 and why', pick:true,
+    lede:'Every open repair order run through six gates. MUST FIX keeps a car from billing; REVIEW REQUIRED asks for a second pair of eyes; NEEDS ATTENTION is worth sorting out but holds nothing; FYI is recorded and needs nothing. Every number shows its arithmetic.',
+    right:cnt(ready,'ready to bill', held?held+' held back':'', 'is-late'),
+    body:'<div class="filters"><span class="lbl">How serious</span>'+chips('prF',[['all','All'],['must','Must fix'],['review','Review required'],['attn','Needs attention'],['fyi','FYI'],['ok','Ready to bill']],'all')+'<span class="push"></span>'+btn('off','Advisor')+btn('off','Sold over')+btn('off','Order by')+'</div>' +
+      tbl(['Repair order','Advisor','Sold','Result','Finding',''], rows, 'No repair orders at this level.') + '<p class="note-line">Tap a row to see the arithmetic behind the finding.</p>'});
+};
+
+/* ---------- Parts Documents ---------- */
+var DOCS = [
+  {id:1,shop:'n',doc:'Return slip \u00b7 Ridgeline Parts Supply',pg:'p. 1 of 1',why:'Return slip with no credit after 7 days',wait:'9 days',rec:'Last Monday',mine:1,flag:1},
+  {id:2,shop:'h',doc:'Invoice \u00b7 Copperfield Auto Parts',pg:'p. 2 of 3',why:'Not on the vendor\u2019s statement for the month',wait:'3 days',rec:'Thursday',mine:0,flag:1},
+  {id:3,shop:'n',doc:'Core return \u00b7 Ridgeline Parts Supply',pg:'p. 1 of 1',why:'Core sent back, credit still missing',wait:'12 days',rec:'Two weeks ago',mine:1,flag:1},
+  {id:4,shop:'h',doc:'Statement \u00b7 Tallgrass Tire & Wheel',pg:'p. 1 of 4',why:'',wait:'',rec:'Today',mine:0,flag:0},
+  {id:5,shop:'n',doc:'Invoice \u00b7 Copperfield Auto Parts',pg:'p. 1 of 1',why:'',wait:'',rec:'Today',mine:0,flag:0},
+  {id:6,shop:'n',doc:'Invoice \u00b7 Tallgrass Tire & Wheel',pg:'p. 1 of 2',why:'',wait:'',rec:'Yesterday',mine:0,flag:0}
+];
+ACT.dcRes = function(id){ byId(DOCS, id).flag = 0; toast('Resolved. It stays on file under Everything in.'); };
+V.documents = function(){
+  var all = fs(DOCS), q = all.filter(function(d){ return d.flag; }), tab = U('dcTab','q'), body;
+  function docCell(d){ return b(d.doc)+sm(d.pg+' \u00b7 '+shopName(d.shop)); }
+  if (tab === 'all') body = tbl(['Document','Received','Status',''], all.map(function(d){ return [docCell(d), d.rec, d.flag?pill('Needs a look','amber'):pill('Filed','green'), btn('off','Open')]; }));
+  else if (tab === 'ven') body = tbl(['Vendor','Documents this month','Statement in','Credits still owed'], [[b('Ridgeline Parts Supply'),'41',pill('Not yet','amber'),'2'],[b('Copperfield Auto Parts'),'67',pill('In','green'),'0'],[b('Tallgrass Tire & Wheel'),'18',pill('In','green'),'1']]);
+  else if (tab === 'cl') body = tbl(['Part','Vendor','Kind','Sent back','Status'], [[b('Alternator, remanufactured'),'Ridgeline Parts Supply','Core','12 days ago',pill('No credit yet','red')],[b('Front strut assembly'),'Copperfield Auto Parts','Return','9 days ago',pill('No credit yet','amber')],[b('Water pump'),'Ridgeline Parts Supply','Warranty','3 weeks ago',pill('Credited','green')]]);
+  else {
+    var mine = U('dcWho','all') === 'mine';
+    body = '<div class="filters">'+chips('dcWho',[['all','Everyone'],['mine','Mine']],'all')+btn('off','Who gets flags')+'</div>' +
+      tbl(['Document','Why','Waiting','Received',''], q.filter(function(d){ return !mine || d.mine; }).map(function(d){ return [docCell(d), wr(esc(d.why)), d.wait, d.rec, btn('dcRes','Resolve','line',d.id)+' '+btn('off','Dismiss')]; }), 'Nothing needs a look. Every return and core has its credit.') +
+      '<p class="note-line">Only real issues: a return slip with no credit after 7 days, and an invoice once its vendor\u2019s statement for that month is in. Everything else stays quiet.</p>';
+  }
+  return page({crumb:'Parts Document Reconciliation', eye:'Intake', title:'Today\u2019s paperwork', pick:true,
+    lede:'The day\u2019s invoices, return slips and the monthly statement, read in from the shop scanner and inbox. This is the record of what came in, so nothing gets lost between the drawer and the credit.',
+    right:cnt(all.length,'documents in', q.length?q.length+' need a look':'', 'is-warn'),
+    body:tabs('dcTab',[['q','Needs a look ('+q.length+')'],['all','Everything in'],['ven','Vendors'],['cl','Returns, cores & claims']],'q')+body});
+};
+
+/* ---------- Inspections ---------- */
+var INL = {pass:['Meets the standard','green'], coach:['Needs a note','amber'], miss:['Missed the standard','red']};
+var INS = [
+  {id:'48198',shop:'n',tech:'Rico',car:'2021 Honda CR-V',lvl:'miss',f:'Two yellow items with no photo'},
+  {id:'48190',shop:'n',tech:'Maddie',car:'2012 Toyota Tundra',lvl:'miss',f:'Tread depth of 3/32 marked yellow; your standard says red'},
+  {id:'48185',shop:'n',tech:'Jonah',car:'2020 Kia Telluride',lvl:'pass',f:'Every yellow and red item has a note and a photo'},
+  {id:'61029',shop:'h',tech:'Pete',car:'2013 Lexus RX 350',lvl:'coach',f:'At 131,000 miles and marked all green'},
+  {id:'61007',shop:'h',tech:'Odalys',car:'2019 VW Tiguan',lvl:'pass',f:'Every yellow and red item has a note and a photo'},
+  {id:'61031',shop:'h',tech:'Pete',car:'2021 Hyundai Tucson',lvl:'coach',f:'Check engine light noted but the code is not written out'},
+  {id:'48207',shop:'n',tech:'Rico',car:'2022 Mazda CX-5',lvl:'pass',f:'Every yellow and red item has a note and a photo'}
+];
+var INTELL = [{id:1,who:'The technician who did the inspection',on:1},{id:2,who:'Their service advisor',on:1},{id:3,who:'The shop owner',on:0}];
+ACT.inTell = function(id){ var r = byId(INTELL, id); r.on = r.on ? 0 : 1; };
+V.inspections = function(){
+  var all = fs(INS), t = U('inT','all'), techs = {};
+  all.forEach(function(r){ techs[r.tech] = 1; });
+  var list = all.filter(function(r){ return t === 'all' || r.tech === t; }), pass = all.filter(function(r){ return r.lvl === 'pass'; }).length;
+  return page({crumb:'Inspection Quality & Consistency', eye:'Inspections', title:'Inspections against your standard', pick:true,
+    lede:'Every courtesy inspection a technician marks complete is checked against the shop\u2019s own inspection guide: every yellow and red item has a note and a photo, warning lights are written out, tread depth and brake pads match their colour, and a high-mileage car isn\u2019t marked all green. The same condition gets the same rating no matter who is looking.',
+    right:cnt(all.length ? pct(pass/all.length*100) : '\u2014','meet the standard', (all.length-pass)+' to talk through','is-warn'),
+    body:'<div class="tk-grid"><div><div class="filters"><span class="lbl">Technician</span>'+chips('inT',[['all','Everyone']].concat(Object.keys(techs).sort().map(function(n){ return [n,n]; })),'all')+'</div>' +
+      tbl(['Repair order','Technician','Result','What was found',''], list.map(function(r){ return [b('RO '+r.id)+sm(esc(r.car)), esc(r.tech), pill(INL[r.lvl][0], INL[r.lvl][1]), wr(esc(r.f)), btn('off','Open')]; }), 'No inspections for this technician.') + '</div>' +
+      '<div class="card"><div class="rules-head"><h2>Who gets told right away</h2><p>One email per person per inspection, the moment a miss is seen. Each miss is emailed once.</p></div>' +
+      INTELL.map(function(r){ return '<div class="rule'+(r.on?'':' is-off')+'"><div class="rule-body"><div class="rule-metric">'+r.who+'</div></div><button type="button" class="switch'+(r.on?' is-on':'')+'" data-act="inTell" data-id="'+r.id+'" role="switch" aria-checked="'+!!r.on+'" aria-label="'+r.who+'"></button></div>'; }).join('') +
+      '<div class="rule">'+btn('off','Levels','line')+btn('off','Recently emailed')+'</div></div></div>'});
+};
+
+/* ---------- Dashboard, technician schedule, tech sheet, goals ---------- */
+var KP = {n:{cars:212,goal:240,sales:118400,gp:61300,hours:742,quoted:201000,sgoal:136000}, h:{cars:164,goal:170,sales:84900,gp:45200,hours:531,quoted:139000,sgoal:94000}};
+var DAYS_DONE = 20, DAYS_ALL = 22;
+function kpNow(){
+  var ks = S.shop === 'all' ? ['n','h'] : [S.shop], r = {cars:0,goal:0,sales:0,gp:0,hours:0,quoted:0,sgoal:0};
+  ks.forEach(function(k){ Object.keys(r).forEach(function(f){ r[f] += KP[k][f]; }); }); r.shops = ks.length; return r;
+}
+var TECHS = [{id:1,n:'Rico',shop:'n',own:0,h:[10,10,10,10,10,4]},{id:2,n:'Maddie',shop:'n',own:1,h:[10,10,10,10,0,0]},{id:3,n:'Jonah',shop:'n',own:0,h:[10,10,10,10,10,4]},{id:4,n:'Pete',shop:'h',own:1,h:[8,8,8,8,8,4]},{id:5,n:'Odalys',shop:'h',own:0,h:[10,10,10,10,10,4]}];
+var SHOP_H = [10,10,10,10,10,4], WD = ['Mon','Tue','Wed','Thu','Fri','Sat'];
+var GOALS = [{id:1,who:'Dana Pell',what:'Average repair order',over:'A month',t:'$575'},{id:2,who:'Rico',what:'Hours completed',over:'A week',t:'38 h'},{id:3,who:'Kofi Adeyemi',what:'Close ratio',over:'A month',t:'62%'},{id:4,who:'Pete',what:'Inspections meeting the standard',over:'A week',t:'95%'}];
+ACT.tcOwn = function(id){ var t = byId(TECHS, id); t.own = t.own ? 0 : 1; };
+ACT.tsWeek = function(id, v){ S.ui.tsW = v === '0' ? 0 : Math.min(0, Math.max(-3, U('tsW',0) + (+v))); };
+ACT.glDel = function(id){ GOALS = GOALS.filter(function(g){ return g.id !== +id; }); toast('Goal removed. Nobody is told.'); };
+var DB_TABS = [['dash','Dashboard'],['sched','Technician schedule'],['sheet','Tech sheet'],['goals','Goals']];
+V.dashboard = function(){
+  var tab = U('dbTab','dash'), tb = tabs('dbTab', DB_TABS, 'dash'), o = {crumb:'Executive Dashboard'}, k = kpNow();
+  if (tab === 'sched') {
+    o.eye = 'Dashboard \u00b7 Technician schedule'; o.title = 'When is each technician here?'; o.pick = true;
+    o.lede = 'The tech sheet says \u201cyou had 10 hours available today, but you only got 7 done\u201d. The available part comes from here. A technician with nothing entered works the shop\u2019s hours; only the differences need typing.';
+    o.body = tb + st('A normal week','grey hours are the shop\u2019s; tick \u201cown hours\u201d to give someone their own') +
+      tbl(['Technician','Own hours'].concat(WD).concat(['Week']), fs(TECHS).map(function(t){ var h = t.own ? t.h : SHOP_H;
+        return [b(t.n)+sm(shopName(t.shop)), '<input type="checkbox" class="ck" data-chg="tcOwn" data-id="'+t.id+'"'+(t.own?' checked':'')+' aria-label="Own hours for '+t.n+'">'].concat(h.map(function(x){ return t.own ? (x ? '<strong>'+x+' h</strong>' : 'Off') : '<span style="color:var(--g400)">'+x+' h</span>'; })).concat([h.reduce(function(a,x){ return a+x; },0)+' h']); })) +
+      '<p class="note-line">'+btn('off','Save the week','primary')+' '+btn('off','Days off and half days')+'</p>';
+  } else if (tab === 'sheet') {
+    var w = U('tsW',0);
+    o.eye = 'Dashboard \u00b7 Tech sheet'; o.title = 'Hours available, assigned, done'; o.pick = true;
+    o.lede = 'Per technician: the hours they had available, the labor hours put on their plate, and the hours they finished. The done share is green from 90%, amber from 70%, red below.';
+    o.body = tb + '<div class="filters">'+btn('tsWeek','\u2039 Previous week','line',0).replace('data-id="0"','data-v="-1"')+'<span class="mini">'+(w===0?'This week':(-w)+' week'+(w===-1?'':'s')+' ago')+' \u00b7 5 business days</span>'+btn('tsWeek','Next week \u203a','line',0).replace('data-id="0"','data-v="1"')+btn('tsWeek','This week','',0).replace('data-id="0"','data-v="0"')+'</div>' +
+      tbl(['Technician','Available','Assigned','Done','Done share',''], fs(TECHS).map(function(t){
+        var av = (t.own ? t.h : SHOP_H).slice(0,5).reduce(function(a,x){ return a+x; },0), sd = (t.id*7 - w*5) % 11;
+        var as = Math.round(av*(0.82 + sd*0.025)), dn = Math.round(av*(0.62 + ((sd*3)%9)*0.045)), p = dn/av*100, c = p>=90?'green':p>=70?'amber':'';
+        return [b(t.n)+sm(shopName(t.shop)), av+' h', as+' h', dn+' h', '<strong class="'+(c?c+'-t':'red-t')+'">'+pct(p)+'</strong>', bar(p,c)]; }));
+  } else if (tab === 'goals') {
+    o.eye = 'Dashboard \u00b7 Goals'; o.title = 'Goals';
+    o.lede = 'A target for one person, over a day, a week or a month. When somebody hits one, they get told the next day, once the number is final. Nobody is ever told they missed one.';
+    o.body = tb + '<div class="filters">'+btn('off','Add goal','primary')+btn('off','Shop goals and pace basis','line')+'</div>' +
+      tbl(['Who','What','Over','Target',''], GOALS.map(function(g){ return [b(g.who), g.what, g.over, g.t, btn('glDel','Remove','',g.id)]; }), 'No goals yet. Nobody is being measured against anything.') +
+      st('What the goals have done','each of these appeared on that person\u2019s screen once') +
+      '<div class="card rows"><div class="it"><div class="it-b"><div class="it-t">Rico hit 38 hours completed last week</div><div class="it-s">Shown to Rico on Monday \u00b7 seen</div></div>'+pill('Seen','green')+'</div><div class="it"><div class="it-b"><div class="it-t">Dana Pell closed last month over her average repair order goal</div><div class="it-s">Shown on the 1st \u00b7 seen</div></div>'+pill('Seen','green')+'</div></div>';
+  } else {
+    var end = U('dbP','now') === 'end', m = end ? DAYS_ALL/DAYS_DONE : 1, need = Math.max(0, Math.ceil((k.goal - k.cars)/(DAYS_ALL-DAYS_DONE)));
+    var paceCars = k.goal*DAYS_DONE/DAYS_ALL, carP = k.cars/paceCars*100, saleP = k.sales/(k.sgoal*DAYS_DONE/DAYS_ALL)*100;
+    function pc(p){ return p>=100?'green':p>=92?'amber':''; }
+    o.eye = 'Dashboard'; o.title = 'What the shop did, and what it is on pace to do'; o.pick = true;
+    o.lede = 'What the shop did, what it is on pace to do, and what each remaining day has to produce to hit the goal. Pace is measured in shop hours against your calendar, so a closed day does not count against you. Every number is from repair orders posted this month.';
+    o.right = cnt(need,'cars a day to hit the goal', (DAYS_ALL-DAYS_DONE)+' shop days left');
+    o.body = tb + '<div class="filters">'+seg('dbP',[['now','As of now'],['end','Month-end pace']],'now')+'<span class="mini">'+esc(shopLabel())+' \u00b7 day '+DAYS_DONE+' of '+DAYS_ALL+'</span><span class="push"></span>'+btn('off','Enter the books')+btn('off','Compare months')+'</div>' +
+      '<div class="kpis k4">'+kpi('Cars',Math.round(k.cars*m),'Goal '+k.goal+' \u00b7 '+pct(carP)+' of pace',pc(carP)||'red',{bar:Math.min(100,k.cars*m/k.goal*100),barc:pc(carP)}) +
+        kpi('ARO',money(k.sales/k.cars),'Average repair order') + kpi('Sales',money(k.sales*m),'Goal '+money(k.sgoal)+' \u00b7 '+pct(saleP)+' of pace',pc(saleP)||'red',{bar:Math.min(100,k.sales*m/k.sgoal*100),barc:pc(saleP)}) +
+        kpi('GP $',money(k.gp*m),pct(k.gp/k.sales*100)+' of sales') + kpi('GP / hr',money(k.gp/k.hours),'Gross profit per billed hour') +
+        kpi('TARO',money(k.quoted/k.cars),'Average quoted per car') + kpi('Hours sold',Math.round(k.hours*m).toLocaleString('en-US'),end?'Projected':'So far this month')+kpi('Close ratio',S.shop==='h'?'61%':S.shop==='n'?'62%':'61%','Of what was quoted, by dollars')+'</div>' +
+      st('Leader board','who the month is coming through') +
+      tbl(['Service advisor','Shop','Cars','Sales','ARO','Close ratio'], fs([{shop:'n',d:['Dana Pell',118,68100,'64%']},{shop:'n',d:['Kofi Adeyemi',94,50300,'58%']},{shop:'h',d:['Shay Lindqvist',164,84900,'61%']}]).map(function(r){ return [b(r.d[0]), shopName(r.shop), Math.round(r.d[1]*m), money(r.d[2]*m), money(r.d[2]/r.d[1]), r.d[3]]; }));
+  }
+  o.body = o.body; return page(o);
+};
+
+/* ---------- Win-Back ---------- */
+var WB = [
+  {id:1,shop:'n',score:94,who:'Walt Brennigan',car:'2012 Toyota Tundra',job:'Front struts and alignment',kind:'safety',worth:1180,room:95,ago:'6 weeks ago',st:0},
+  {id:2,shop:'h',score:88,who:'Mei Tanaka',car:'2013 Lexus RX 350',job:'Timing cover reseal',kind:'came',worth:1640,room:140,ago:'3 weeks ago',st:0},
+  {id:3,shop:'n',score:81,who:'Cal Dunmore',car:'2014 Jeep Wrangler',job:'Rear brake pads and rotors',kind:'safety',worth:520,room:40,ago:'2 months ago',st:1},
+  {id:4,shop:'h',score:74,who:'Fern Castillo',car:'2018 Ford Escape',job:'Transmission fluid service',kind:'maint',worth:310,room:25,ago:'5 weeks ago',st:0},
+  {id:5,shop:'n',score:69,who:'June Ashby',car:'2022 Mazda CX-5',job:'Cabin and engine air filters',kind:'maint',worth:118,room:10,ago:'1 month ago',st:0},
+  {id:6,shop:'h',score:63,who:'Dwight Kessler',car:'2016 Ram 1500',job:'Front differential service',kind:'maint',worth:265,room:20,ago:'3 months ago',st:2}
+];
+var WBK = {safety:['Unsafe','red'], came:['Came in about it','blue'], maint:['Maintenance','']}, WBS = ['New lead','Contacted','Appointment set'];
+ACT.wbNext = function(id){ var r = byId(WB, id); r.st = Math.min(2, r.st + 1); toast(r.who + ': ' + WBS[r.st].toLowerCase() + '. It counts in this month\u2019s numbers.'); };
+V.winback = function(){
+  var all = fs(WB), f = U('wbF','all'), base = S.shop === 'all' ? [14,9,5,3] : S.shop === 'n' ? [8,5,3,2] : [6,4,2,1];
+  var c = [0,0,0]; all.forEach(function(r){ c[r.st]++; });
+  var rec = S.shop === 'all' ? [4860,2610] : S.shop === 'n' ? [3120,1690] : [1740,920];
+  return page({crumb:'Win Back & Declined Work Recovery', eye:'Follow-up queue', title:'Work they said no to, worth a call', pick:true, wide:true,
+    lede:'Every job a customer declined on a posted repair order, best call first. The score puts together who they are and the best job still open on the car. Room to deal is how much an advisor can take off and still clear the shop\u2019s profit floor, so nobody has to guess at the counter. When the work shows up on a later order the row closes itself.',
+    right:cnt(money(rec[0]),'recovered sales this month', money(rec[1])+' gross profit'),
+    body:'<div class="funnel">'+kpi('New leads',base[0]+c[0],'declined this month')+'<span class="arr">'+ic(I.arrow,16)+'</span>'+kpi('Contacted',base[1]+c[1]+c[2],'someone called')+'<span class="arr">'+ic(I.arrow,16)+'</span>'+kpi('Appointment',base[2]+c[2],'booked back in')+'<span class="arr">'+ic(I.arrow,16)+'</span>'+kpi('Jobs recovered',base[3],'on a later order','green')+'</div>' +
+      '<div class="filters"><span class="lbl">Kind of job</span>'+chips('wbF',[['all','All'],['safety','Unsafe'],['came','Came in about it'],['maint','Maintenance']],'all')+'<span class="push"></span>'+btn('off','Call-back emails')+btn('off','The month\u2019s results')+'</div>' +
+      tbl(['Score','Customer','Declined job','Worth','Room to deal','Where it is',''], all.filter(function(r){ return f === 'all' || r.kind === f; }).sort(function(a,b){ return b.score-a.score; }).map(function(r){
+        return ['<strong style="font-size:1.15rem">'+r.score+'</strong>', b(r.who)+sm(esc(r.car)+' \u00b7 '+shopName(r.shop)), wr(esc(r.job)+sm(WBK[r.kind][0]+' \u00b7 said no '+r.ago)), money(r.worth), 'up to '+money(r.room), pill(WBS[r.st], r.st===2?'green':r.st===1?'amber':''), r.st<2 ? btn('wbNext', r.st===0?'Mark contacted':'Booked an appointment','line',r.id) : '']; }), 'No declined work of this kind.')});
+};
+
+/* ---------- Profitability ---------- */
+var FIND = [
+  {id:1,shop:'h',t:'Parts margin is 4 points under goal at Harbor Road',imp:2900,act:'Review the parts matrix bands between $50 and $400',who:'Shay Lindqvist'},
+  {id:2,shop:'n',t:'Billed hours per technician are behind pace at Northside',imp:4100,act:'Check the tech sheet for hours assigned but not finished',who:'Dana Pell'},
+  {id:3,shop:'n',t:'Discounts are running above the advisor limit',imp:1300,act:'Go through the three largest discounts in the RO audit',who:'Alex Mercer'}
+];
+ACT.pfTask = function(id){ var f = byId(FIND, id); f.task = 1; S.tasks.unshift({id:S.nextId++, title:f.act, sub:'From Profitability \u00b7 ' + f.t + ' \u00b7 about ' + money(f.imp) + ' this month', shop:f.shop, who:f.who, due:'Fri', dueKind:'', mine:f.who === 'Alex Mercer'}); toast('Task created for ' + f.who + '. It is on the Tasks list now.'); };
+V.profit = function(){
+  var k = kpNow(), gp = k.gp/k.sales*100, f = U('pfB','all'), fl = fs(FIND);
+  var ppl = [{shop:'n',n:'Dana Pell',bd:'Advisor',cars:118,s:68100,g:35600,h:402},{shop:'n',n:'Kofi Adeyemi',bd:'Advisor',cars:94,s:50300,g:25700,h:340},{shop:'h',n:'Shay Lindqvist',bd:'Advisor',cars:164,s:84900,g:45200,h:531},{shop:'n',n:'Rico',bd:'Technician',cars:81,s:44200,g:23900,h:268},{shop:'n',n:'Jonah',bd:'Technician',cars:74,s:41900,g:21200,h:251},{shop:'h',n:'Pete',bd:'Technician',cars:92,s:46100,g:24800,h:283},{shop:'h',n:'Odalys',bd:'Technician',cars:72,s:38800,g:20400,h:248}];
+  return page({crumb:'Profitability & P&L Intelligence', eye:'Profitability', title:'Where the profit is going', pick:true,
+    lede:'The month\u2019s financial health, the gaps that cost the most with the arithmetic written out, and a button to hand each one to a person. Every number is the same one the Dashboard shows.',
+    body:st('Health at a glance') + '<div class="kpis">'+kpi('Gross profit %',gp.toFixed(1)+'%','Goal 54.0%',gp>=54?'green':'amber',{bar:gp/54*100,barc:gp>=54?'green':'amber'})+kpi('Parts margin',S.shop==='n'?'47.8%':S.shop==='h'?'41.0%':'44.9%','Goal 45.0%',S.shop==='n'?'green':'amber',{bar:S.shop==='n'?100:S.shop==='h'?91:99,barc:S.shop==='n'?'green':'amber'})+kpi('Labor margin','68.2%','Goal 70.0%','amber',{bar:97,barc:'amber'})+kpi('Effective labor rate',money(k.sales*0.52/k.hours),'Goal $90','')+kpi('Sales',money(k.sales),'So far this month')+'</div>' +
+      st('What to act on','biggest gap first') + '<div class="card rows">' + (fl.length ? fl.map(function(x){
+        return '<div class="it is-warm"><div class="it-b"><div class="it-t">'+esc(x.t)+'</div><div class="it-s">\u2248 '+money(x.imp)+' this month \u00b7 Recommended: '+esc(x.act)+'</div></div><div class="it-a">'+(x.task ? pill('Task created','green')+btn('go','Open it','',0).replace('data-id="0"','data-v="tasks"') : btn('pfTask','Hand it to '+esc(short(x.who)),'primary',x.id))+'</div></div>'; }).join('') : '<div class="it"><div class="it-s">Nothing is off its goal by enough to act on this month.</div></div>') + '</div>' +
+      st('The drivers','who the gross profit comes through') + '<div class="filters">'+chips('pfB',[['all','Everyone'],['Advisor','Advisors'],['Technician','Technicians']],'all')+'</div>' +
+      tbl(['Person','Board','Cars','Sales','Gross profit','GP %','Hours','GP / hr'], fs(ppl).filter(function(p){ return f === 'all' || p.bd === f; }).map(function(p){ return [b(p.n)+sm(shopName(p.shop)), p.bd, p.cars, money(p.s), money(p.g), (p.g/p.s*100).toFixed(1)+'%', p.h, money(p.g/p.h)]; }))});
+};
+
+/* ---------- Employee Hub ---------- */
+var PEOPLE = [{id:1,n:'Alex Mercer',role:'Owner',see:'Everything',act:1},{id:2,n:'Dana Pell',role:'Service advisor',see:'Service advisor',act:1},{id:3,n:'Kofi Adeyemi',role:'Service advisor',see:'Service advisor',act:1},{id:4,n:'Shay Lindqvist',role:'Service advisor',see:'Service advisor',act:1},{id:5,n:'Rico',role:'Technician',see:'Their own numbers',act:1},{id:6,n:'Odalys',role:'Technician',see:'Their own numbers',act:0}];
+var SEE = ['Everything','Service advisor','Their own numbers','The feedback list only'];
+ACT.hbSee = function(id, v, el){ var p = byId(PEOPLE, id); p.see = el.value; toast(p.n + ' now sees: ' + p.see.toLowerCase() + '.'); };
+ACT.hbAct = function(id){ var p = byId(PEOPLE, id); p.act = 1; toast(p.n + ' is connected. Their own numbers and scorecard are switched on.'); };
+V.hub = function(){
+  var tab = U('hbTab','me'), tb = tabs('hbTab',[['me','A person\u2019s page'],['people','People & logins']],'me'), o = {crumb:'Employee Hub, Performance & Goals'};
+  if (tab === 'people') {
+    o.eye = 'Employee Hub \u00b7 People & logins'; o.title = 'Add people to Shop Task Board';
+    o.lede = 'Each person gets an emailed link to choose their own password. \u201cWhat they see\u201d decides which screens open: everything, the advisor screens, only their own numbers, or only the feedback list. Anything built later stays shut until you open it.';
+    o.body = tb + '<div class="filters">'+btn('off','Send an invite','primary')+btn('off','Who can add people','line')+'</div>' +
+      tbl(['Person','Role','What they see','Login',''], PEOPLE.map(function(p){ return [b(p.n), p.role, '<select data-chg="hbSee" data-id="'+p.id+'" aria-label="What '+p.n+' sees">'+SEE.map(function(s){ return '<option'+(s===p.see?' selected':'')+'>'+s+'</option>'; }).join('')+'</select>', p.act?pill('Active','green'):pill('Not connected','amber'), p.act?btn('off','Resend link'):btn('hbAct','Activate','line',p.id)]; }));
+  } else {
+    var i = +U('hbP',1), p = PEOPLE[i], sold = 31 + i*2, done = 28 + i*2, mine = S.tasks.filter(function(t){ return t.who === p.n && !t.done; });
+    o.eye = 'Employee Hub'; o.title = esc(p.n); o.right = cnt(pct(done/40*100),'completed \u00f7 scheduled','Team average 84%');
+    o.lede = 'A personal home for each person: their work, their numbers and their goals. Managers can open anyone\u2019s page; everyone else sees only their own.';
+    o.body = tb + '<div class="filters"><span class="lbl">Open someone\u2019s page</span>'+chips('hbP',PEOPLE.map(function(x, j){ return [j, esc(x.n)]; }),1)+'</div>' +
+      '<div class="tk-grid"><div>'+st('This week') + tbl(['Hours','This week','Team average'], [[b('Scheduled'),'40 h','38 h'],[b('Sold to them'),sold+' h','34 h'],[b('Completed'),done+' h','32 h'],[b('Completed \u00f7 scheduled'),pct(done/40*100),'84%']]) +
+        st('Goals') + '<div class="card rows"><div class="it"><div class="it-b"><div class="it-t">'+(p.role==='Technician'?'Hours completed this week':'Average repair order this month')+'</div><div class="it-s">'+(p.role==='Technician'?done+' of 38 h':'$'+(540+i*9)+' of $575')+'</div>'+bar(p.role==='Technician'?done/38*100:(540+i*9)/575*100,'green')+'</div></div><div class="it"><div class="it-b"><div class="it-t">Inspections meeting the standard</div><div class="it-s">'+(86+i*2)+'% of 95%</div>'+bar((86+i*2)/95*100,'amber')+'</div></div></div></div>' +
+      '<div class="card"><div class="rules-head"><h2>Open tasks</h2><p>Pulled live from the Tasks module.</p></div>' + (mine.length ? mine.map(function(t){ return '<div class="rule"><div class="rule-body"><div class="rule-metric">'+esc(t.title)+'</div><div class="rule-who">Due '+esc(t.due)+'</div></div></div>'; }).join('') : '<div class="rule"><div class="rule-when">Nothing open.</div></div>') +
+        '<div class="rule">'+btn('go','Open Tasks','line',0).replace('data-id="0"','data-v="tasks"')+'</div></div></div>';
+  }
+  return page(o);
+};
+
+/* ---------- Command Center ---------- */
+var CMD = [
+  {id:1,mod:'Loaners',v:'loaners',t:'Loaner 3 is two days overdue',since:'2 days',lvl:'hot'},
+  {id:2,mod:'Workflow Board',v:'board',t:'Two cars are over the line in their stage',since:'this morning',lvl:'hot'},
+  {id:3,mod:'Perfect RO',v:'perfectro',t:'Two repair orders cannot bill until they are fixed',since:'today',lvl:'hot'},
+  {id:4,mod:'Parts Documents',v:'documents',t:'A return slip has had no credit for 9 days',since:'9 days',lvl:'warm'},
+  {id:5,mod:'Dashboard',v:'dashboard',t:'Car count is behind pace at Northside',since:'3 shop days',lvl:'warm'},
+  {id:6,mod:'Inspections',v:'inspections',t:'Two inspections missed the standard this week',since:'yesterday',lvl:'warm'},
+  {id:7,mod:'Vendor Savings',v:'vendors',t:'An insurance renewal is 21 days out: time to negotiate',since:'today',lvl:''},
+  {id:8,mod:'SOPs & Training',v:'sops',t:'One person is overdue on a changed standard',since:'4 days',lvl:''}
+];
+ACT.cmDone = function(id){ byId(CMD, id).done = 1; };
+ACT.cmReset = function(){ CMD.forEach(function(c){ c.done = 0; }); };
+V.command = function(){
+  var open = CMD.filter(function(c){ return !c.done; }), hid = CMD.length - open.length;
+  return page({crumb:'Owner / Manager Command Center', eye:'Command Center', title:'What needs attention',
+    lede:'One exception list: everything across the whole system that needs attention right now, worst first. Each line opens the module it came from.',
+    right:cnt(open.length,'things need you', open.filter(function(c){ return c.lvl === 'hot'; }).length+' urgent','is-late'),
+    body:'<div class="filters"><span class="mini">Across every module, worst first \u00b7 updated just now</span><span class="push"></span>'+btn('off',ic(I.redo,13)+' Refresh')+(hid?btn('cmReset','Show them again ('+hid+')','line'):'')+'</div><div class="card rows">' +
+      (open.length ? open.map(function(c){ return '<div class="it'+(c.lvl?' is-'+c.lvl:'')+'"><div class="it-b"><div class="it-t">'+esc(c.t)+'</div><div class="it-s">'+esc(c.mod)+' \u00b7 since '+c.since+'</div></div><div class="it-a">'+btn('go','Open','line',0).replace('data-id="0"','data-v="'+c.v+'"')+btn('cmDone','Done','',c.id)+'</div></div>'; }).join('') : '<div class="it"><div class="it-s">Nothing needs you right now.</div></div>') + '</div>'});
+};
+
+/* ---------- Capacity ---------- */
+var CAP = {
+  n:{bind:0, v:[[212,240],[742,790],[68,85]], why:'Northside has technicians and bays standing by. The bench is short of cars: car count is behind pace while the people and the bays could carry more.'},
+  h:{bind:1, v:[[164,170],[531,520],[74,85]], why:'Harbor Road has the cars, and the bays have room. The technicians are sold past the hours they have, so more cars would only wait. The next hire is a technician.'},
+  all:{bind:0, v:[[376,410],[1273,1310],[71,85]], why:'Across both shops the thing in the way is cars: Northside is short while Harbor Road is full. Moving work between shops is cheaper than buying more ads.'}
+};
+V.capacity = function(){
+  var c = CAP[S.shop], names = ['Cars','People','Bays'], units = ['cars against a goal of ','hours sold against available hours of ','% of bay hours used, target '];
+  return page({crumb:'Capacity, Car Count & Production Planning', eye:'Capacity', title:'What is holding the shop back', pick:true,
+    lede:'A shop runs out of one of three things: cars to work on, people to work on them, or bays to put them in. Only one of those binds at a time, and fixing the wrong one costs money. This reads your bench and your bays against what you said they should do, and names the one in the way.',
+    right:cnt(names[c.bind],'is the constraint', esc(shopLabel())),
+    body:'<div class="kpis">'+c.v.map(function(x, i){ var p = x[0]/x[1]*100; return kpi(names[i], i===2?x[0]+'%':x[0].toLocaleString('en-US'), (i===c.bind?'This is the one in the way':'Not the constraint'), i===c.bind?'red':'', {bind:i===c.bind, bar:Math.min(100,p), barc:i===c.bind?'':'grey'}); }).join('')+'</div>' +
+      '<div class="card" style="padding:.9rem 1rem;margin-bottom:1.2rem"><div class="it-t">Why</div><p class="it-s" style="font-size:.9rem;margin-top:.3rem">'+c.why+'</p></div>' +
+      st('The numbers behind it','set under Goals') + tbl(['Measure','Now','What you said','Read'], c.v.map(function(x, i){ return [b(names[i]), i===2?x[0]+'%':x[0].toLocaleString('en-US'), i===2?x[1]+'%':x[1].toLocaleString('en-US'), wr(x[0].toLocaleString('en-US')+(i===2?'':' ')+units[i]+x[1].toLocaleString('en-US')+(i===2?'%':''))]; }))});
+};
+
+/* ---------- Marketing ---------- */
+var MK = [['Toyota',61,512],['Ford',54,688],['Honda',47,455],['Chevrolet',41,702],['Subaru',33,598],['Hyundai and Kia',29,431],['European makes',22,946],['Everything else',38,520]];
+V.marketing = function(){
+  var s = U('mkS','cars'), rows = MK.slice().sort(function(a, c){ return s === 'cars' ? c[1]-a[1] : c[2]-a[2]; }), mx = s === 'cars' ? 61 : 946, tot = MK.reduce(function(a, r){ return a+r[1]; }, 0);
+  return page({crumb:'Marketing Attribution, CAC & LTV', eye:'Marketing', title:'What you work on',
+    lede:'Which vehicles actually come through the shop, so an ad is aimed at the cars you already fix. Cars is repair orders, not distinct vehicles. The average is that make\u2019s average repair order, which tells you whether a make you see a lot of is worth chasing: the make you see most is rarely the make that pays most.',
+    right:cnt(tot,'repair orders this quarter', rows[0][0]+' leads by '+(s==='cars'?'count':'average')),
+    body:'<div class="filters"><span class="lbl">Order by</span>'+seg('mkS',[['cars','Most cars'],['avg','Highest average']],'cars')+'<span class="push"></span>'+btn('off','Where customers came from')+'</div>' +
+      tbl(['Make','Cars','Share of the work','Average repair order',''], rows.map(function(r){ return [b(r[0]), r[1], pct(r[1]/tot*100), money(r[2]), bar((s==='cars'?r[1]:r[2])/mx*100, s==='cars'?'grey':'')]; }))});
+};
+
+/* ---------- Forecasting ---------- */
+V.forecast = function(){
+  var k = kpNow(), sc = U('fcS','none'), left = DAYS_ALL - DAYS_DONE, aro = k.sales/k.cars;
+  var cars = k.cars + k.cars/DAYS_DONE*left + (sc==='car' ? left*k.shops : 0);
+  var sales = k.sales + (cars - k.cars)*aro*(sc==='aro'?1.05:1), gp = sales*(k.gp/k.sales);
+  function row(n, now, base, goal, fmt){ var lo = base - (base-now)*0.14, hi = base + (base-now)*0.16, ok = base >= goal;
+    return [b(n), fmt(now), fmt(lo), '<strong>'+fmt(base)+'</strong>', fmt(hi), fmt(goal), ok?pill('Lands over','green'):pill('Lands '+fmt(goal-base)+' short','amber')]; }
+  function n0(x){ return Math.round(x).toLocaleString('en-US'); }
+  return page({crumb:'Forecasting, Goal Pace & Scenarios', eye:'Forecasting', title:'Where the month lands if nothing changes', pick:true,
+    lede:'A month-end number is only useful while there is still month left to change it. This takes what the shop has done so far, the rate it has been doing it at, and the business days still on the calendar, and says where each goal ends up \u2014 three ways, because one number pretending to be certain is worse than three that admit they are not.',
+    right:cnt(left,'business days left','Day '+DAYS_DONE+' of '+DAYS_ALL),
+    body:'<div class="filters"><span class="lbl">Scenario</span>'+seg('fcS',[['none','Nothing changes'],['car','One more car a day'],['aro','5% more per ticket']],'none')+'</div>' +
+      tbl(['Goal','So far','Conservative','Base','Stretch','Goal for the month','Where it lands'], [row('Cars', k.cars, cars, k.goal, n0), row('Sales', k.sales, sales, k.sgoal, money), row('Gross profit', k.gp, gp, k.sgoal*0.54, money)]) +
+      '<p class="note-line">Conservative and stretch come from the last ninety business days. Pick a scenario above to see what one change does to the landing.</p>'});
+};
+
+/* ---------- Vendor Savings ---------- */
+var VC = [
+  {id:1,v:'Bayline Shop Software',what:'Shop management system',cat:'Software',amt:389,per:'Monthly',renew:'Mar 1',on:1,flag:'Went up $40 in the fall',fc:'amber'},
+  {id:2,v:'Kestrel Phones',what:'Phone system, both shops',cat:'Phones & texting',amt:164,per:'Monthly',renew:'Rolling',on:1},
+  {id:3,v:'Kestrel Texting',what:'Customer texting',cat:'Phones & texting',amt:129,per:'Monthly',renew:'Rolling',on:1,flag:'Possible duplicate',fc:'red'},
+  {id:4,v:'Marlowe Reviews',what:'Review requests, includes texting',cat:'Phones & texting',amt:149,per:'Monthly',renew:'Feb 9',on:1,flag:'Possible duplicate',fc:'red'},
+  {id:5,v:'Halvorsen Uniforms',what:'Uniform and towel service',cat:'Services',amt:96,per:'Weekly',renew:'Jun 30',on:1},
+  {id:6,v:'Pinecrest Mutual',what:'Garage liability policy',cat:'Insurance',amt:9840,per:'Yearly',renew:'Jan 20',on:1,flag:'Renews in 21 days',fc:'blue'},
+  {id:7,v:'Dunmore Waste Oil',what:'Waste oil and filter pickup',cat:'Services',amt:210,per:'Quarterly',renew:'\u2014',on:1}
+];
+var PER = {Weekly:52/12, Monthly:1, Quarterly:1/3, Yearly:1/12};
+ACT.vcOn = function(id){ var r = byId(VC, id); r.on = r.on ? 0 : 1; toast(r.on ? r.v + ' is back on the list.' : r.v + ' marked as cancelled. The totals dropped.'); };
+V.vendors = function(){
+  var f = U('vcF','all'), mo = VC.reduce(function(a, r){ return a + (r.on ? r.amt*PER[r.per] : 0); }, 0), fl = VC.filter(function(r){ return r.flag && r.on; }).length;
+  return page({crumb:'Vendor, Software & Overhead Savings', eye:'Vendor Savings', title:'What the shop pays for on repeat',
+    lede:'Software, services, insurance, subscriptions \u2014 every bill that comes back. When a price changes, the increase is kept and flagged. Two things in the same category show as a possible duplicate, and a renewal in the next 60 days shows as the time to negotiate.',
+    right:cnt(money(mo),'a month', money(mo*12)+' a year'),
+    body:'<div class="filters">'+chips('vcF',[['all','Everything'],['flag','Flagged ('+fl+')']],'all')+'<span class="push"></span>'+btn('off','Add a bill','primary')+'</div>' +
+      tbl(['Vendor','Category','Bill','A month','A year','Renews','Flag','Still paying'], VC.filter(function(r){ return f === 'all' || (r.flag && r.on); }).map(function(r){ var m = r.amt*PER[r.per];
+        return {c:r.on?'':'is-off', d:[b(r.v)+sm(esc(r.what)), r.cat, money(r.amt)+' '+r.per.toLowerCase(), money(m), money(m*12), r.renew, r.flag?pill(r.flag, r.fc):'\u2014', '<input type="checkbox" class="ck" data-chg="vcOn" data-id="'+r.id+'"'+(r.on?' checked':'')+' aria-label="Still paying for '+r.v+'">']}; }), 'Nothing is flagged.')});
+};
+
+/* ---------- Parts Matrix ---------- */
+var MX = [{id:0,b:'Under $10',lines:412,cost:2100,mk:3.1,under:2},{id:1,b:'$10 to $50',lines:388,cost:9800,mk:2.2,under:5},{id:2,b:'$50 to $150',lines:241,cost:22400,mk:1.75,under:9},{id:3,b:'$150 to $400',lines:96,cost:24100,mk:1.5,under:6},{id:4,b:'Over $400',lines:31,cost:19800,mk:1.35,under:4}];
+ACT.mxStep = function(id, v){ var k = 'mx'+id, cur = U(k, MX[+id].mk); S.ui[k] = Math.max(1, Math.round((cur + (+v))*100)/100); };
+V.matrix = function(){
+  var d = +U('mxD',90), fx = {30:0.34, 90:1, 180:2.05, 365:4.1}[d], add = 0, cost = 0, sold = 0;
+  var rows = MX.map(function(r){ var p = U('mx'+r.id, r.mk), a = r.cost*fx*(p - r.mk); add += a; cost += r.cost*fx; sold += r.cost*fx*r.mk;
+    return [b(r.b), Math.round(r.lines*fx), money(r.cost*fx), money(r.cost*fx*r.mk), '\u00d7'+r.mk.toFixed(2), pct((1-1/r.mk)*100), r.under ? '<span class="amber-t">'+Math.round(r.under*fx)+' lines</span>' : '\u2014',
+      '<span class="stp"><button type="button" data-act="mxStep" data-id="'+r.id+'" data-v="-0.05" aria-label="Lower the multiplier for '+r.b+'">\u2212</button><b>\u00d7'+p.toFixed(2)+'</b><button type="button" data-act="mxStep" data-id="'+r.id+'" data-v="0.05" aria-label="Raise the multiplier for '+r.b+'">+</button></span>', pct((1-1/p)*100), a ? '<strong class="'+(a>0?'green-t':'red-t')+'">'+(a>0?'+':'\u2212')+money(Math.abs(a))+'</strong>' : '\u2014']; });
+  return page({crumb:'Parts Pricing & Matrix Optimization', eye:'Parts Matrix', title:'What your parts pricing actually earns', wide:true,
+    lede:'Every part sold on a posted repair order carries what it cost and what it sold for. Grouped by what one part costs, the way a pricing matrix is laid out, that shows the markup really charged in each band and which parts went out at or below cost. Put a multiplier in a band to see what it would have added on the same parts before you change anything.',
+    right:cnt((add>=0?'+':'\u2212')+money(Math.abs(add)),'the proposed matrix would have added','Parts margin now '+pct((1-cost/sold)*100)),
+    body:'<div class="filters"><span class="lbl">Look back</span>'+seg('mxD',[[30,'30 days'],[90,'90 days'],[180,'6 months'],[365,'A year']],90)+'<span class="push"></span>'+btn('off','Target parts margin')+'</div>' +
+      tbl(['Part cost','Lines','Cost','Sold','Markup','Margin','Under cost','Proposed \u00d7','New margin','Would add'], rows) +
+      '<p class="note-line">Use \u2212 and + on a band. The same parts are re-priced at the proposed multiplier, minus what they actually sold for.</p>'});
+};
+
+/* ---------- Parts Purchasing ---------- */
+var PQU = {tech:['Tech waiting','red'], today:['Today','amber'], week:['This week','']}, PQS = ['New','Sourcing','Ordered','Received'];
+var PQ = [
+  {id:207,shop:'n',urg:'tech',ro:'48190',car:'2012 Toyota Tundra',part:'Idle air control valve',by:'Kofi Adeyemi',need:'as soon as possible',st:0},
+  {id:206,shop:'h',urg:'tech',ro:'61029',car:'2013 Lexus RX 350',part:'Upper radiator hose and clamps',by:'Shay Lindqvist',need:'today 2 pm',st:1},
+  {id:204,shop:'n',urg:'today',ro:'48177',car:'2018 Volvo XC60',part:'Timing belt kit with water pump',by:'Dana Pell',need:'today 4 pm',st:2},
+  {id:203,shop:'h',urg:'today',ro:'61012',car:'2011 Honda Odyssey',part:'Strut assemblies, set of four',by:'Shay Lindqvist',need:'tomorrow 8 am',st:1},
+  {id:201,shop:'n',urg:'week',ro:'48169',car:'2014 Jeep Wrangler',part:'Clutch kit and flywheel',by:'Kofi Adeyemi',need:'Thursday',st:0},
+  {id:198,shop:'h',urg:'week',ro:'60988',car:'2008 GMC Sierra',part:'Head gasket set',by:'Shay Lindqvist',need:'Friday',st:2}
+];
+ACT.pqNext = function(id){ var r = byId(PQ, id); r.st++; toast('Request #' + id + ' is now ' + PQS[r.st].toLowerCase() + '. Recorded: Alex Mercer, just now.'); };
+V.purchasing = function(){
+  var u = U('pqU','all'), ord = {tech:0, today:1, week:2}, all = fs(PQ).filter(function(r){ return r.st < 3; });
+  var list = all.filter(function(r){ return u === 'all' || r.urg === u; }).sort(function(a, c){ return ord[a.urg]-ord[c.urg] || c.id-a.id; });
+  return page({crumb:'Parts Purchasing & Warranty Assistance', eye:'Parts requests', title:'One parts queue for both shops', pick:true,
+    lede:'Advisors send a part request from the repair order. The parts manager works one queue, Tech waiting first, and every step records who and when. Availability first, the right quality second, savings only when both are met.',
+    right:cnt(all.length,'open requests', all.filter(function(r){ return r.urg === 'tech'; }).length+' with a tech waiting','is-late'),
+    body:'<div class="filters"><span class="lbl">Urgency</span>'+chips('pqU',[['all','All'],['tech','Tech waiting'],['today','Today'],['week','This week']],'all')+'<span class="push"></span>'+btn('off','New request','primary')+btn('off','Settings')+'</div><div class="card rows">' +
+      (list.length ? list.map(function(r){ return '<div class="it'+(r.urg==='tech'?' is-hot':r.urg==='today'?' is-warm':'')+'"><div class="it-b"><div class="it-t">'+esc(r.part)+'</div><div class="it-s">#'+r.id+' \u00b7 RO '+r.ro+' \u00b7 '+esc(r.car)+' \u00b7 '+shopName(r.shop)+' \u00b7 asked by '+esc(r.by)+' \u00b7 needed '+r.need+'</div>'+(r.st===2?'<div class="banner">ORDERED \u2014 DO NOT REORDER</div>':'')+'</div><div class="it-a">'+pill(PQU[r.urg][0],PQU[r.urg][1])+pill(PQS[r.st], r.st===2?'green':r.st===1?'blue':'')+btn('pqNext', ['Start sourcing','Mark ordered','Mark received'][r.st], 'line', r.id)+'</div></div>'; }).join('') : '<div class="it"><div class="it-s">No open parts requests. When an advisor sends one it appears here, with Tech waiting at the top.</div></div>') +
+      '</div><p class="note-line">In the real app this queue refreshes by itself every 20 seconds.</p>'});
+};
+
+/* ---------- SOPs & Training ---------- */
+var SOP = [
+  {id:1,t:'How we write up a brake job',cat:'Service advisors',mine:'todo',due:'Friday',body:['Measure and write down pad thickness on every axle, in thirty-seconds of an inch.','Quote pads and rotors together. If the customer declines the rotors, note it on the repair order in their words.','A brake job is not ready to bill until the test drive line is ticked.'],ppl:[['Dana Pell','Friday','Read'],['Kofi Adeyemi','Friday','To read'],['Shay Lindqvist','Friday','To read']]},
+  {id:2,t:'Courtesy inspection: what gets a photo',cat:'Technicians',mine:'read',due:'',body:['Every yellow and red item gets a photo and a one-line note.','Warning lights are written out by name, never just \u201clight on\u201d.'],ppl:[['Rico','Last week','Read'],['Maddie','Last week','Read'],['Pete','Last week','Overdue']]},
+  {id:3,t:'Handing over a loaner',cat:'Front counter',mine:'changed',due:'4 days ago',body:['Walk around the car with the customer and note fuel level and any marks.','The agreement is signed on their phone before the keys leave the counter.','New in this version: the due-back time is agreed out loud and typed in.'],ppl:[['Dana Pell','4 days ago','Overdue'],['Shay Lindqvist','4 days ago','Read']]},
+  {id:4,t:'Closing the shop at night',cat:'Everyone',mine:'read',due:'',body:['Keys in the lock box, lifts down, compressor off, bay doors checked from outside.'],ppl:[['Everyone at both shops','Last month','Read']]}
+];
+var SPL = {todo:['To read','amber'], read:['Read','green'], changed:['Changed: read again','red']};
+ACT.spOpen = function(id){ S.ui.spOpen = +U('spOpen',0) === +id ? 0 : +id; };
+ACT.spRead = function(id){ var s = byId(SOP, id); s.mine = 'read'; s.due = ''; toast('Recorded: you read this version today.'); };
+V.sops = function(){
+  var open = +U('spOpen',0), c = U('spC','all'), cats = {}, todo = SOP.filter(function(s){ return s.mine !== 'read'; }).length;
+  SOP.forEach(function(s){ cats[s.cat] = 1; });
+  return page({crumb:'SOP, Training & Knowledge Center', eye:'SOPs & Training', title:'How this shop does things',
+    lede:'Write a standard down once. Assign it to the people who need it, with a date, and see who has read it. When a standard changes, everyone who read the old version shows as needing to read it again.',
+    right:cnt(SOP.length,'standards written', todo?todo+' for you to read':'You are up to date', todo?'is-warn':''),
+    body:'<div class="filters">'+chips('spC',[['all','All']].concat(Object.keys(cats).map(function(x){ return [x,x]; })),'all')+'<span class="push"></span>'+btn('off','New standard','primary')+'</div><div class="card rows">' +
+      SOP.filter(function(s){ return c === 'all' || s.cat === c; }).map(function(s){
+        return '<div class="it"><div class="it-b"><div class="it-t">'+esc(s.t)+'</div><div class="it-s">'+s.cat+(s.due?' \u00b7 due '+s.due:'')+'</div></div><div class="it-a">'+pill(SPL[s.mine][0],SPL[s.mine][1])+btn('spOpen', open===s.id?'Close':'Open','line',s.id)+'</div></div>' +
+          (open===s.id ? '<div class="sop-body">'+s.body.map(function(p){ return '<p>'+esc(p)+'</p>'; }).join('')+(s.mine==='read'?'<p class="it-s">You have read this version.</p>':btn('spRead','I have read and understood this','primary',s.id))+
+            st('Training') + tbl(['Person','Due','Status'], s.ppl.map(function(p){ return [b(p[0]), p[1], pill(p[2], p[2]==='Read'?'green':p[2]==='Overdue'?'red':'amber')]; })) + '<p class="note-line">'+btn('off','Assign to\u2026','line')+' '+btn('off','Edit')+'</p></div>' : '');
+      }).join('') + '</div>'});
+};
+
+/* ---------- Retention ---------- */
+var RT = [
+  {id:1,shop:'n',who:'Harlan Pruett',every:'3 months',last:'8 months ago',gaps:2.7,spend:6240},
+  {id:2,shop:'h',who:'Corinne Vasko',every:'4 months',last:'10 months ago',gaps:2.5,spend:4810},
+  {id:3,shop:'n',who:'Teodor Banik',every:'6 months',last:'13 months ago',gaps:2.2,spend:9120},
+  {id:4,shop:'h',who:'Ansel Whitlow',every:'5 months',last:'9 months ago',gaps:1.8,spend:2380},
+  {id:5,shop:'n',who:'Wren Okafor',every:'4 months',last:'7 months ago',gaps:1.7,spend:3560},
+  {id:6,shop:'h',who:'Lucinda Farrow',every:'12 months',last:'19 months ago',gaps:1.6,spend:1490}
+];
+var RTR = ['Moved away','Sold the car','Asked not to be called'];
+ACT.rtOff = function(id){ var r = byId(RT, id), el = document.getElementById('rt'+id); r.off = el ? el.value : RTR[0]; toast(r.who + ' crossed off: ' + r.off.toLowerCase() + '.'); };
+ACT.rtBack = function(id){ byId(RT, id).off = ''; };
+V.retention = function(){
+  var all = fs(RT), on = all.filter(function(r){ return !r.off; }), off = all.filter(function(r){ return r.off; });
+  return page({crumb:'Customer Experience, Retention & LTV', eye:'Retention', title:'Customers slipping away', pick:true,
+    lede:'Not a list of everyone who has not been in for a year \u2014 that buries the person who came every three months and has now been gone eight. Each customer is measured against their own rhythm: how far apart their visits normally are, and how many of those gaps have passed since the last one.',
+    body:'<div class="kpis">'+kpi('Customers overdue',on.length,'against their own pattern','amber')+kpi('What they have spent',money(on.reduce(function(a, r){ return a+r.spend; },0)),'with you, over the years')+kpi('With a rhythm to measure',S.shop==='all'?'1,912':S.shop==='n'?'1,104':'808','two or more visits')+kpi('Left out',S.shop==='all'?'640':S.shop==='n'?'371':'269','came once, or come too often to be late')+'</div>' +
+      '<div class="filters">'+btn('off','Download as a spreadsheet','line')+btn('off','Why someone comes off the list')+'</div>' +
+      tbl(['Customer','Usually every','Last in','Gaps missed','Spent with you','Cross off\u2026',''], on.sort(function(a, c){ return c.gaps-a.gaps; }).map(function(r){ return [b(r.who)+sm(shopName(r.shop)), r.every, r.last, '<strong class="'+(r.gaps>=2?'red-t':'amber-t')+'">'+r.gaps.toFixed(1)+'</strong>', money(r.spend), '<select id="rt'+r.id+'" aria-label="Reason for '+r.who+'">'+RTR.map(function(x){ return '<option>'+x+'</option>'; }).join('')+'</select>', btn('rtOff','Cross off','line',r.id)]; }), 'Nobody is overdue against their own pattern right now.') +
+      (off.length ? st('Crossed off') + '<div class="card rows">'+off.map(function(r){ return '<div class="it"><div class="it-b"><div class="it-t">'+esc(r.who)+'</div><div class="it-s">'+esc(r.off)+'</div></div>'+btn('rtBack','Put back','',r.id)+'</div>'; }).join('')+'</div>' : '')});
+};
+
+/* ---------- Scorecards ---------- */
+V.scorecards = function(){
+  var k = kpNow(), m = DAYS_ALL/DAYS_DONE, t = U('scT','adv');
+  function g(n, now, goal, fmt){ var p = now*m/goal*100; return kpi(n, fmt(now), 'Goal '+fmt(goal)+' \u00b7 heading for '+fmt(now*m), p>=100?'green':'amber', {bar:Math.min(100, now/goal*100), barc:p>=100?'green':'amber'}); }
+  function n0(x){ return Math.round(x).toLocaleString('en-US'); }
+  var adv = fs([{shop:'n',d:['Dana Pell',118,68100,35600,'$577','$948','64%','402','1 met \u00b7 1 on track']},{shop:'n',d:['Kofi Adeyemi',94,50300,25700,'$535','$921','58%','340','0 met \u00b7 1 on track']},{shop:'h',d:['Shay Lindqvist',164,84900,45200,'$518','$848','61%','531','1 met \u00b7 0 on track']}]);
+  var tech = fs([{shop:'n',d:['Rico','268','232','116%','1 met']},{shop:'n',d:['Maddie','223','186','120%','None set']},{shop:'n',d:['Jonah','251','238','105%','None set']},{shop:'h',d:['Pete','283','214','132%','1 on track']},{shop:'h',d:['Odalys','248','231','107%','None set']}]);
+  return page({crumb:'Goals, Scorecards & Accountability', eye:'Scorecards', title:'Scorecards', pick:true,
+    lede:'The shop\u2019s goals, how each team\u2019s month is going, and every person\u2019s own goals where they stand right now. Nothing here is a new number \u2014 each one is the same figure the Dashboard and the leader boards show.',
+    body:st('The shop \u2014 this month') + '<div class="kpis">'+g('Cars',k.cars,k.goal,n0)+g('Sales',k.sales,k.sgoal,money)+g('Gross profit',k.gp,k.sgoal*0.54,money)+'</div>' +
+      st('Teams \u2014 this month so far') + tabs('scT',[['adv','Service advisors'],['tech','Technicians']],'adv') +
+      (t === 'adv' ? tbl(['Service advisor','Cars','Sales','GP $ sold','ARO','TARO','Close ratio','Hours sold','Personal goals'], adv.map(function(r){ return [b(r.d[0])+sm(shopName(r.shop)), r.d[1], money(r.d[2]), money(r.d[3]), r.d[4], r.d[5], r.d[6], r.d[7], r.d[8]]; }))
+        : tbl(['Technician','Hours sold','Hours clocked','Sold \u00f7 clocked','Personal goals'], tech.map(function(r){ return [b(r.d[0])+sm(shopName(r.shop)), r.d[1], r.d[2], r.d[3], r.d[4]]; }))) +
+      '<p class="note-line">Advisors add up the tickets they wrote; technicians add up the jobs they worked. A ticket with two technicians counts for each of them.</p>'});
+};
+
 /* ---------- render ---------- */
 function render(keepFocus){
   renderSidebar();
   var m = document.getElementById('main');
-  m.innerHTML = S.view === 'board' ? renderBoard() : S.view === 'tasks' ? renderTasks() : S.view === 'loaners' ? renderLoaners() : renderOverview();
+  m.innerHTML = S.view === 'board' ? renderBoard() : S.view === 'tasks' ? renderTasks() : S.view === 'loaners' ? renderLoaners() : V[S.view] ? V[S.view]() : renderOverview();
   if (keepFocus) { var el = document.getElementById(keepFocus); if (el) { el.focus(); var n = el.value.length; try { el.setSelectionRange(n, n); } catch (e) {} } }
+}
+function goTab(v, k, t){
+  var m = MODULES.filter(function(x){ return x.v === v; })[0];
+  if (m && m.kids) m.kids.forEach(function(q){ if (q[1] === 'taskFilter') { if (!k && S.taskFilter === 'byme') S.taskFilter = 'all'; } else delete S.ui[q[1]]; });
+  if (k === 'taskFilter') S.taskFilter = t; else if (k) S.ui[k] = t;
 }
 function card(id){ return S.cards.filter(function(c){ return c.id === +id; })[0]; }
 function addTask(){
@@ -682,9 +1253,10 @@ document.addEventListener('click', function(e){
   switch (act) {
     case 'noop': return;
     case 'off': toast(OFF); return;
-    case 'drawer-open': document.body.classList.add('drawer-open'); return;
+    case 'drawer-open': if (window.matchMedia('(max-width:900px)').matches) document.body.classList.add('drawer-open'); else document.body.classList.toggle('nav-hidden'); return;
     case 'drawer-close': document.body.classList.remove('drawer-open'); return;
-    case 'go': S.view = v; S.editing = null; document.body.classList.remove('drawer-open'); render(); window.scrollTo(0,0); return;
+    case 'set': S.ui[el.getAttribute('data-k')] = v; render(); return;
+    case 'go': S.view = v; S.editing = null; goTab(v, el.getAttribute('data-k'), el.getAttribute('data-t')); document.body.classList.remove('drawer-open'); render(); window.scrollTo(0,0); return;
     case 'shop': S.shop = v; render(); return;
     case 'layout': S.layout = v; render(); return;
     case 'monitor': S.monitor = !S.monitor; S.editing = null; render(); return;
@@ -725,10 +1297,13 @@ document.addEventListener('click', function(e){
       f.status = 'out'; f.days = 0; f.due = 'Tomorrow 5 pm'; f.fuel = 'Full'; f.late = false;
       c = S.cards.filter(function(x){ return x.ro === f.ro; })[0]; if (c) c.loaner = true;
       render(); toast(f.car.split(' · ')[0] + ' handed to ' + f.withWho + '. Their card on the board now shows a loaner.'); return;
+    default: if (ACT[act]) { ACT[act](id, v, el); render(); }
   }
 });
 document.addEventListener('change', function(e){
   if (e.target.id === 'showDone') { S.showDone = e.target.checked; render(); return; }
+  var chg = e.target.getAttribute('data-chg');
+  if (chg && ACT[chg]) { ACT[chg](e.target.getAttribute('data-id'), e.target.value, e.target); render(); return; }
   if (e.target.getAttribute('data-act-change') === 'ready') {
     var f = S.fleet.filter(function(x){ return x.id === +e.target.getAttribute('data-id'); })[0];
     f.status = 'available'; f.needs = ''; render(); toast(f.car.split(' · ')[0] + ' is ready to hand over.');
