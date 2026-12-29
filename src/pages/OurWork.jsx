@@ -80,6 +80,18 @@ const builds = [
     href: '/work/order-hub.html',
   },
   {
+    title: 'Daily Membership App',
+    kind: 'Faith-based audio membership',
+    need: 'A phone app members open every day, with plans for one person or a whole family.',
+    built: [
+      'Home feed of what is new today and this week',
+      'Player with a queue, favorites and downloads',
+      'Individual and family membership plans',
+      'Built as a phone app for iPhone and Android',
+    ],
+    href: '/work/daily-membership-app.html',
+  },
+  {
     title: 'Multi-Business Platform',
     kind: 'Marketing agency serving local businesses',
     need: 'Many independent businesses on one screen, each answered within seconds of a new lead.',
