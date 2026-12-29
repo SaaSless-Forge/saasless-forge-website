@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Multi-Business Platform · example with sample data</title>
+<style>
+  :root {
+    --cream: #F3EDDE; --cream-light: #F6F1E6; --surface: #EFE8D8; --surface-low: #EDE6D4;
+    --surface-high: #E7DDC8; --espresso: #322A20; --card-dark: #241F17; --secondary: #4A4234;
+    --muted: #8A7E68; --line: #DCD2BC; --rust: #BE6A2A; --rust-dark: #7A4318; --rust-hover: #A8571F;
+    --rust-soft: #EAD9C4; --flat: #D2603A; --slack: #D6A93C; --risen: #5FA96B;
+    --heading: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+    --body: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --bar: 36px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background: var(--cream); color: var(--espresso); font-family: var(--body); font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  h1, h2, h3, p, ul, ol { margin: 0; padding: 0; }
+  ul, ol { list-style: none; }
+  h1, h2 { font-family: var(--heading); font-weight: 400; letter-spacing: -0.02em; }
+  svg { display: block; }
+
+  /* The slim example bar: deliberately not part of the app's look. */
+  .example-bar {
+    position: sticky; top: 0; z-index: 100; min-height: var(--bar); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px;
+    padding: 0 14px; background: #ffffff; border-bottom: 1px solid #d9d9de; color: #55555c;
+    font: 500 12px/1.2 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  .example-bar a { color: #1f1f24; font-weight: 600; }
+  .example-bar a:hover { text-decoration: underline; }
+  .example-bar .mid { text-align: center; white-space: nowrap; }
+  .example-bar .right { text-align: right; white-space: nowrap; }
+
+  .shell { display: flex; min-height: calc(100vh - var(--bar)); }
+  .sidebar {
+    position: sticky; top: var(--bar); height: calc(100vh - var(--bar)); width: 17rem; flex-shrink: 0; display: flex; flex-direction: column;
+    gap: 1rem; overflow-y: auto; padding: 1.25rem 0.9rem; background: var(--card-dark); color: var(--cream-light);
+  }
+  .brand-row { display: flex; align-items: center; justify-content: space-between; padding: 0 0.4rem; }
+  .brand { font-family: var(--heading); font-size: 25px; line-height: 1.05; letter-spacing: -0.02em; color: var(--cream-light); }
+  .dot { color: var(--rust); }
+  .side-menu { display: flex; flex: 1; flex-direction: column; }
+  .nav-heading { margin: 0 0 0.35rem; padding: 0 0.75rem; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.09em; color: rgba(243, 237, 222, 0.55); }
+  .nav-tab {
+    position: relative; display: flex; align-items: center; gap: 0.75rem; width: 100%; padding: 0.55rem 0.75rem; border-radius: 10px;
+    font-size: 14.5px; font-weight: 500; color: rgba(246, 241, 230, 0.78); transition: background .15s, color .15s; margin-top: 2px;
+  }
+  .nav-tab:hover { background: rgba(243, 237, 222, 0.07); color: var(--cream-light); }
+  .nav-tab svg { flex-shrink: 0; color: rgba(243, 237, 222, 0.6); }
+  .nav-tab.is-active { background: rgba(190, 106, 42, 0.18); color: #fff; }
+  .nav-tab.is-active svg { color: var(--rust); }
+  .nav-tab.is-active::before { content: ""; position: absolute; left: -0.9rem; top: 8px; bottom: 8px; width: 3px; border-radius: 0 3px 3px 0; background: var(--rust); }
+  .nav-status { margin-left: auto; padding: 3px 7px; border-radius: 999px; background: rgba(0, 0, 0, 0.28); font-size: 10.5px; font-weight: 600; line-height: 1; color: var(--slack); white-space: nowrap; }
+  .nav-count { margin-left: auto; border-radius: 999px; background: var(--rust); padding: 1px 7px; font-size: 11px; font-weight: 700; color: #fff; }
+  .side-select { width: 100%; border-radius: 9px; border: 1px solid rgba(243, 237, 222, 0.15); background: var(--card-dark); padding: 0.5rem 0.7rem; font: inherit; font-size: 14px; color: var(--cream-light); }
+  .side-foot { margin-top: auto; border-top: 1px solid rgba(243, 237, 222, 0.1); padding: 1rem 0.75rem 0; font-size: 13.5px; color: rgba(243, 237, 222, 0.6); }
+  .side-foot b { display: block; font-weight: 500; color: var(--cream-light); }
+  .nav-toggle { display: none; color: var(--cream-light); padding: 6px; }
+  .nav-toggle .x { display: none; }
+
+  .main { min-width: 0; flex: 1; }
+  .page { max-width: 72rem; margin: 0 auto; padding: 2rem 2rem 3rem; }
+  .eyebrow { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.18em; color: var(--rust); }
+  .title { font-size: 46px; line-height: 1.05; margin-top: 4px; }
+  .lede { margin-top: 8px; max-width: 44rem; font-size: 14.5px; color: var(--secondary); }
+  .head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem; }
+  .card { border-radius: 16px; border: 1px solid var(--line); background: #fff; padding: 1.25rem; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 999px; padding: 0.6rem 1.2rem; font-size: 14px; font-weight: 600; white-space: nowrap; transition: background .15s; }
+  .btn-primary { background: var(--espresso); color: var(--cream-light); }
+  .btn-primary:hover { background: var(--card-dark); }
+  .btn-accent { background: var(--rust); color: #fff; }
+  .btn-accent:hover { background: var(--rust-hover); }
+  .btn-ghost { border: 1px solid rgba(50, 42, 32, 0.8); color: var(--espresso); }
+  .btn-ghost:hover { background: var(--surface-high); }
+  .btn-sm { padding: 0.4rem 0.9rem; font-size: 13px; }
+  .pill { display: inline-flex; align-items: center; gap: 5px; border-radius: 999px; background: var(--surface-high); padding: 2px 10px; font-size: 11.5px; font-weight: 600; color: var(--secondary); white-space: nowrap; }
+  .pill.ok { background: #dcebd9; color: #2f6b3a; }
+  .pill.wait { background: #f3e3b8; color: #7a5a12; }
+  .pill.bad { background: #f7d9cf; color: #8a3115; }
+  .pill.new { background: var(--rust); color: #fff; }
+  .muted { color: var(--muted); }
+  .small { font-size: 13px; }
+  .link { font-weight: 600; color: var(--rust); }
+  .link:hover { text-decoration: underline; }
+
+  /* All businesses */
+  .totals { margin-top: 1.5rem; display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+  .totals .card { padding: 1rem; }
+  .totals b { display: block; font-family: var(--heading); font-weight: 400; font-size: 44px; line-height: 1; }
+  .totals b small { font-size: 20px; color: var(--muted); }
+  .totals span { display: block; margin-top: 4px; font-size: 13.5px; color: var(--muted); }
+  .biz-grid { margin-top: 1.25rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
+  .biz-card { display: block; border: 1px solid var(--line); border-left-width: 5px; border-radius: 14px; background: #fff; padding: 0.95rem 1rem 1rem; transition: box-shadow .15s, border-color .15s; }
+  .biz-card:hover, .biz-card:focus-visible { border-color: var(--rust); box-shadow: 0 0 0 3px var(--rust-soft); outline: none; }
+  .biz-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .biz-name { font-weight: 700; font-size: 16px; line-height: 1.25; }
+  .biz-score { font-family: var(--heading); font-size: 34px; line-height: 0.9; }
+  .biz-sub { margin-top: 2px; font-size: 12.5px; color: var(--muted); }
+  .biz-row { margin-top: 10px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; font-size: 12.5px; color: var(--secondary); }
+  .bar { margin-top: 6px; height: 6px; overflow: hidden; border-radius: 99px; background: var(--surface-high); }
+  .bar i { display: block; height: 100%; border-radius: 99px; background: var(--rust); transition: width .4s; }
+  .biz-facts { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line); display: grid; gap: 5px; font-size: 12.5px; color: var(--secondary); }
+  .biz-facts div { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .biz-facts b { font-weight: 600; color: var(--espresso); }
+  .legend { margin-top: 1.75rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+  .legend h2 { font-size: 26px; }
+  .legend p { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12.5px; color: var(--muted); }
+  .legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; }
+
+  /* Setup */
+  .narrow { max-width: 48rem; }
+  .progress-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 12px; }
+  .progress-top b { font-weight: 600; }
+  .bar.big { height: 8px; margin-top: 8px; }
+  .tasks { margin-top: 1.25rem; display: grid; gap: 12px; }
+  .task { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: #fff; padding: 1rem; transition: opacity .3s; }
+  .task.is-done { opacity: 0.62; }
+  .task-main { display: flex; min-width: 0; flex: 1 1 16rem; gap: 12px; }
+  .tick { margin-top: 2px; display: flex; width: 20px; height: 20px; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 50%; border: 1px solid var(--line); color: #fff; }
+  .is-done .tick { border-color: var(--rust); background: var(--rust); }
+  .task-title { font-weight: 600; }
+  .task-why { font-size: 13.5px; color: var(--muted); }
+  .task-side { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+  .undo { font-size: 12.5px; color: var(--muted); text-decoration: underline; }
+
+  /* Leads */
+  .sources { margin-top: 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); }
+  .notice { margin-top: 1.25rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; border-radius: 12px; border: 1px solid rgba(214, 169, 60, 0.6); background: #fbf3dc; padding: 0.75rem 1rem; font-size: 13.5px; color: #6b4f10; }
+  .lead-table { margin-top: 1.25rem; padding: 0; overflow: hidden; }
+  .lead-head, .lead-row { display: grid; grid-template-columns: 1.15fr 1.7fr 0.6fr 1.2fr 18px; gap: 14px; align-items: center; padding: 0.8rem 1.1rem; }
+  .lead-head { background: var(--cream-light); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); }
+  .lead-row { border-top: 1px solid var(--line); transition: background .15s; }
+  .lead-row:hover { background: var(--surface); }
+  .lead-row.is-fresh { background: #fff7ed; }
+  .lead-name { font-weight: 600; }
+  .lead-phone { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+  .lead-ask { min-width: 0; font-size: 13.5px; color: var(--secondary); }
+  .lead-ask .pill { margin-top: 3px; }
+  .lead-when { font-size: 12.5px; color: var(--muted); }
+  .chev { color: var(--muted); }
+  .spin { width: 10px; height: 10px; border-radius: 50%; border: 2px solid #c9a23a; border-top-color: transparent; animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .empty { padding: 2rem 1.25rem; text-align: center; font-size: 14px; color: var(--muted); }
+
+  /* Messages */
+  .panes { margin-top: 1.25rem; display: grid; grid-template-columns: 20rem minmax(0, 1fr); gap: 16px; align-items: start; }
+  .convo-list { padding: 0; overflow: hidden; max-height: calc(100vh - 235px); overflow-y: auto; }
+  .convo { display: flex; align-items: flex-start; gap: 10px; padding: 0.75rem 0.9rem; border-top: 1px solid var(--line); }
+  .convo:first-child { border-top: 0; }
+  .convo:hover { background: var(--surface); }
+  .convo.is-open { background: var(--cream-light); box-shadow: inset 3px 0 0 var(--rust); }
+  .unread-dot { margin-top: 7px; width: 9px; height: 9px; flex-shrink: 0; border-radius: 50%; }
+  .is-unread .unread-dot { background: var(--rust); }
+  .convo-body { min-width: 0; flex: 1; }
+  .convo-top { display: flex; align-items: baseline; gap: 8px; }
+  .convo-top b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 600; }
+  .is-unread .convo-top b { font-weight: 800; }
+  .convo-top span { margin-left: auto; flex-shrink: 0; font-size: 11px; color: var(--muted); }
+  .convo-prev { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; color: var(--secondary); }
+  .thread-card { display: flex; flex-direction: column; padding: 0; overflow: hidden; height: calc(100vh - 235px); min-height: 420px; }
+  .thread-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; padding: 0.85rem 1.1rem; border-bottom: 1px solid var(--line); }
+  .thread-head h2 { font-size: 26px; line-height: 1.1; }
+  .thread-head p { font-size: 12.5px; color: var(--muted); }
+  .back { display: none; font-size: 13.5px; color: var(--secondary); }
+  .thread-list { flex: 1; overflow-y: auto; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: 10px; }
+  .msg { display: flex; flex-direction: column; }
+  .msg.in { align-items: flex-start; }
+  .msg.out { align-items: flex-end; }
+  .bubble { max-width: min(85%, 34rem); border-radius: 18px; padding: 0.6rem 0.95rem; font-size: 14px; line-height: 1.4; white-space: pre-line; overflow-wrap: anywhere; }
+  .in .bubble { background: var(--surface-high); border-bottom-left-radius: 6px; }
+  .out .bubble { background: var(--espresso); color: var(--cream-light); border-bottom-right-radius: 6px; }
+  .out .bubble.auto { background: #6E6253; }
+  .msg.pop .bubble { animation: pop .35s ease-out; }
+  @keyframes pop { from { transform: translateY(8px) scale(.97); opacity: 0; } to { transform: none; opacity: 1; } }
+  .meta { margin: 3px 6px 0; display: flex; align-items: center; gap: 4px; font-size: 11px; color: var(--muted); }
+  .meta.fast { color: #2f6b3a; font-weight: 600; }
+  .chip-row { display: flex; justify-content: center; }
+  .chip-row span { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; background: var(--rust-soft); padding: 3px 12px; font-size: 11.5px; font-weight: 600; color: var(--rust-dark); }
+  .typing { display: inline-flex; align-items: center; gap: 8px; }
+  .typing i { width: 6px; height: 6px; border-radius: 50%; background: rgba(246, 241, 230, 0.8); animation: blink 1s infinite; }
+  .typing i:nth-child(2) { animation-delay: .15s; } .typing i:nth-child(3) { animation-delay: .3s; }
+  @keyframes blink { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
+  .composer { border-top: 1px solid var(--line); background: #fff; padding: 0.7rem 1.1rem 0.85rem; }
+  .quick { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; scrollbar-width: none; }
+  .quick::-webkit-scrollbar { display: none; }
+  .quick button { flex-shrink: 0; border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; font-size: 12.5px; background: #fff; }
+  .quick button:hover { background: var(--surface-high); }
+  .send-row { display: flex; align-items: flex-end; gap: 8px; }
+  .input { flex: 1; min-width: 0; resize: none; border-radius: 12px; border: 1px solid var(--line); background: #fff; padding: 0.6rem 0.9rem; font: inherit; font-size: 15px; color: var(--espresso); }
+  .input:focus { outline: none; border-color: var(--rust); box-shadow: 0 0 0 3px rgba(190, 106, 42, 0.25); }
+  .input::placeholder { color: var(--muted); }
+  .composer-note { font-size: 13px; color: var(--muted); }
+
+  .toast { position: fixed; right: 20px; top: calc(var(--bar) + 14px); z-index: 90; max-width: 22rem; display: flex; align-items: flex-start; gap: 10px; border-radius: 14px; background: var(--card-dark); color: var(--cream-light); padding: 0.8rem 1rem; font-size: 13.5px; box-shadow: 0 12px 32px rgba(36, 31, 23, 0.35); transform: translateY(-20px); opacity: 0; pointer-events: none; transition: transform .25s, opacity .25s; }
+  .toast.show { transform: none; opacity: 1; pointer-events: auto; }
+  .toast svg { flex-shrink: 0; margin-top: 2px; color: var(--slack); }
+  .toast a { display: inline-block; margin-top: 2px; font-weight: 600; color: var(--slack); text-decoration: underline; }
+
+  @media (max-width: 1100px) {
+    .totals { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (max-width: 899px) {
+    :root { --bar: 50px; }
+    .example-bar { grid-template-columns: 1fr 1fr; gap: 2px 8px; padding: 6px 12px; font-size: 11.5px; }
+    .example-bar .mid { grid-column: 1 / -1; grid-row: 2; white-space: normal; }
+    .shell { flex-direction: column; }
+    .sidebar { z-index: 40; height: auto; width: 100%; padding: 0.7rem 1rem; overflow: visible; gap: 0; }
+    .brand { font-size: 21px; }
+    .brand br { display: none; }
+    .nav-toggle { display: block; }
+    .side-menu { display: none; position: absolute; left: 0; right: 0; top: 100%; max-height: calc(100vh - 110px); overflow-y: auto; padding: 1rem; background: var(--card-dark); box-shadow: 0 16px 32px rgba(0, 0, 0, 0.25); }
+    .nav-open .side-menu { display: flex; }
+    .nav-open .nav-toggle .bars { display: none; }
+    .nav-open .nav-toggle .x { display: block; }
+    .nav-tab.is-active::before { left: -1rem; }
+    .side-foot { margin-top: 1rem; }
+    .page { padding: 1.25rem 1rem 2.5rem; }
+    .title { font-size: 38px; }
+    .totals { grid-template-columns: repeat(2, 1fr); }
+    .totals b { font-size: 36px; }
+    .biz-grid { grid-template-columns: 1fr; }
+    .head .btn { width: 100%; }
+    .lead-head { display: none; }
+    .lead-row { grid-template-columns: 1fr auto; grid-template-areas: "who when" "ask ask" "text text"; gap: 6px 10px; padding: 0.85rem 1rem; }
+    .lead-row:first-of-type { border-top: 0; }
+    .lead-who { grid-area: who; } .lead-ask { grid-area: ask; } .lead-when { grid-area: when; text-align: right; } .lead-text { grid-area: text; }
+    .chev { display: none; }
+    .panes { grid-template-columns: 1fr; }
+    .panes .thread-card { display: none; }
+    .panes.picked .convo-list { display: none; }
+    .panes:not(.picked) .convo.is-open { background: none; box-shadow: none; }
+    .head.compact .lede { display: none; }
+    .panes.picked .thread-card { display: flex; height: calc(100dvh - 262px); min-height: 380px; }
+    .convo-list { max-height: none; }
+    .back { display: inline-block; }
+    .thread-head h2 { font-size: 23px; }
+    .toast { left: 12px; right: 12px; max-width: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="example-bar">
+  <div><a href="/work">← All examples</a></div>
+  <div class="mid">Multi-Business Platform · example with sample data</div>
+  <div class="right">Built by SaaSless Forge</div>
+</div>
+
+<div class="shell" id="shell">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main"><main class="page" id="page"></main></div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- icons (inline SVG paths) ---------- */
+  var ICONS = {
+    building: '<path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M16 9h2a2 2 0 0 1 2 2v10M2 21h20M8 7h4M8 11h4M8 15h4"/>',
+    list: '<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',
+    leads: '<path d="M3 5h4v14H3zM10 5h4v9h-4zM17 5h4v6h-4z"/>',
+    inbox: '<path d="M3 13h5l1.5 3h5L16 13h5M5 5h14l2 8v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-6z"/>',
+    bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+    chat: '<path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-5 4v-4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/>',
+    website: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 6.5h.01M10 6.5h.01"/>',
+    calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+    chev: '<path d="m9 6 6 6-6 6"/>',
+    menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+    close: '<path d="M6 6l12 12M18 6 6 18"/>'
+  };
+  function icon(name, size, sw) {
+    size = size || 20;
+    return '<svg xmlns="http://www.w3.org/2000/svg" width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (sw || 1.75) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[name] + '</svg>';
+  }
+
+  /* ---------- helpers ---------- */
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });
+  }
+  function ago(t) {
+    var s = (Date.now() - t) / 1000;
+    if (s < 45) return 'just now';
+    var m = Math.round(s / 60);
+    if (m < 60) return m + ' min ago';
+    var h = Math.round(m / 60);
+    if (h < 24) return h + ' hr ago';
+    var d = Math.round(h / 24);
+    return d === 1 ? 'yesterday' : d + ' days ago';
+  }
+  function first(name) { return name.split(' ')[0]; }
+  function plural(n, word) { return n + ' ' + word + (n === 1 ? '' : 's'); }
+
+  /* ---------- sample data (all invented) ---------- */
+  var START = Date.now();
+  var MIN = 60000;
+  var phoneSeq = 10;
+  var leadSeq = 0;
+  function nextPhone() { phoneSeq += 3; return '(555) 555-01' + ('0' + (phoneSeq % 100)).slice(-2); }
+  function instantBody(b, leadName) {
+    return 'Hi ' + first(leadName) + ', this is ' + first(b.owner) + ' at ' + b.name + '. Thanks for reaching out! We got your request and will call you shortly. If texting is easier, just reply here.';
+  }
+
+  var SOURCES = { website: 'Website form', booking: 'Booking page', text: 'Text' };
+
+  function biz(o, leads) {
+    o.leads = [];
+    (leads || []).forEach(function (l) {
+      // l = [name, source, ask, minutesAgo, secondsToInstantText or null, [[dir, body, minutesAgo]...], unread]
+      var at = START - l[3] * MIN;
+      var lead = { id: 'l' + (++leadSeq), name: l[0], phone: nextPhone(), source: l[1], ask: l[2], at: at, unread: !!l[6], fresh: false, messages: [] };
+      lead.messages.push({ dir: 'in', kind: l[1], body: l[2], at: at });
+      if (l[4] != null) {
+        lead.auto = { state: 'sent', secs: l[4] };
+        lead.messages.push({ dir: 'out', auto: true, secs: l[4], body: instantBody(o, l[0]), at: at + l[4] * 1000 });
+      } else {
+        lead.auto = { state: 'none' };
+      }
+      (l[5] || []).forEach(function (m) { lead.messages.push({ dir: m[0], kind: 'text', body: m[1], at: START - m[2] * MIN }); });
+      o.leads.push(lead);
+    });
+    return o;
+  }
+
+  var businesses = [
+    biz({ id: 'copper-kettle', name: 'Copper Kettle Plumbing', trade: 'Plumbing', owner: 'Dana R.', score: 86, sms: 'live', number: '(555) 555-0101',
+          details: true, instantOn: true, form: true, manual: { google: true, carrier: true, walk: false }, active: 35 }, [
+      ['Jordan P.', 'website', 'Water heater is leaking in the garage. Can someone come out today?', 14, 5, [['in', 'Yes please, texting is easier. Is this afternoon possible?', 9]], true],
+      ['Mia L.', 'booking', 'Booked a drain cleaning for Thursday morning.', 95, 4, [['in', 'Thanks! Do I need to be home?', 88], ['out', 'Hi Mia, yes please. We will text you 30 minutes before we arrive.', 80], ['in', 'Perfect, see you then.', 78]]],
+      ['Oscar D.', 'website', 'Looking for a quote to replace a kitchen faucet.', 260, 6, [['out', 'Hi Oscar, happy to help. Do you already have the new faucet?', 240], ['in', 'Not yet. Any brand you recommend?', 236]], true],
+      ['Hannah W.', 'text', 'Hi, do you do sewer line inspections?', 1500, 3, [['out', 'We do! It takes about an hour. Want to pick a day?', 1480], ['in', 'Friday works.', 1470], ['out', 'Friday at 10 is yours. See you then.', 1465]]],
+      ['Leo F.', 'website', 'Toilet keeps running. Not urgent.', 2900, 7, []],
+      ['Ruth A.', 'booking', 'Booked a yearly water heater flush.', 5800, 5, [['in', 'Got it, thank you!', 5790]]]
+    ]),
+    biz({ id: 'tidy-otter', name: 'Tidy Otter Cleaning', trade: 'House cleaning', owner: 'Marcus T.', score: 78, sms: 'live', number: '(555) 555-0104',
+          details: true, instantOn: true, form: true, manual: { google: false, carrier: true, walk: true }, active: 180 }, [
+      ['Bella S.', 'website', 'Need a move out clean for a two bedroom apartment next week.', 42, 6, [['in', 'Thanks for the quick reply! Tuesday would be best.', 30]], true],
+      ['Noah G.', 'booking', 'Booked a deep clean for Saturday.', 400, 8, [['out', 'Hi Noah, you are all set for Saturday at 9.', 380]]],
+      ['Ivy C.', 'website', 'Do you offer every other week cleaning?', 3100, 5, [['out', 'We do. Most homes your size take about two hours.', 3050], ['in', 'Great, let us start next month.', 3000]]],
+      ['Theo M.', 'text', 'How much for a one time kitchen and bath clean?', 7200, 4, []]
+    ]),
+    biz({ id: 'blue-ladder', name: 'Blue Ladder Roofing', trade: 'Roofing', owner: 'Priya N.', score: 61, sms: 'live', number: '(555) 555-0107',
+          details: true, instantOn: true, form: true, manual: { google: false, carrier: true, walk: false }, active: 2900 }, [
+      ['Caleb H.', 'website', 'A few shingles blew off in the wind last night.', 185, 9, [['in', 'Can someone take a look before it rains?', 170]], true],
+      ['Grace E.', 'website', 'Looking for a full roof estimate.', 1300, 12, [['in', 'Still waiting to hear back about the estimate.', 600]], true],
+      ['Sam O.', 'booking', 'Booked a gutter inspection.', 4400, 10, []]
+    ]),
+    biz({ id: 'sunny-socket', name: 'Sunny Socket Electric', trade: 'Electrical', owner: 'Tom B.', score: null, sms: 'registering', number: '(555) 555-0110',
+          details: true, instantOn: true, form: true, manual: { google: true, carrier: false, walk: false }, active: 700 }, [
+      ['Nina K.', 'website', 'Need two outlets added in the garage.', 320, null, []],
+      ['Paul V.', 'website', 'Breaker keeps tripping when the dryer runs.', 2100, null, []]
+    ]),
+    biz({ id: 'green-gate', name: 'Green Gate Lawn Care', trade: 'Lawn care', owner: 'Elena V.', score: 92, sms: 'live', number: '(555) 555-0113',
+          details: true, instantOn: true, form: true, manual: { google: true, carrier: true, walk: true }, active: 12 }, [
+      ['Derek J.', 'website', 'Weekly mowing for a corner lot. What would that run?', 55, 3, [['out', 'Hi Derek, corner lots usually take us 40 minutes. I can stop by tomorrow to confirm.', 40], ['in', 'Tomorrow works. Thanks!', 37], ['out', 'See you around 4.', 35]]],
+      ['Lena R.', 'booking', 'Booked spring aeration.', 900, 4, []],
+      ['Amir Z.', 'text', 'Do you do sprinkler start up?', 2500, 5, [['out', 'We do. Want us to add it to your first visit?', 2480], ['in', 'Yes please.', 2470]]],
+      ['Faye N.', 'website', 'Need a cleanup before a backyard party.', 4000, 4, [['out', 'Happy to help. What day is the party?', 3990]]],
+      ['Hugo B.', 'website', 'Looking for monthly hedge trimming.', 8000, 6, []]
+    ]),
+    biz({ id: 'honest-hinge', name: 'Honest Hinge Garage Doors', trade: 'Garage doors', owner: 'Sam K.', score: null, sms: 'none', number: '',
+          details: true, instantOn: false, form: false, manual: { google: true, carrier: false, walk: false }, active: null }, []),
+    biz({ id: 'fresh-coat', name: 'Fresh Coat Painting Co', trade: 'Painting', owner: 'Lou M.', score: 48, sms: 'live', number: '(555) 555-0119',
+          details: true, instantOn: false, form: true, manual: { google: true, carrier: true, walk: true }, active: 8600 }, [
+      ['Wendy T.', 'website', 'Need the outside of a single story house painted this summer.', 520, null, [], true],
+      ['Carl Y.', 'website', 'Quote for painting three bedrooms.', 3300, null, [['out', 'Hi Carl, sorry for the slow reply. Are you still looking for a quote?', 1900]]]
+    ]),
+    biz({ id: 'cozy-den', name: 'Cozy Den Heating and Air', trade: 'Heating and cooling', owner: 'Nora W.', score: 74, sms: 'live', number: '(555) 555-0122',
+          details: true, instantOn: true, form: true, manual: { google: true, carrier: true, walk: false }, active: 240 }, [
+      ['Eli S.', 'website', 'Furnace is making a rattling noise.', 130, 7, [['in', 'It gets louder when it first kicks on.', 120]], true],
+      ['Joan P.', 'booking', 'Booked a fall tune up.', 1700, 6, [['out', 'Thanks Joan, we will see you Monday at 1.', 1650]]],
+      ['Victor L.', 'website', 'Price for a new thermostat install?', 6100, 8, []]
+    ])
+  ];
+
+  // Setup steps. "auto" steps read the business's data; "hand" steps are ticked by a person.
+  var TASKS = [
+    { key: 'details', title: 'Add the business details', why: 'Name, services and hours, so every text and page says the right thing.', who: 'Owner', auto: true, done: function (b) { return b.details; }, wait: 'Ticks itself once the details are saved.' },
+    { key: 'google', title: 'Share access to the Google profile', why: 'The owner adds the agency as a manager. No passwords are shared.', who: 'Owner', auto: false },
+    { key: 'number', title: 'Get a texting number', why: 'The local number this business sends and receives texts on.', who: 'Agency', auto: true, done: function (b) { return b.sms !== 'none'; }, wait: 'Ticks itself once a number is assigned.' },
+    { key: 'carrier', title: 'Register the number with the phone carriers', why: 'Carriers need to approve a business number before it can text.', who: 'Agency', auto: false },
+    { key: 'instant', title: 'Turn on the instant text for new leads', why: 'Every new lead gets a text within seconds, day or night.', who: 'Agency', auto: true, done: function (b) { return b.instantOn; }, wait: 'Ticks itself once the instant text is switched on.' },
+    { key: 'form', title: 'Connect the website form', why: 'Leads from the website land here on their own.', who: 'Agency', auto: true, done: function (b) { return b.form; }, wait: 'Ticks itself once the first form entry arrives.' },
+    { key: 'firsttext', title: 'First lead gets its instant text', why: 'Proof the whole chain works from form to phone.', who: 'Agency', auto: true, go: 'leads', done: function (b) { return b.leads.some(function (l) { return l.auto.state === 'sent'; }); }, wait: 'Ticks itself the first time a lead is texted.' },
+    { key: 'walk', title: 'Walk the owner through their messages', why: 'A ten minute call so the owner knows where replies show up.', who: 'Agency', auto: false }
+  ];
+  function taskDone(b, t) { return t.auto ? !!t.done(b) : !!b.manual[t.key]; }
+  function setupCount(b) { return TASKS.filter(function (t) { return taskDone(b, t); }).length; }
+
+  function health(b) {
+    if (b.score == null) return { label: 'Getting set up', cls: '', color: 'var(--line)' };
+    if (b.score >= 70) return { label: 'Healthy', cls: 'ok', color: 'var(--risen)' };
+    if (b.score >= 55) return { label: 'Needs attention', cls: 'wait', color: 'var(--slack)' };
+    return { label: 'Needs help', cls: 'bad', color: 'var(--flat)' };
+  }
+  function smsPill(b) {
+    if (b.sms === 'live') return '<span class="pill ok">Ready to text</span>';
+    if (b.sms === 'registering') return '<span class="pill wait">Carrier registration</span>';
+    return '<span class="pill">No text number yet</span>';
+  }
+  function sentLeads(b) { return b.leads.filter(function (l) { return l.auto.state === 'sent'; }); }
+  function avgSecs(list) {
+    if (!list.length) return null;
+    return Math.round(list.reduce(function (s, l) { return s + l.auto.secs; }, 0) / list.length);
+  }
+  function leadsThisWeek(b) { return b.leads.filter(function (l) { return Date.now() - l.at < 7 * 24 * 60 * MIN; }).length; }
+  function unreadCount(b) { return b.leads.filter(function (l) { return l.unread; }).length; }
+  function byId(id) { return businesses.filter(function (b) { return b.id === id; })[0]; }
+  function findLead(b, id) { return b.leads.filter(function (l) { return l.id === id; })[0]; }
+  function lastMsg(l) { return l.messages[l.messages.length - 1]; }
+  function sortedLeads(b) { return b.leads.slice().sort(function (a, c) { return c.at - a.at; }); }
+  function sortedConvos(b) { return b.leads.slice().sort(function (a, c) { return lastMsg(c).at - lastMsg(a).at; }); }
+
+  /* ---------- state and routing ---------- */
+  var state = { bizId: businesses[0].id, drafts: {}, popId: null };
+  var USER = 'Riley';
+
+  function route() {
+    var h = location.hash.replace(/^#\/?/, '').split('/');
+    if (h[0] === 'b' && byId(h[1])) {
+      var screen = ['setup', 'leads', 'messages'].indexOf(h[2]) >= 0 ? h[2] : 'setup';
+      return { screen: screen, biz: h[1], lead: h[3] || null };
+    }
+    return { screen: 'businesses' };
+  }
+  function go(path) { if (location.hash === '#' + path) render(); else location.hash = path; }
+
+  /* ---------- sidebar ---------- */
+  function renderSidebar(r) {
+    var b = byId(state.bizId);
+    var unread = unreadCount(b);
+    var tab = function (href, name, ic, label, extra) {
+      return '<a class="nav-tab' + (r.screen === name ? ' is-active' : '') + '" href="#' + href + '"' + (r.screen === name ? ' aria-current="page"' : '') + '>' + icon(ic) + '<span>' + label + '</span>' + (extra || '') + '</a>';
+    };
+    document.getElementById('sidebar').innerHTML =
+      '<div class="brand-row"><a class="brand" href="#/businesses">Multi-Business<br> Platform<span class="dot">.</span></a>' +
+      '<button type="button" class="nav-toggle" data-act="menu" aria-label="Menu"><span class="bars">' + icon('menu', 26) + '</span><span class="x">' + icon('close', 26) + '</span></button></div>' +
+      '<div class="side-menu">' +
+        '<p class="nav-heading">Agency</p>' +
+        tab('/businesses', 'businesses', 'building', 'All businesses', '<span class="nav-status">' + businesses.length + '</span>') +
+        '<p class="nav-heading" style="margin-top:1.25rem"><label for="pick">Business</label></p>' +
+        '<div style="padding:0 0.1rem 0.5rem"><select class="side-select" id="pick" data-act="pick">' +
+          businesses.map(function (x) { return '<option value="' + x.id + '"' + (x.id === b.id ? ' selected' : '') + '>' + esc(x.name) + '</option>'; }).join('') +
+        '</select></div>' +
+        tab('/b/' + b.id + '/setup', 'setup', 'list', 'Setup', '<span class="nav-status">' + setupCount(b) + '/' + TASKS.length + '</span>') +
+        tab('/b/' + b.id + '/leads', 'leads', 'leads', 'Leads', '<span class="nav-status">' + b.leads.length + '</span>') +
+        tab('/b/' + b.id + '/messages', 'messages', 'inbox', 'Messages', unread ? '<span class="nav-count">' + unread + '</span>' : '') +
+        '<div class="side-foot"><b>' + USER + ' Sample</b>Agency staff · sees every business</div>' +
+      '</div>';
+  }
+
+  /* ---------- screen 1: all businesses ---------- */
+  function renderBusinesses() {
+    var allSent = [];
+    var week = 0, setupSum = 0;
+    businesses.forEach(function (b) { allSent = allSent.concat(sentLeads(b)); week += leadsThisWeek(b); setupSum += setupCount(b) / TASKS.length; });
+    var avg = avgSecs(allSent);
+    var totals = [
+      [businesses.length, 'Businesses'],
+      [week, 'Leads this week'],
+      [allSent.length, 'Instant texts sent'],
+      [(avg == null ? '0' : avg) + ' <small>sec</small>', 'Average time to first text'],
+      [Math.round(setupSum / businesses.length * 100) + '<small>%</small>', 'Average setup']
+    ];
+    var cards = businesses.map(function (b) {
+      var h = health(b), done = setupCount(b), a = avgSecs(sentLeads(b)), un = unreadCount(b);
+      var speed = a != null ? '<b>' + a + ' sec</b>' : (b.sms !== 'live' ? '<span class="muted">Number not live yet</span>' : (!b.instantOn ? '<span class="pill bad">Turned off</span>' : '<span class="muted">No leads yet</span>'));
+      return '<a class="biz-card" href="#/b/' + b.id + '/setup" style="border-left-color:' + h.color + '" data-biz="' + b.id + '">' +
+        '<div class="biz-top"><div><p class="biz-name">' + esc(b.name) + '</p><p class="biz-sub">' + esc(b.trade) + ' · ' + esc(b.owner) + '</p></div>' +
+        '<span class="biz-score" style="color:' + h.color + '" title="Health score">' + (b.score == null ? '·' : b.score) + '</span></div>' +
+        '<div class="biz-row"><span>Setup ' + done + ' of ' + TASKS.length + '</span><span class="pill ' + h.cls + '">' + h.label + '</span></div>' +
+        '<div class="bar"><i style="width:' + Math.round(done / TASKS.length * 100) + '%"></i></div>' +
+        '<div class="biz-facts">' +
+          '<div><span>Texting</span>' + smsPill(b) + '</div>' +
+          '<div><span>Leads this week</span><b>' + leadsThisWeek(b) + '</b></div>' +
+          '<div><span>Instant text, on average</span>' + speed + '</div>' +
+          '<div><span>Messages</span>' + (un ? '<b style="color:var(--rust)">' + un + (un === 1 ? ' reply' : ' replies') + ' waiting</b>' : '<span class="muted">All caught up</span>') + '</div>' +
+          '<div><span>Owner last signed in</span><span class="muted">' + (b.active == null ? 'Not yet' : ago(START - b.active * MIN)) + '</span></div>' +
+        '</div></a>';
+    }).join('');
+    return '<p class="eyebrow">Agency</p><h1 class="title">Businesses<span class="dot">.</span></h1>' +
+      '<p class="lede">Every local business the agency runs, in one place. Pick one to open its setup checklist, leads and messages.</p>' +
+      '<div class="totals">' + totals.map(function (t) { return '<div class="card"><b>' + t[0] + '</b><span>' + t[1] + '</span></div>'; }).join('') + '</div>' +
+      '<div class="legend"><h2>' + businesses.length + ' businesses</h2><p>' +
+        '<span><i style="background:var(--risen)"></i>Healthy</span><span><i style="background:var(--slack)"></i>Needs attention</span>' +
+        '<span><i style="background:var(--flat)"></i>Needs help</span><span><i style="background:var(--line)"></i>Getting set up</span></p></div>' +
+      '<div class="biz-grid">' + cards + '</div>';
+  }
+
+  /* ---------- screen 2: setup checklist ---------- */
+  function renderSetup(b) {
+    var done = setupCount(b);
+    var next = TASKS.filter(function (t) { return !taskDone(b, t); })[0];
+    var items = TASKS.map(function (t) {
+      var d = taskDone(b, t), side = '<span class="pill">' + t.who + '</span>';
+      side += t.auto ? '<span class="pill" title="This step reads the data and ticks itself">Ticks itself</span>' : '<span class="pill" title="A person ticks this step">Ticked by hand</span>';
+      if (!d && !t.auto) side += '<button type="button" class="btn btn-accent btn-sm" data-act="tick" data-key="' + t.key + '">I\'ve done this</button>';
+      if (!d && t.auto && t.go) side += '<a class="btn btn-primary btn-sm" href="#/b/' + b.id + '/' + t.go + '">Go to Leads</a>';
+      if (d && !t.auto) side += '<button type="button" class="undo" data-act="untick" data-key="' + t.key + '">Undo</button>';
+      return '<li class="task' + (d ? ' is-done' : '') + '" data-task="' + t.key + '">' +
+        '<div class="task-main"><span class="tick">' + (d ? icon('check', 13, 3) : '') + '</span>' +
+        '<div><p class="task-title">' + t.title + '</p><p class="task-why">' + t.why + (!d && t.auto ? ' ' + t.wait : '') + '</p></div></div>' +
+        '<div class="task-side">' + side + '</div></li>';
+    }).join('');
+    return '<div class="narrow"><p class="eyebrow">' + esc(b.name) + '</p><h1 class="title">Setup<span class="dot">.</span></h1>' +
+      '<p class="lede">Everything this business needs before it is fully running. Most steps tick themselves from the data. A few are ticked by hand.</p>' +
+      '<div class="card" style="margin-top:1.5rem"><div class="progress-top"><b>' + done + ' of ' + TASKS.length + ' done</b>' +
+        (next ? '<span class="small muted">Next: ' + next.title + '</span>' : '') + '</div>' +
+        '<div class="bar big" role="progressbar" aria-valuemin="0" aria-valuemax="' + TASKS.length + '" aria-valuenow="' + done + '"><i style="width:' + Math.round(done / TASKS.length * 100) + '%"></i></div>' +
+        (done === TASKS.length ? '<p class="small" style="margin-top:12px;font-weight:600">All set. Everything\'s running.</p>' : '') + '</div>' +
+      '<ol class="tasks">' + items + '</ol></div>';
+  }
+
+  /* ---------- screen 3: leads ---------- */
+  function autoPill(b, l) {
+    if (l.auto.state === 'sent') return '<span class="pill ok">' + icon('check', 12, 3) + 'Texted in ' + l.auto.secs + ' sec</span>';
+    if (l.auto.state === 'sending') return '<span class="pill wait"><span class="spin"></span><span data-since="' + l.auto.started + '">Sending instant text…</span></span>';
+    var why = b.sms !== 'live' ? 'Number not live yet' : 'It was turned off';
+    return '<span class="pill bad">No instant text</span> <span class="small muted">' + why + '</span>';
+  }
+  function simButton() { return '<button type="button" class="btn btn-accent" data-act="simulate">' + icon('bolt', 16) + 'Simulate a new lead</button>'; }
+  function renderLeads(b) {
+    var leads = sortedLeads(b), sent = sentLeads(b), a = avgSecs(sent), counts = {};
+    leads.forEach(function (l) { counts[l.source] = (counts[l.source] || 0) + 1; });
+    var notice = '';
+    if (b.sms === 'none') notice = '<div class="notice"><span>This business has no texting number yet, so new leads do not get an instant text. Finish setup to turn it on.</span><a class="link" href="#/b/' + b.id + '/setup">Open setup</a></div>';
+    else if (b.sms === 'registering') notice = '<div class="notice"><span>The texting number is waiting on carrier registration, so new leads do not get an instant text yet.</span><a class="link" href="#/b/' + b.id + '/setup">Open setup</a></div>';
+    else if (!b.instantOn) notice = '<div class="notice"><span>The instant text is turned off for this business. New leads are waiting for a person to reply.</span><button type="button" class="btn btn-primary btn-sm" data-act="instant-on">Turn it on</button></div>';
+    var rows = leads.map(function (l) {
+      return '<a class="lead-row' + (l.fresh ? ' is-fresh' : '') + '" href="#/b/' + b.id + '/messages/' + l.id + '" data-lead="' + l.id + '">' +
+        '<div class="lead-who"><div class="lead-name">' + esc(l.name) + (l.fresh ? ' <span class="pill new">New</span>' : '') + '</div><div class="lead-phone">' + l.phone + '</div></div>' +
+        '<div class="lead-ask">' + esc(l.ask) + '<br><span class="pill">' + SOURCES[l.source] + '</span></div>' +
+        '<div class="lead-when">' + ago(l.at) + '</div>' +
+        '<div class="lead-text">' + autoPill(b, l) + '</div>' +
+        '<div class="chev">' + icon('chev', 16) + '</div></a>';
+    }).join('');
+    return '<div class="head"><div><p class="eyebrow">' + esc(b.name) + '</p><h1 class="title">Leads<span class="dot">.</span></h1>' +
+      '<p class="lede">' + plural(leads.length, 'lead') + (sent.length ? ' · ' + sent.length + ' got an instant text · ' + a + ' seconds on average' : '') + '. Open one to see the conversation.</p>' +
+      (leads.length ? '<p class="sources">Where leads came from:' + Object.keys(counts).map(function (k) { return ' <span class="pill">' + SOURCES[k] + ' · ' + counts[k] + '</span>'; }).join('') + '</p>' : '') +
+      '</div>' + simButton() + '</div>' + notice +
+      '<div class="card lead-table">' +
+        '<div class="lead-head"><span>Lead</span><span>What they asked for</span><span>Came in</span><span>Instant text</span><span></span></div>' +
+        (rows || '<p class="empty">No leads yet. Press Simulate a new lead to see one arrive.</p>') + '</div>';
+  }
+
+  /* ---------- screen 4: messages ---------- */
+  function msgMeta(l, m) {
+    if (m.dir === 'in') return '<p class="meta">' + icon(m.kind === 'website' ? 'website' : m.kind === 'booking' ? 'calendar' : 'chat', 12) + (SOURCES[m.kind] || 'Text') + ' · received · ' + ago(m.at) + '</p>';
+    if (m.auto) return '<p class="meta fast">' + icon('bolt', 12) + 'Automatic text · delivered · ' + m.secs + ' sec after the lead came in</p>';
+    return '<p class="meta">' + icon('chat', 12) + 'Text from ' + USER + ' · sent · ' + ago(m.at) + '</p>';
+  }
+  function renderThread(b, l) {
+    var msgs = l.messages.map(function (m, i) {
+      var pop = state.popId === l.id && i === l.messages.length - 1;
+      return (i === 0 ? '<li class="chip-row"><span>New lead from the ' + SOURCES[l.source].toLowerCase() + ' · ' + ago(l.at) + '</span></li>' : '') +
+        '<li class="msg ' + m.dir + (pop ? ' pop' : '') + '"><div class="bubble' + (m.auto ? ' auto' : '') + '">' + esc(m.body) + '</div>' + msgMeta(l, m) + '</li>';
+    }).join('');
+    if (l.auto.state === 'sending') {
+      msgs += '<li class="msg out" id="sending"><div class="bubble auto"><span class="typing"><i></i><i></i><i></i></span></div>' +
+        '<p class="meta">' + icon('bolt', 12) + '<span data-since="' + l.auto.started + '">Sending instant text…</span></p></li>';
+    } else if (l.auto.state === 'none' && l.messages.length === 1) {
+      msgs += '<li class="chip-row"><span style="background:#f7d9cf;color:#8a3115">No instant text went out · ' + (b.sms !== 'live' ? 'number not live yet' : 'it was turned off') + '</span></li>';
+    }
+    var composer;
+    if (b.sms === 'live') {
+      composer = '<div class="quick">' + ['Can I call you now?', 'What time works best for you?', 'Thanks, see you then!'].map(function (q) { return '<button type="button" data-act="quick">' + q + '</button>'; }).join('') + '</div>' +
+        '<form class="send-row" id="reply"><textarea class="input" id="body" rows="2" placeholder="Write a reply…" aria-label="Reply">' + esc(state.drafts[l.id] || '') + '</textarea>' +
+        '<button type="submit" class="btn btn-primary">Send</button></form>';
+    } else {
+      composer = '<p class="composer-note">Replies by text open up once this business has a live texting number.</p>';
+    }
+    return '<div class="card thread-card" data-thread="' + l.id + '">' +
+      '<div class="thread-head"><div><a class="back" href="#/b/' + b.id + '/messages">← Messages</a><h2>' + esc(l.name) + '</h2>' +
+      '<p>' + l.phone + ' · ' + SOURCES[l.source] + '</p></div>' +
+      (l.auto.state === 'sent' ? '<span class="pill ok">' + icon('bolt', 12) + 'Instant text in ' + l.auto.secs + ' sec</span>' : '') + '</div>' +
+      '<ul class="thread-list" id="thread">' + msgs + '</ul>' +
+      '<div class="composer">' + composer + '</div></div>';
+  }
+  function renderMessages(b, r) {
+    var convos = sortedConvos(b);
+    var open = r.lead ? findLead(b, r.lead) : null;
+    var shown = open || convos[0];
+    if (open) open.unread = false;
+    var list = convos.map(function (l) {
+      var m = lastMsg(l);
+      var prev = l.auto.state === 'sending' ? 'Sending instant text…' : (m.dir === 'out' ? (m.auto ? 'Automatic: ' : 'You: ') : '') + m.body;
+      return '<a class="convo' + (l.unread ? ' is-unread' : '') + (shown && shown.id === l.id ? ' is-open' : '') + '" href="#/b/' + b.id + '/messages/' + l.id + '" data-convo="' + l.id + '">' +
+        '<span class="unread-dot"' + (l.unread ? ' title="Unread"' : '') + '></span><span class="convo-body"><span class="convo-top"><b>' + esc(l.name) + '</b><span>' + ago(m.at) + '</span></span>' +
+        '<span class="convo-prev">' + esc(prev) + '</span></span></a>';
+    }).join('');
+    return '<div class="head' + (open ? ' compact' : '') + '"><div><p class="eyebrow">' + esc(b.name) + '</p><h1 class="title">Messages<span class="dot">.</span></h1>' +
+      '<p class="lede">Every text with this business\'s leads, newest first. ' + (b.sms === 'live' ? 'Texting from <span style="font-family:var(--mono);font-size:13px">' + b.number + '</span>.' : 'Texting is not live yet.') + '</p></div>' + simButton() + '</div>' +
+      (convos.length
+        ? '<div class="panes' + (open ? ' picked' : '') + '"><div class="card convo-list" id="convos">' + list + '</div>' + renderThread(b, shown) + '</div>'
+        : '<div class="card" style="margin-top:1.25rem"><p class="empty">No messages yet. When a lead comes in, the conversation shows up here.</p></div>');
+  }
+
+  /* ---------- render ---------- */
+  function render() {
+    var r = route();
+    if (r.biz) state.bizId = r.biz;
+    var b = byId(state.bizId);
+    var page = document.getElementById('page');
+    var active = document.activeElement && document.activeElement.id === 'body';
+    var html;
+    if (r.screen === 'businesses') html = renderBusinesses();
+    else if (r.screen === 'setup') html = renderSetup(b);
+    else if (r.screen === 'leads') html = renderLeads(b);
+    else html = renderMessages(b, r);
+    page.innerHTML = html;
+    page.setAttribute('data-screen', r.screen);
+    renderSidebar(r);
+    var thread = document.getElementById('thread');
+    if (thread) thread.scrollTop = thread.scrollHeight;
+    var body = document.getElementById('body');
+    if (body && active) { body.focus(); body.setSelectionRange(body.value.length, body.value.length); }
+    state.popId = null;
+    tick();
+  }
+
+  // Live "Sending instant text… 2 sec" counters.
+  function tick() {
+    var els = document.querySelectorAll('[data-since]');
+    for (var i = 0; i < els.length; i++) {
+      var s = Math.floor((Date.now() - Number(els[i].getAttribute('data-since'))) / 1000);
+      els[i].textContent = 'Sending instant text… ' + s + ' sec';
+    }
+  }
+  setInterval(tick, 250);
+
+  var toastTimer;
+  function toast(html) {
+    var el = document.getElementById('toast');
+    el.innerHTML = icon('bolt', 18) + '<div>' + html + '</div>';
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 7000);
+  }
+
+  /* ---------- actions ---------- */
+  var POOL = [
+    ['Tessa B.', 'Hi, I need help as soon as you can. Is anyone free today?'],
+    ['Miles Q.', 'Could I get a quote this week? Mornings are best.'],
+    ['Opal R.', 'Saw your sign down the street. Do you have time on Friday?'],
+    ['Felix A.', 'Looking for a price before I decide. Can someone reach out?'],
+    ['Junie H.', 'A neighbor recommended you. Can you call or text me back?'],
+    ['Rory D.', 'I have a small job that should take an hour or so. When could you come?']
+  ];
+  var poolAt = 0;
+
+  function simulateLead() {
+    var r = route(), b = byId(state.bizId), p = POOL[poolAt++ % POOL.length], now = Date.now();
+    var lead = { id: 'l' + (++leadSeq), name: p[0], phone: nextPhone(), source: 'website', ask: p[1], at: now, unread: false, fresh: true,
+                 messages: [{ dir: 'in', kind: 'website', body: p[1], at: now }] };
+    var link = '<a href="#/b/' + b.id + '/messages/' + lead.id + '">Open the conversation</a>';
+    b.form = true;
+    if (b.sms === 'live' && b.instantOn) {
+      lead.auto = { state: 'sending', started: now };
+      setTimeout(function () {
+        var secs = Math.max(1, Math.round((Date.now() - lead.auto.started) / 1000));
+        lead.auto = { state: 'sent', secs: secs };
+        lead.messages.push({ dir: 'out', auto: true, secs: secs, body: instantBody(b, lead.name), at: Date.now() });
+        state.popId = lead.id;
+        render();
+        toast('<b>' + esc(lead.name) + '</b> got the instant text in ' + secs + ' sec.<br>' + link);
+      }, 2200 + Math.floor(Math.random() * 1800));
+      toast('New lead for ' + esc(b.name) + ': <b>' + esc(lead.name) + '</b>. Sending the instant text now.');
+    } else {
+      lead.auto = { state: 'none' };
+      lead.unread = true;
+      toast('New lead for ' + esc(b.name) + ': <b>' + esc(lead.name) + '</b>. No instant text went out because ' + (b.sms !== 'live' ? 'the number is not live yet.' : 'it is turned off.') + '<br>' + link);
+    }
+    b.leads.unshift(lead);
+    setTimeout(function () { lead.fresh = false; }, 12000);
+    if (r.screen === 'messages') go('/b/' + b.id + '/messages/' + lead.id);
+    else render();
+  }
+
+  function sendReply() {
+    var r = route(), b = byId(state.bizId), box = document.getElementById('body');
+    var l = r.lead ? findLead(b, r.lead) : sortedConvos(b)[0];
+    if (!box || !l) return;
+    var text = box.value.trim();
+    if (!text) { box.focus(); return; }
+    l.messages.push({ dir: 'out', kind: 'text', body: text, at: Date.now() });
+    l.unread = false;
+    state.drafts[l.id] = '';
+    state.popId = l.id;
+    render();
+    var again = document.getElementById('body');
+    if (again) again.focus();
+  }
+
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest('[data-act]');
+    if (el) {
+      var act = el.getAttribute('data-act'), b = byId(state.bizId);
+      if (act === 'menu') document.getElementById('shell').classList.toggle('nav-open');
+      else if (act === 'simulate') simulateLead();
+      else if (act === 'tick') { b.manual[el.getAttribute('data-key')] = true; render(); }
+      else if (act === 'untick') { b.manual[el.getAttribute('data-key')] = false; render(); }
+      else if (act === 'instant-on') { b.instantOn = true; render(); toast('Instant text is on for ' + esc(b.name) + '. That setup step just ticked itself.'); }
+      else if (act === 'quick') { var box = document.getElementById('body'); box.value = el.textContent; box.focus(); }
+      return;
+    }
+    if (e.target.closest('.side-menu a')) document.getElementById('shell').classList.remove('nav-open');
+    if (e.target.closest('.toast a')) document.getElementById('toast').classList.remove('show');
+  });
+  document.addEventListener('change', function (e) {
+    if (e.target.id === 'pick') {
+      var r = route();
+      document.getElementById('shell').classList.remove('nav-open');
+      go('/b/' + e.target.value + '/' + (r.screen === 'businesses' ? 'setup' : r.screen));
+    }
+  });
+  document.addEventListener('input', function (e) {
+    if (e.target.id === 'body') {
+      var r = route(), b = byId(state.bizId), l = r.lead ? findLead(b, r.lead) : sortedConvos(b)[0];
+      if (l) state.drafts[l.id] = e.target.value;
+    }
+  });
+  document.addEventListener('submit', function (e) { if (e.target.id === 'reply') { e.preventDefault(); sendReply(); } });
+  document.addEventListener('keydown', function (e) {
+    if (e.target.id === 'body' && e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendReply(); }
+  });
+  window.addEventListener('hashchange', function () { render(); window.scrollTo(0, 0); });
+
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Takeoff Software · example with sample data</title>
+<link rel="icon" href="data:,">
+<style>
+/* ---------- tokens (the app's own palette) ---------- */
+:root{--bar:34px;--strip:38px;--yellow:#FACC15;--yellow-h:#EAB308;--ink:#111827;--blue:#2563eb;--green:#059669;--amber:#f59e0b;--purple:#7c3aed;--a-blue:#3b82f6;--a-green:#10b981;
+--g50:#f9fafb;--g100:#f3f4f6;--g200:#e5e7eb;--g300:#d1d5db;--g400:#9ca3af;--g500:#6b7280;--g600:#4b5563;--g700:#374151;--g800:#1f2937;--g900:#111827}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--g50);color:var(--g900);font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer;margin:0}
+input{font-family:inherit}
+h1,h2,h3,h4,p{margin:0}
+svg{display:block}
+.ic{flex:none}
+.tnum{font-variant-numeric:tabular-nums}
+
+/* ---------- example bar + screen switcher (not part of the app) ---------- */
+.demo-bar{position:sticky;top:0;z-index:70;height:var(--bar);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:0 16px;background:#0f1311;color:#dfe4e0;font-size:12px;letter-spacing:.01em}
+.demo-bar a{color:#fff;font-weight:600;justify-self:start;text-decoration:none}
+.demo-bar a:hover{text-decoration:underline}
+.demo-bar .c{color:#dfe4e0;text-align:center;white-space:nowrap}
+.demo-bar .r{justify-self:end;color:#a7b0aa;white-space:nowrap}
+.strip{height:var(--strip);display:flex;align-items:center;gap:6px;padding:0 16px;background:#1b211e;color:#a7b0aa;font-size:12px;position:sticky;top:var(--bar);z-index:69}
+.strip .lbl{margin-right:4px;white-space:nowrap}
+.strip button{border:1px solid #39423d;background:transparent;color:#dfe4e0;border-radius:99px;padding:3px 12px;font-size:12px;font-weight:500;white-space:nowrap}
+.strip button.on{background:var(--yellow);border-color:var(--yellow);color:var(--ink);font-weight:600}
+.strip .hint{margin-left:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+
+.screen{display:none}
+.screen.on{display:block}
+
+/* ---------- shared app bits ---------- */
+.logo{width:32px;height:32px;border-radius:6px;flex:none}
+.wordmark{font-size:18px;font-weight:700;letter-spacing:-.025em;color:var(--g900)}
+.btn-gray{padding:0 12px;height:36px;border-radius:6px;background:var(--g100);border:0;color:var(--g700);font-size:14px;display:inline-flex;align-items:center}
+.btn-gray:hover{background:var(--g200)}
+.btn-yellow{display:inline-flex;align-items:center;gap:8px;padding:0 16px;height:40px;border-radius:6px;background:var(--yellow);border:0;color:var(--ink);font-weight:600}
+.btn-yellow:hover{background:var(--yellow-h)}
+.dd{position:relative;display:inline-block}
+.dd-menu{position:absolute;z-index:50;margin-top:8px;min-width:14rem;border-radius:8px;border:1px solid var(--g200);background:#fff;box-shadow:0 10px 15px -3px rgba(0,0,0,.1),0 4px 6px -4px rgba(0,0,0,.1);padding:4px 0;left:0;top:100%}
+.dd-menu.right{left:auto;right:0}
+.dd-item{width:100%;display:flex;align-items:center;gap:12px;padding:8px 16px;font-size:14px;text-align:left;border:0;background:none;color:var(--g700);white-space:nowrap}
+.dd-item:hover{background:var(--g50)}
+.dd-item .ic{color:var(--g500)}
+.dd-item.danger{color:#dc2626}.dd-item.danger .ic{color:#ef4444}
+.dd-sep{margin:4px 0;border-top:1px solid var(--g100)}
+
+/* ---------- Projects ---------- */
+.ph{background:#fff;border-bottom:1px solid var(--g200)}
+.ph-in{max-width:72rem;margin:0 auto;padding:0 24px;height:56px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.ph-l,.ph-r{display:flex;align-items:center;gap:12px;min-width:0}
+.ph-l .sep{color:var(--g300)}.ph-l .org{font-size:14px;color:var(--g600);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl{max-width:64rem;margin:0 auto;padding:32px 24px 64px;min-height:calc(100vh - var(--bar) - var(--strip) - 57px)}
+.pl-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
+.pl-head h1{font-size:24px;font-weight:700;line-height:32px}
+.pl-form{background:#fff;border:1px solid var(--g200);border-radius:12px;padding:24px;margin-bottom:24px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.pl-form h2{font-size:18px;font-weight:600;margin-bottom:16px}
+.pl-form label{display:block;margin-bottom:4px;font-size:14px;font-weight:500;color:var(--g700)}
+.pl-form input{width:100%;padding:8px 12px;border:1px solid var(--g300);border-radius:6px;font-size:14px;outline:none;margin-bottom:12px}
+.pl-form input:focus{border-color:var(--blue);box-shadow:0 0 0 2px #bfdbfe}
+.pl-grid{display:grid;gap:12px}
+.pcard{text-align:left;background:#fff;border:1px solid var(--g200);border-radius:12px;padding:20px;display:flex;align-items:flex-start;gap:16px;width:100%;transition:box-shadow .15s,border-color .15s}
+.pcard:hover{box-shadow:0 4px 6px -1px rgba(0,0,0,.1),0 2px 4px -2px rgba(0,0,0,.1);border-color:var(--g300)}
+.pcard .fi{width:40px;height:40px;border-radius:8px;background:#eff6ff;color:var(--blue);display:flex;align-items:center;justify-content:center;flex:none}
+.pcard h3{font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pcard .ad{font-size:14px;color:var(--g500);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pcard .up{font-size:12px;color:var(--g400);margin-top:4px}
+.pcard .grow{flex:1;min-width:0}
+
+/* ---------- Takeoff workspace ---------- */
+.ws{display:flex;flex-direction:column;height:calc(100vh - var(--bar) - var(--strip));min-height:600px;background:#fff}
+.tb{display:flex;align-items:center;gap:12px;padding:0 16px;height:56px;background:#fff;border-bottom:1px solid var(--g200);flex:none}
+.tb-logo{display:flex;align-items:center;gap:8px;border:0;background:none;padding:0}
+.tb-logo:hover{opacity:.8}
+.tb-ib{padding:8px;border-radius:6px;border:0;background:none;color:var(--g700);display:inline-flex}
+.tb-ib:hover{background:var(--g100)}
+.tb-ib[disabled]{color:var(--g300);cursor:not-allowed;background:none}
+.tb-proj{display:flex;align-items:center;gap:6px;padding:0 12px;height:36px;border-radius:6px;background:var(--yellow);border:0;color:var(--ink);font-size:14px;font-weight:600}
+.tb-proj:hover{background:var(--yellow-h)}
+.tb-ur{display:flex;align-items:center}
+.tb-file{flex:1;display:flex;justify-content:center;min-width:0}
+.tb-file span{font-size:14px;font-weight:500;color:var(--g800);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:28rem}
+.tb-exp{display:flex;align-items:center;gap:8px;padding:0 12px;height:36px;border-radius:6px;background:var(--green);border:0;color:#fff;font-size:14px;font-weight:500;white-space:nowrap}
+.tb-exp:hover{background:#047857}
+.tb-acct{display:flex;align-items:center;gap:4px;border:0;background:none;padding:0;color:var(--g500)}
+.tb-av{width:36px;height:36px;border-radius:99px;background:var(--g900);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600}
+.ws-body{display:flex;flex:1;overflow:hidden;min-height:0}
+
+.tools{width:88px;flex:none;background:#fff;border-right:1px solid var(--g200);display:flex;flex-direction:column}
+.tools.col{width:56px}
+.tools-in{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 0 8px}
+.tool-w{position:relative}
+.tool{width:72px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0;border-radius:8px;border:0;background:none;color:var(--g600)}
+.tools.col .tool{width:40px}.tools.col .tool span{display:none}
+.tool:hover{background:var(--g50)}
+.tool span{font-size:11px;font-weight:500;color:var(--g700);line-height:1.2}
+.tool.on span{color:inherit}
+.tool.on.t-select,.tool.on.t-measure{background:#eff6ff;color:var(--blue)}
+.tool.on.t-area{background:#eff6ff;color:var(--a-blue)}
+.tool.on.t-linear{background:#ecfdf5;color:var(--a-green)}
+.tool.on.t-count{background:#fffbeb;color:var(--amber)}
+.tool.on.t-calibrate{background:#faf5ff;color:var(--purple)}
+.fly{position:absolute;left:100%;top:0;margin-left:4px;z-index:30;display:flex;flex-direction:column;gap:2px;background:#fff;border:1px solid var(--g200);border-radius:8px;box-shadow:0 10px 15px -3px rgba(0,0,0,.1),0 4px 6px -4px rgba(0,0,0,.1);padding:4px;white-space:nowrap}
+.fly button{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:6px;border:0;background:none;font-size:12px;font-weight:500;color:var(--g600)}
+.fly button:hover{background:var(--g50)}
+.fly.a button.on{background:#eff6ff;color:var(--a-blue)}
+.fly.l button.on{background:#ecfdf5;color:var(--a-green)}
+.tools-col{margin:8px 8px 12px;padding:6px;border-radius:6px;border:0;background:none;color:var(--g500);align-self:center;display:inline-flex}
+.tools-col:hover{background:var(--g100);color:var(--g700)}
+
+.stage-o{flex:1;min-width:0;position:relative;overflow:hidden;background:#e5e5e5}
+.stage{position:absolute;inset:0;overflow:auto}
+.stage.draw{cursor:crosshair}
+#sheet{margin:20px auto 80px;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.18);user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#sheet text{font-family:Arial,Helvetica,sans-serif}
+.badge{position:absolute;top:12px;left:12px;z-index:10;display:flex;align-items:center;background:rgba(15,23,42,.92);color:#fff;border-radius:6px;box-shadow:0 2px 8px rgba(0,0,0,.18);font-size:.85rem;overflow:hidden}
+.badge button{display:flex;align-items:center;gap:8px;padding:6px 10px;background:transparent;color:inherit;border:0;font-size:inherit}
+.badge .nm{display:inline-flex;align-items:center;gap:6px;font-weight:600;white-space:nowrap}
+.badge .pg{font-size:.7rem;color:#94a3b8;white-space:nowrap}
+.badge .src{font-size:.65rem;padding:1px 6px;border-radius:999px;color:#fff;text-transform:uppercase;letter-spacing:.5px}
+.key{position:absolute;top:12px;right:12px;z-index:10;background:rgba(255,255,255,.97);border:1px solid #e2e8f0;border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.12);font-size:.8rem;min-width:180px;max-width:260px;user-select:none;-webkit-user-select:none;overflow:hidden}
+.key-h{display:flex;align-items:center;justify-content:space-between;padding:6px 10px;cursor:grab;background:#f8fafc;border-bottom:1px solid #eef2f7;font-weight:600;color:#0f172a;touch-action:none}
+.key.col{min-width:0}.key.col .key-h{border-bottom:0;gap:14px}
+.key-h button{background:none;border:0;color:#64748b;font-size:.7rem;padding:0}
+.key-b{padding:6px 8px}
+.key-t{display:flex;gap:4px;margin-bottom:6px;flex-wrap:wrap}
+.key-t button{display:flex;align-items:center;gap:4px;padding:3px 7px;border-radius:999px;border:1px solid #cbd5e1;background:#fff;color:#0f172a;font-size:.72rem}
+.key-t button.off{border-color:#e2e8f0;background:#f1f5f9;color:#94a3b8}
+.key-l{display:flex;flex-direction:column;gap:2px;max-height:220px;overflow-y:auto}
+.key-r{display:flex;align-items:center;gap:6px;padding:2px}
+.key-r .sw{width:12px;height:12px;border-radius:3px;flex:none;border:1px solid rgba(0,0,0,.1)}
+.key-r .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#334155}
+.key-r button{background:none;border:0;color:#94a3b8;padding:0;flex:none;display:inline-flex}
+.key-r input{flex:1;min-width:0;padding:2px 4px;border:1px solid #cbd5e1;border-radius:3px;font-size:.78rem}
+.key-e{color:#94a3b8;font-size:.75rem;padding:4px 2px}
+
+.bbar{position:absolute;left:50%;transform:translateX(-50%);bottom:16px;z-index:30;max-width:calc(100% - 16px)}
+.bbar-in{display:flex;align-items:center;gap:4px;background:#fff;border-radius:12px;border:1px solid var(--g200);box-shadow:0 4px 16px rgba(15,23,42,.08);padding:6px 8px;font-size:14px;color:var(--g700)}
+.bb-g{display:flex;align-items:center;gap:4px;padding:0 4px;white-space:nowrap}
+.bb-div{width:1px;height:24px;background:var(--g200);flex:none}
+.bb-ib{display:flex;align-items:center;gap:6px;padding:0 8px;height:32px;border-radius:6px;border:0;background:none;font-size:14px;color:var(--g600);white-space:nowrap}
+.bb-ib:hover{background:var(--g50);color:var(--g900)}
+.bb-ib[disabled]{color:var(--g300);cursor:not-allowed;background:none}
+.bb-ib .xs{font-size:12px}
+.bb-zoom{width:48px;text-align:right;font-size:14px}
+.bb-pc{color:var(--g400)}
+.bb-sh{font-size:12px;color:var(--g500)}
+.bb-pg{font-size:14px;font-weight:500;color:var(--g900);padding:0 4px;min-width:4rem;text-align:center;display:inline-block}
+.bb-sc b{font-weight:500;color:var(--g900)}
+.bb-sc .v{color:var(--g500);display:inline-block;width:96px;text-align:left;overflow:hidden;text-overflow:ellipsis}
+.bb-snap.on{color:var(--blue)}
+.bb-snap .v{font-weight:500;color:var(--g400)}.bb-snap.on .v{color:var(--blue)}
+
+.rp{width:320px;flex:none;border-left:1px solid #e5e5e5;background:#fff;display:flex;flex-direction:column;overflow:hidden}
+.rp-scroll{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column}
+.awp{border-bottom:1px solid #e5e7eb;padding:14px 16px;background:#fff;flex:none;max-height:78%;overflow-y:auto}
+.awp .ey{font-size:.72rem;text-transform:uppercase;color:#94a3b8;letter-spacing:.5px}
+.awp .tt{font-size:1rem;font-weight:600;color:#0f172a}
+.awp .sec{padding:10px 0;border-bottom:1px solid #e2e8f0}
+.awp .sl{font-size:.7rem;text-transform:uppercase;color:#64748b;letter-spacing:.4px;margin-bottom:4px}
+.chips{display:flex;gap:6px}
+.chip{flex:1;padding:6px 8px;border:1px solid #cbd5e1;background:#fff;color:#334155;border-radius:4px;font-size:.78rem}
+.chip.on{border-color:#2563eb;background:#eff6ff;color:#1d4ed8;font-weight:600}
+.awp label{display:flex;align-items:center;gap:6px;cursor:pointer;font-size:.85rem}
+.awp .sub{font-size:.72rem;color:#94a3b8;margin-top:4px}
+.awp .big{font-size:1.5rem;font-weight:700;color:#0f172a;margin-top:2px;line-height:1.3}
+.awp .bl{font-size:.75rem;color:#64748b}
+.awp .m2{display:flex;justify-content:space-between;font-size:.85rem;color:#475569}
+.awp .hints{display:flex;flex-direction:column;gap:4px;padding:10px 0}
+.kbd-r{display:flex;align-items:center;gap:8px;font-size:.78rem;color:#475569}
+kbd{display:inline-block;min-width:22px;padding:1px 6px;background:#f1f5f9;border:1px solid #cbd5e1;border-radius:3px;font-family:inherit;font-size:.72rem;text-align:center;color:#334155}
+kbd.w{min-width:34px;padding:2px 6px;border-radius:4px;border-bottom-width:2px;background:#f8fafc;font-weight:600}
+.awp .foot{padding-top:10px}
+.btn-done{width:100%;padding:10px 12px;background:#16a34a;color:#fff;border:0;border-radius:6px;font-weight:600;font-size:.9rem}
+.btn-done[disabled]{background:#e2e8f0;color:#94a3b8;cursor:not-allowed}
+.btn-sec{flex:1;padding:8px 10px;background:#fff;color:#0f172a;border:1px solid #e2e8f0;border-radius:6px;font-size:.85rem}
+.btn-sec[disabled]{background:#f8fafc;color:#cbd5e1;cursor:not-allowed}
+.awp ol{padding-left:18px;margin:4px 0 0;font-size:.85rem;color:#475569}
+.awp .ti{flex:1;min-width:0;padding:6px 8px;border:1px solid #cbd5e1;border-radius:4px;font-size:.9rem}
+
+.zp-h{padding:16px 16px 8px}.zp-h h3{font-size:16px;font-weight:600}
+.zp-tabs{padding:0 16px;border-bottom:1px solid var(--g200);display:flex;gap:16px}
+.zp-tabs button{padding:0 0 8px;margin-bottom:-1px;font-size:14px;font-weight:500;border:0;border-bottom:2px solid transparent;background:none;color:var(--g500)}
+.zp-tabs button:hover{color:var(--g700)}
+.zp-tabs button.on{border-color:var(--blue);color:var(--blue)}
+.zp-cnt{padding:8px 16px;font-size:12px;color:var(--g500)}
+.zp-cols,.zp-row{padding:6px 16px;display:grid;grid-template-columns:1fr 64px 88px 24px;gap:8px;align-items:center}
+.zp-cols{font-size:12px;font-weight:500;color:var(--g500);text-transform:uppercase;letter-spacing:.025em;border-bottom:1px solid var(--g100)}
+.zp-row{padding:8px 16px;font-size:14px;border-bottom:1px solid var(--g50);cursor:pointer;position:relative}
+.zp-row:hover{background:var(--g50)}
+.zp-row.on{background:rgba(239,246,255,.6)}
+.zp-row .n{display:flex;align-items:center;gap:8px;min-width:0}
+.zp-row .sw{width:12px;height:12px;border-radius:2px;flex:none}
+.zp-row .n b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zp-row .t{color:var(--g600);font-size:12px}
+.zp-row .v{text-align:right}
+.zp-row .mb{padding:4px;border-radius:4px;border:0;background:none;color:var(--g400);display:inline-flex}
+.zp-row .mb:hover{background:var(--g100);color:var(--g700)}
+.zp-row .dd-menu{min-width:11rem;margin-top:2px}
+.zp-empty{padding:24px 16px;font-size:14px;color:var(--g400)}
+.r{text-align:right}
+
+.zd{padding:1rem}
+.zd-h{margin-bottom:1rem;padding-left:.75rem;border-left:4px solid #999}
+.zd-h h3{font-size:1rem;font-weight:600;cursor:pointer}
+.zd-h input{font-size:1rem;font-weight:600;border:1px solid #2563eb;border-radius:4px;padding:.15rem .4rem;width:100%;outline:none}
+.zd-h .ms{color:#666;font-size:.8rem;margin-top:.25rem}
+.zd-del{margin-top:.5rem;padding:.3rem .6rem;border:1px solid #fca5a5;border-radius:4px;background:#fef2f2;color:#dc2626;font-size:.75rem}
+.nl{display:flex;gap:.25rem;margin-bottom:.75rem}
+.nl input{flex:1;min-width:0;padding:.375rem .5rem;border:1px solid #ddd;border-radius:4px;font-size:.8rem}
+.nl button{padding:.375rem .75rem;background:#7c3aed;color:#fff;border:0;border-radius:4px;font-size:.8rem;white-space:nowrap}
+.zd h4{font-size:.85rem;font-weight:600;margin-bottom:.5rem}
+.we{border:1px solid #e5e5e5;border-radius:6px;padding:.75rem;margin-bottom:.5rem;background:#fff}
+.we-h{display:flex;justify-content:space-between;align-items:center}
+.we-h b{font-weight:500;font-size:.85rem}
+.we-h button{background:none;border:0;color:#999;padding:0 2px}
+.we-p{font-size:.72rem;color:#999;margin-top:1px}
+.we-m{display:flex;justify-content:space-between;font-size:.8rem;padding:.15rem 0;color:#555}
+.we-m b{font-weight:500}
+.add-asm{width:100%;padding:.5rem;border:1px dashed #ccc;border-radius:6px;background:#fafafa;font-size:.85rem;color:#666}
+.pick{margin-top:.5rem}
+.pick .lb{display:block;margin-bottom:.5rem;font-weight:500;font-size:.875rem}
+.pick .tr{font-size:.75rem;color:#999;text-transform:uppercase;margin-bottom:.25rem}
+.pick button{display:block;width:100%;text-align:left;padding:.5rem .75rem;margin-bottom:.5rem;border:1px solid #e5e5e5;border-radius:4px;background:#fff;font-size:.875rem}
+.pick button:hover{background:#f9fafb}
+.af{border:1px solid #e5e5e5;border-radius:6px;padding:1rem;background:#fafafa}
+.af h4{margin:0 0 .25rem;font-size:.9rem}
+.af .tr{font-size:.7rem;color:#999;margin-bottom:.75rem;text-transform:uppercase}
+.af label{display:block;font-size:.8rem;margin-bottom:.25rem;color:#555}
+.af input{width:100%;padding:.375rem .5rem;border:1px solid #ddd;border-radius:4px;font-size:.875rem;margin-bottom:.5rem;background:#fff}
+.af .row{display:flex;gap:.5rem;margin-top:.25rem}
+.af .go{flex:1;padding:.5rem;background:#2563eb;color:#fff;border:0;border-radius:4px;font-size:.875rem;font-weight:500}
+.af .no{padding:.5rem .75rem;background:#f5f5f5;border:1px solid #ddd;border-radius:4px;font-size:.875rem}
+.zd-back{padding:0 1rem 1rem}
+.zd-back button{width:100%;padding:.4rem;background:#f5f5f5;border:1px solid #ddd;border-radius:4px;font-size:.8rem}
+
+/* ---------- Quantity Summary ---------- */
+#scr-summary{background:#fff;min-height:calc(100vh - var(--bar) - var(--strip))}
+.qs{max-width:1000px;margin:0 auto;padding:2rem}
+.qs-top{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:1.5rem}
+.qs-back{background:none;border:0;color:#2563eb;font-size:.875rem;margin-bottom:.5rem;padding:0}
+.qs h1{font-size:1.5rem;font-weight:700;line-height:1.3}
+.qs .addr{margin:.25rem 0 0;color:#666}
+.qs-btns{display:flex;gap:.5rem;flex:none}
+.qs-btns button{padding:.5rem 1.25rem;color:#fff;border:0;border-radius:6px;font-weight:600;font-size:.875rem;white-space:nowrap}
+.qs-btns .red{background:#dc2626}.qs-btns .grn{background:#059669;padding:.5rem 1.5rem}
+.qs-view{display:flex;gap:.5rem;margin-bottom:1.5rem}
+.qs-view button{padding:.5rem 1rem;border:1px solid #ddd;border-radius:4px;background:#fff;color:#333}
+.qs-view button.on{border-color:#2563eb;background:#eff6ff;color:#2563eb;font-weight:600}
+.qs h3{font-size:1rem;font-weight:700;border-bottom:1px solid #e5e5e5;padding-bottom:.5rem;margin-bottom:1rem}
+.qz{margin-bottom:1rem;padding-left:1rem;border-left:3px solid #999}
+.qz h4{margin:0 0 .5rem;font-size:.95rem;font-weight:700}
+.qz h4 span{margin-left:.5rem;font-weight:400;color:#666;font-size:.85rem}
+.qz .none{color:#999;font-size:.85rem}
+.qe{margin-bottom:.5rem}
+.qe-n{font-size:.85rem;font-weight:500;margin-bottom:.25rem}
+.qe-n span{font-weight:400;color:#999;margin-left:.5rem}
+.qe table{width:100%;border-collapse:collapse}
+.qe td{padding:.25rem .5rem;font-size:.825rem;border-bottom:1px solid #f0f0f0}
+.qe td.q{text-align:right;font-weight:500;width:110px}.qe td.u{color:#666;width:80px}
+.qm{width:100%;border-collapse:collapse}
+.qm th{text-align:left;padding:.5rem;font-size:.875rem;border-bottom:2px solid #e5e5e5}
+.qm td{padding:.5rem;font-size:.875rem;border-bottom:1px solid #f0f0f0}
+.qm .q{text-align:right;font-weight:600}.qm .u{color:#666}
+.qs-note{margin-top:1.5rem;font-size:.8rem;color:#999}
+
+/* ---------- toast ---------- */
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#0f172a;color:#fff;font-size:13px;padding:9px 16px;border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;z-index:100;max-width:calc(100vw - 32px);text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- phone / narrow ---------- */
+@media (max-width:900px){
+  .demo-bar{position:static;height:auto;grid-template-columns:1fr auto;padding:7px 12px;gap:2px 10px;font-size:11.5px}
+  .demo-bar .c{grid-column:1 / -1;grid-row:2;text-align:left;color:#a7b0aa}
+  .demo-bar .r{color:#dfe4e0}
+  .strip{position:static;padding:0 10px;overflow-x:auto}
+  .strip .hint,.strip .lbl{display:none}
+  .ws{height:auto;min-height:0}
+  .ws-body{flex-direction:column;overflow:visible}
+  .tb{padding:0 10px;gap:8px}
+  .tb .hide-m,.tb-file{display:none}
+  .tb .sp{flex:1}
+  .tools,.tools.col{width:100%;flex-direction:row;border-right:0;border-bottom:1px solid var(--g200)}
+  .tools-in{flex-direction:row;justify-content:space-between;padding:6px 8px;gap:2px}
+  .tool-w{flex:1}
+  .tool,.tools.col .tool{width:100%;padding:8px 0}
+  .tools.col .tool span{display:block}
+  .tools-col{display:none}
+  .fly{left:0;top:100%;margin:4px 0 0}
+  .tool-w:nth-child(n+3) .fly{left:auto;right:0}
+  .stage-o{flex:none;overflow:visible}
+  .stage{position:static;overflow:auto}
+  #sheet{margin:52px auto 10px}
+  .bbar{position:static;transform:none;max-width:none;padding:0 8px 10px}
+  .bbar-in{flex-wrap:wrap;justify-content:center;row-gap:2px}
+  .bbar .hide-m{display:none}
+  .rp{width:100%;border-left:0;border-top:1px solid #e5e5e5;overflow:visible}
+  .rp-scroll{overflow:visible;min-height:260px}
+  .awp{max-height:none}
+  .ph-in{padding:0 12px}.ph-r .hide-m{display:none}
+  .pl{padding:20px 12px 48px}
+  .qs{padding:1rem}
+  .qs-top{flex-direction:column;align-items:flex-start}
+  .qs h1{font-size:1.25rem}
+}
+@media (max-width:480px){
+  .wordmark.hide-s,.ph-l .sep,.ph-l .org{display:none}
+  .qs-btns{flex-wrap:wrap}
+  .bb-sc .v{width:auto;max-width:96px}
+}
+</style>
+</head>
+<body>
+<div class="demo-bar">
+  <a href="/work">← All examples</a>
+  <span class="c">Takeoff Software · example with sample data</span>
+  <span class="r">Built by SaaSless Forge</span>
+</div>
+<div class="strip" id="strip"></div>
+
+<div class="screen" id="scr-projects"></div>
+
+<div class="screen" id="scr-takeoff">
+  <div class="ws">
+    <div class="tb" id="tb"></div>
+    <div class="ws-body">
+      <div class="tools" id="tools"></div>
+      <div class="stage-o">
+        <div class="stage" id="stage">
+          <svg id="sheet" viewBox="0 0 1224 792" role="img" aria-label="Sample plan sheet A1.1, site and floor plan">
+            <g id="plan"></g>
+            <g id="zl"></g>
+            <g id="pv" pointer-events="none"></g>
+          </svg>
+        </div>
+        <div class="badge" id="badge"></div>
+        <div class="key" id="key"></div>
+        <div class="bbar" id="bbar"></div>
+      </div>
+      <div class="rp" id="rp"></div>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="scr-summary"></div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ================= helpers ================= */
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function r2(n){ return Math.round(n * 100) / 100; }
+
+var ICONS = {
+  pointer:'<path d="M4.037 4.688a.495.495 0 0 1 .651-.651l16 6.5a.5.5 0 0 1-.063.947l-6.124 1.58a2 2 0 0 0-1.438 1.435l-1.579 6.126a.5.5 0 0 1-.947.063z"/>',
+  square:'<rect x="3" y="3" width="18" height="18" rx="2"/>',
+  minus:'<path d="M5 12h14"/>',
+  plus:'<path d="M5 12h14M12 5v14"/>',
+  grid:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 12h18M12 3v18"/>',
+  crosshair:'<circle cx="12" cy="12" r="10"/><path d="M22 12h-4M6 12H2M12 6V2M12 22v-4"/>',
+  ruler:'<path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2M11.5 9.5l2-2M8.5 6.5l2-2M17.5 15.5l2-2"/>',
+  home:'<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  files:'<path d="M20 7h-3a2 2 0 0 1-2-2V2"/><path d="M9 18a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h7l4 4v10a2 2 0 0 1-2 2Z"/><path d="M3 7.6v12.8A1.6 1.6 0 0 0 4.6 22h9.8"/>',
+  chevd:'<path d="m6 9 6 6 6-6"/>', chevl:'<path d="m15 18-6-6 6-6"/>', chevr:'<path d="m9 18 6-6-6-6"/>',
+  undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/>',
+  redo:'<path d="m15 14 5-5-5-5"/><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5A5.5 5.5 0 0 0 9.5 20H13"/>',
+  upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>',
+  fileplus:'<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M9 15h6M12 18v-6"/>',
+  sheet:'<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M8 13h2M14 13h2M8 17h2M14 17h2"/>',
+  filetext:'<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8M16 13H8M16 17H8"/>',
+  settings:'<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
+  logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>',
+  trash:'<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><path d="M10 11v6M14 11v6"/>',
+  pencil:'<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/>',
+  circle:'<circle cx="12" cy="12" r="10"/>',
+  spline:'<circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><path d="M5 17A12 12 0 0 1 17 5"/>',
+  more:'<circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>',
+  maximize:'<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>',
+  magnet:'<path d="m6 15-4-4 6.75-6.77a7.79 7.79 0 0 1 11 11L13 22l-4-4 6.39-6.36a2.14 2.14 0 0 0-3-3L6 15"/><path d="m5 8 4 4M12 15l4 4"/>',
+  eye:'<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/>',
+  eyeoff:'<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><path d="m3 3 18 18"/>',
+  folder:'<path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/>'
+};
+function ic(name, size, sw, style){
+  return '<svg class="ic" width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (sw || 2) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"' + (style ? ' style="' + style + '"' : '') + '>' + ICONS[name] + '</svg>';
+}
+var LOGO = '<svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#FDBF1B"/><g transform="rotate(45 32 32)" fill="none" stroke="#161616" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><rect x="13" y="24" width="38" height="16" rx="5"/><path d="M22 24v6M29 24v6M36 24v6M43 24v6"/></g></svg>';
+
+var toastT;
+function toast(msg){
+  var t = $('toast'); t.textContent = msg || 'This button is switched off in the example.';
+  t.className = 'show'; clearTimeout(toastT); toastT = setTimeout(function(){ t.className = ''; }, 2400);
+}
+
+/* ================= geometry + scale (same maths as the app) ================= */
+function dist(a, b){ return Math.sqrt((a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y)); }
+function polygonArea(p){ var a = 0; for (var i = 0; i < p.length; i++){ var j = (i + 1) % p.length; a += p[i].x * p[j].y - p[j].x * p[i].y; } return Math.abs(a) / 2; }
+function polylineLength(p){ var l = 0; for (var i = 1; i < p.length; i++) l += dist(p[i - 1], p[i]); return l; }
+function polygonPerimeter(p){ return p.length < 2 ? 0 : polylineLength(p) + dist(p[p.length - 1], p[0]); }
+function centroid(p){ var x = 0, y = 0; p.forEach(function(q){ x += q.x; y += q.y; }); return { x: x / p.length, y: y / p.length }; }
+function gcd(a, b){ return b === 0 ? a : gcd(b, a % b); }
+function formatFeetInches(feet){
+  if (!isFinite(feet)) return '—';
+  var denom = 4, units = Math.round(Math.abs(feet) * 12 * denom);
+  var ft = Math.floor(units / (12 * denom)), rem = units - ft * 12 * denom;
+  var inches = Math.floor(rem / denom), frac = rem - inches * denom, fs = '';
+  if (frac > 0){ var g = gcd(frac, denom); fs = ' ' + (frac / g) + '/' + (denom / g); }
+  return (feet < 0 ? '-' : '') + ft + "'" + inches + fs + '"';
+}
+function parseScaleText(text){
+  var m = text.match(/(\d+)\/(\d+)\s*(?:inch|in|"|”)?\s*=\s*1\s*(?:foot|ft|'|’)/i);
+  if (m) return 12 / (parseFloat(m[1]) / parseFloat(m[2]));
+  m = text.match(/1\s*:\s*(\d+)/);
+  if (m) return parseFloat(m[1]);
+  return null;
+}
+function parseFeetInches(text){
+  var t = String(text || '').trim(); if (!t) return null;
+  if (/^\d*\.?\d+$/.test(t)) return parseFloat(t);
+  var f = t.match(/(\d+(?:\.\d+)?)\s*(?:'|’|ft|feet|foot)/i), feet = f ? parseFloat(f[1]) : 0;
+  var rest = f ? t.slice(f.index + f[0].length) : t;
+  var i = rest.match(/(\d+(?:\.\d+)?)/), inches = i ? parseFloat(i[1]) : 0;
+  if (!f && !/("|”|in)/i.test(t)) return null;
+  return feet + inches / 12;
+}
+
+/* ================= sample data (all invented) ================= */
+var OX = 54, OY = 63, FT = 9;            /* sheet px per foot at 1/8" = 1'-0" (72 px per inch) */
+function P(x, y){ return { x: OX + x * FT, y: OY + y * FT }; }
+var ZONE_COLORS = ['#3B82F6', '#EF4444', '#10B981', '#F59E0B', '#8B5CF6', '#EC4899', '#06B6D4', '#F97316'];
+var POSTS = [[41, 49.5], [48.33, 49.5], [55.67, 49.5], [63, 49.5]];
+
+var ASM = [
+  { id: 'flat', name: 'Concrete Flatwork', trade: 'Concrete', type: 'area',
+    fields: [['depth_inches', 'Slab Depth (inches)', 4], ['waste_percent', 'Waste %', 10], ['rebar_spacing_inches', 'Rebar Spacing (inches)', 18]],
+    brief: function(p){ return p.depth_inches + ' in slab · ' + p.waste_percent + '% waste'; },
+    out: [
+      ['Concrete', 'cu yd', function(m, p){ return m.area * (p.depth_inches / 12) / 27 * (1 + p.waste_percent / 100); }],
+      ['Rebar (#4)', 'ln ft', function(m, p){ return (Math.sqrt(m.area) / (p.rebar_spacing_inches / 12)) * Math.sqrt(m.area) * 2 * (1 + p.waste_percent / 100); }],
+      ['Form Boards', 'ln ft', function(m, p){ return Math.sqrt(m.area) * 4 * (1 + p.waste_percent / 100); }]
+    ] },
+  { id: 'grade', name: 'Grading', trade: 'Sitework', type: 'area',
+    fields: [['cut_depth_inches', 'Cut Depth (inches)', 6], ['compaction_factor', 'Compaction/Swell Factor', 1.25]],
+    brief: function(p){ return p.cut_depth_inches + ' in cut · ' + p.compaction_factor + ' swell'; },
+    out: [
+      ['Dirt Removal', 'cu yd', function(m, p){ return m.area * (p.cut_depth_inches / 12) / 27 * p.compaction_factor; }],
+      ['Compacted Fill', 'cu yd', function(m, p){ return m.area * (p.cut_depth_inches / 12) / 27; }]
+    ] },
+  { id: 'frame', name: 'Wall Framing', trade: 'Framing', type: 'linear',
+    fields: [['wall_height_ft', 'Wall Height (ft)', 8], ['stud_spacing_inches', 'Stud Spacing (inches)', 16], ['plate_count', 'Number of Plates (top+bottom)', 3]],
+    brief: function(p){ return p.wall_height_ft + ' ft walls · studs ' + p.stud_spacing_inches + ' in o.c.'; },
+    out: [
+      ['Studs', 'each', function(m, p){ return Math.ceil(m.length / (p.stud_spacing_inches / 12)) + 1; }],
+      ['Plates', 'ln ft', function(m, p){ return m.length * p.plate_count; }],
+      ['Sheathing (4x8)', 'sheets', function(m, p){ return Math.ceil((m.length * p.wall_height_ft) / 32); }]
+    ] },
+  { id: 'roof', name: 'Roofline Trim', trade: 'Roofing', type: 'linear',
+    fields: [['fascia_width_inches', 'Fascia Width (inches)', 6], ['soffit_depth_inches', 'Soffit Depth (inches)', 12], ['waste_percent', 'Waste %', 10]],
+    brief: function(p){ return p.soffit_depth_inches + ' in soffit · ' + p.waste_percent + '% waste'; },
+    out: [
+      ['Fascia Board', 'ln ft', function(m, p){ return m.length * (1 + p.waste_percent / 100); }],
+      ['Soffit Material', 'sq ft', function(m, p){ return m.length * (p.soffit_depth_inches / 12) * (1 + p.waste_percent / 100); }],
+      ['Drip Edge', 'ln ft', function(m, p){ return m.length * (1 + p.waste_percent / 100); }]
+    ] },
+  { id: 'post', name: 'Post Foundations', trade: 'Foundations', type: 'count',
+    fields: [['hole_depth_ft', 'Hole Depth (ft)', 3], ['hole_diameter_inches', 'Hole Diameter (inches)', 12], ['bags_per_hole', 'Concrete Bags (80lb) per Hole', 4]],
+    brief: function(p){ return p.hole_depth_ft + ' ft holes · ' + p.bags_per_hole + ' bags each'; },
+    out: [
+      ['Concrete Bags (80lb)', 'bags', function(m, p){ return m.count * p.bags_per_hole; }],
+      ['Posts (4x4)', 'each', function(m){ return m.count; }],
+      ['Gravel (drainage)', 'cu ft', function(m){ return m.count * 0.5; }]
+    ] }
+];
+function asmById(id){ for (var i = 0; i < ASM.length; i++) if (ASM[i].id === id) return ASM[i]; return null; }
+function defaults(a){ var p = {}; a.fields.forEach(function(f){ p[f[0]] = f[2]; }); return p; }
+
+var PROJECT = { name: 'Juniper Ridge Residence', addr: 'Lot 14 · new build, site and floor plan', file: 'Juniper-Ridge-Residence_A1-1.pdf' };
+
+var S = {
+  screen: 'takeoff', tool: 'select', areaShape: 'rectangle', linearShape: 'segment', snap: true, zoom: 1, toolsCol: false,
+  ratio: 9, scaleLabel: '1/8" = 1\'-0"', scaleSource: 'manual',
+  sel: null, tab: 'all', pts: [], cursor: null, snapped: false, measurePts: [], measureDone: false, calPts: [], calDist: '', calAll: true, manualScale: '',
+  vis: { area: true, linear: true, count: true }, keyCol: false, keyPos: null, keyEdit: null, keyDraft: '',
+  menu: null, editLabel: false, labelDraft: '', picker: false, form: null, sumView: 'zone',
+  showForm: false, newName: '', newAddr: '', nid: 100,
+  projects: [
+    { name: PROJECT.name, addr: PROJECT.addr, upd: '12/18/2026', open: true },
+    { name: 'Copperline Shop Addition', addr: 'Pole building, apron and approach', upd: '12/11/2026' },
+    { name: 'Halden Creek Duplex', addr: 'Foundation and flatwork package', upd: '11/30/2026' },
+    { name: 'Marlow Park Pavilion', addr: 'Shelter posts, slab and walkway', upd: '11/04/2026' }
+  ],
+  zones: [
+    { id: 1, type: 'area', label: 'Driveway', color: ZONE_COLORS[0], pts: [P(9, 44), P(29, 44), P(29, 68), P(9, 68)],
+      entries: [{ id: 11, asm: 'flat', params: { depth_inches: 4, waste_percent: 10, rebar_spacing_inches: 18 }, waste: 0 }] },
+    { id: 2, type: 'area', label: 'Back patio', color: ZONE_COLORS[1], pts: [P(46, 0), P(70, 0), P(70, 14), P(46, 14)],
+      entries: [{ id: 12, asm: 'flat', params: { depth_inches: 4, waste_percent: 10, rebar_spacing_inches: 18 }, waste: 0.05 }] },
+    { id: 3, type: 'linear', label: 'Garage walls', color: ZONE_COLORS[2], pts: [P(8, 44), P(8, 20), P(30, 20)],
+      entries: [{ id: 13, asm: 'frame', params: { wall_height_ft: 8, stud_spacing_inches: 16, plate_count: 3 }, waste: 0 }] },
+    { id: 4, type: 'linear', label: 'Porch roofline', color: ZONE_COLORS[3], pts: [P(40, 50), P(64, 50)],
+      entries: [{ id: 14, asm: 'roof', params: { fascia_width_inches: 6, soffit_depth_inches: 12, waste_percent: 10 }, waste: 0 }] },
+    { id: 5, type: 'count', label: 'Porch posts', color: ZONE_COLORS[4], pts: POSTS.map(function(q){ return P(q[0], q[1]); }),
+      entries: [{ id: 15, asm: 'post', params: { hole_depth_ft: 3, hole_diameter_inches: 12, bags_per_hole: 4 }, waste: 0 }] }
+  ]
+};
+
+function measure(z){
+  if (z.type === 'area') return { area: polygonArea(z.pts) / (S.ratio * S.ratio), perim: polygonPerimeter(z.pts) / S.ratio, length: 0, count: 0 };
+  if (z.type === 'linear') return { area: 0, length: polylineLength(z.pts) / S.ratio, count: 0 };
+  return { area: 0, length: 0, count: z.pts.length };
+}
+function valueFor(z){ var m = measure(z); return z.type === 'area' ? m.area.toFixed(1) + ' ft²' : z.type === 'linear' ? formatFeetInches(m.length) : String(m.count); }
+function materials(z, e){
+  var a = asmById(e.asm), m = measure(z);
+  return a.out.map(function(o){ var q = o[2](m, e.params); if (e.waste > 0) q *= (1 + e.waste); return { name: o[0], unit: o[1], qty: Math.max(0, r2(q)) }; });
+}
+function zoneById(id){ for (var i = 0; i < S.zones.length; i++) if (S.zones[i].id === id) return S.zones[i]; return null; }
+function typeLabel(t){ return t.charAt(0).toUpperCase() + t.slice(1); }
+
+/* ================= the plan sheet (drawn in SVG; no PDF is loaded) ================= */
+function buildPlan(){
+  var s = '', INK = '#1a1a1a';
+  function t(x, y, txt, size, extra){ return '<text x="' + x + '" y="' + y + '" font-size="' + size + '" ' + (extra || 'text-anchor="middle"') + ' fill="' + INK + '">' + txt + '</text>'; }
+  function ln(x1, y1, x2, y2, w, extra){ return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + INK + '" stroke-width="' + w + '" ' + (extra || '') + '/>'; }
+  function win(x1, y1, x2, y2){ return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="#fff" stroke-width=".62"/>' + ln(x1, y1, x2, y2, 0.09) + (x1 === x2 ? ln(x1 - 0.3, y1, x1 + 0.3, y1, 0.09) + ln(x2 - 0.3, y2, x2 + 0.3, y2, 0.09) + ln(x1 - 0.22, y1, x1 - 0.22, y2, 0.06) + ln(x1 + 0.22, y1, x1 + 0.22, y2, 0.06) : ln(x1, y1 - 0.3, x1, y1 + 0.3, 0.09) + ln(x2, y2 - 0.3, x2, y2 + 0.3, 0.09) + ln(x1, y1 - 0.22, x2, y1 - 0.22, 0.06) + ln(x1, y1 + 0.22, x2, y1 + 0.22, 0.06)); }
+  function gap(x1, y1, x2, y2){ return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="#fff" stroke-width=".7"/>'; }
+  function arc(d){ return '<path d="' + d + '" fill="none" stroke="' + INK + '" stroke-width=".07"/>'; }
+  function dimH(x1, x2, y, txt){ return ln(x1, y, x2, y, 0.07) + ln(x1, y - 0.7, x1, y + 0.7, 0.07) + ln(x2, y - 0.7, x2, y + 0.7, 0.07) + ln(x1 - 0.4, y + 0.4, x1 + 0.4, y - 0.4, 0.14) + ln(x2 - 0.4, y + 0.4, x2 + 0.4, y - 0.4, 0.14) + t((x1 + x2) / 2, y - 0.55, txt, 1.25); }
+  function dimV(x, y1, y2, txt){ return ln(x, y1, x, y2, 0.07) + ln(x - 0.7, y1, x + 0.7, y1, 0.07) + ln(x - 0.7, y2, x + 0.7, y2, 0.07) + ln(x - 0.4, y1 + 0.4, x + 0.4, y1 - 0.4, 0.14) + ln(x - 0.4, y2 + 0.4, x + 0.4, y2 - 0.4, 0.14) + '<text font-size="1.25" text-anchor="middle" fill="' + INK + '" transform="translate(' + (x - 0.55) + ' ' + ((y1 + y2) / 2) + ') rotate(-90)">' + txt + '</text>'; }
+
+  s += '<defs><pattern id="conc" width="2.2" height="2.2" patternUnits="userSpaceOnUse"><circle cx=".5" cy=".6" r=".07" fill="#8a8a8a"/><circle cx="1.6" cy="1.5" r=".06" fill="#9a9a9a"/><circle cx="1.2" cy=".3" r=".04" fill="#aaa"/><path d="M.3 1.6l.25-.2M1.8.8l.2.2" stroke="#b0b0b0" stroke-width=".04"/></pattern></defs>';
+  s += '<rect width="1224" height="792" fill="#fff"/><rect x="18" y="18" width="1188" height="756" fill="none" stroke="' + INK + '" stroke-width="2"/><line x1="1026" y1="18" x2="1026" y2="774" stroke="' + INK + '" stroke-width="1.5"/>';
+
+  /* ---- drawing, in feet ---- */
+  s += '<g transform="translate(' + OX + ' ' + OY + ') scale(' + FT + ')">';
+  s += '<rect x="3" y="-3" width="103" height="73" fill="none" stroke="#777" stroke-width=".09" stroke-dasharray="1.6 .5 .3 .5"/>';
+  s += t(54.5, 72.2, 'PROPERTY LINE', 1.05) + t(19, 74.6, 'A C C E S S &#160; R O A D', 1.3);
+  /* flatwork */
+  s += '<rect x="9" y="44" width="20" height="24" fill="url(#conc)" stroke="#444" stroke-width=".1"/>' + t(19, 56, 'CONC. DRIVEWAY', 1.35) + t(19, 58, '4&quot; SLAB', 1.1);
+  s += '<rect x="46" y="0" width="24" height="14" fill="url(#conc)" stroke="#444" stroke-width=".1"/>' + t(58, 6.8, 'CONC. PATIO', 1.35) + t(58, 8.8, '4&quot; SLAB', 1.1);
+  s += '<rect x="40" y="44" width="24" height="6" fill="#fff" stroke="#444" stroke-width=".1"/><rect x="39.3" y="44" width="25.4" height="6.8" fill="none" stroke="#666" stroke-width=".07" stroke-dasharray=".7 .45"/>' + t(52, 47.6, 'COVERED PORCH', 1.2);
+  POSTS.forEach(function(q){ s += '<rect x="' + (q[0] - 0.35) + '" y="' + (q[1] - 0.35) + '" width=".7" height=".7" fill="' + INK + '"/>'; });
+  /* fence */
+  s += '<polyline points="78,44 100,44 100,68" fill="none" stroke="#333" stroke-width=".1" stroke-dasharray="2 .6"/>';
+  [82, 86, 90, 94, 98].forEach(function(x){ s += arc('M' + (x - 0.3) + ' 43.7l.6 .6M' + (x - 0.3) + ' 44.3l.6 -.6'); });
+  [48, 52, 56, 60, 64].forEach(function(y){ s += arc('M99.7 ' + (y - 0.3) + 'l.6 .6M99.7 ' + (y + 0.3) + 'l.6 -.6'); });
+  s += t(89, 46.2, '6\' CEDAR FENCE', 1.1);
+  /* exterior walls */
+  s += '<rect x="8" y="20" width="22" height="24" fill="#fff" stroke="' + INK + '" stroke-width=".5"/><rect x="30" y="14" width="48" height="30" fill="#fff" stroke="' + INK + '" stroke-width=".5"/>';
+  /* interior walls */
+  [[50, 14, 50, 30.5], [50, 33.5, 50, 44], [30, 28, 34, 28], [46, 28, 50, 28], [50, 30, 55, 30], [58, 30, 70, 30], [73, 30, 78, 30], [64, 14, 64, 30], [50, 34, 53, 34], [55.5, 34, 62.5, 34], [65, 34, 71, 34], [74, 34, 78, 34], [60, 34, 60, 44], [68, 34, 68, 44]].forEach(function(w){ s += ln(w[0], w[1], w[2], w[3], 0.33); });
+  /* openings */
+  s += gap(11, 44, 27, 44) + ln(11, 44, 27, 44, 0.07, 'stroke-dasharray=".8 .4"') + t(19, 42.6, '16\' O.H. DOOR', 1);
+  s += gap(50.5, 44, 53.5, 44) + arc('M50.5 44L50.5 41A3 3 0 0 1 53.5 44');
+  s += gap(30, 37, 30, 40) + arc('M30 37L27 37A3 3 0 0 0 30 40');
+  s += arc('M55 30L55 27A3 3 0 0 1 58 30') + arc('M73 30L73 27A3 3 0 0 0 70 30') + arc('M53 34L53 36.5A2.5 2.5 0 0 0 55.5 34') + arc('M65 34L65 36.5A2.5 2.5 0 0 1 62.5 34') + arc('M71 34L71 37A3 3 0 0 0 74 34');
+  s += win(34, 14, 39, 14) + win(42, 14, 48, 14) + win(54, 14, 60, 14) + win(68, 14, 74, 14) + win(33, 44, 39, 44) + win(42, 44, 47, 44) + win(71, 44, 75, 44) + win(78, 19, 78, 25) + win(78, 37, 78, 41) + win(8, 28, 8, 34);
+  /* room names */
+  [[19, 31, 'GARAGE', '22\'-0&quot; x 24\'-0&quot;'], [40, 20.5, 'KITCHEN', '20\'-0&quot; x 14\'-0&quot;'], [40, 35.5, 'LIVING', '20\'-0&quot; x 16\'-0&quot;'], [57, 21.5, 'BED 2', '14\'-0&quot; x 16\'-0&quot;'], [71, 21.5, 'PRIMARY BED', '14\'-0&quot; x 16\'-0&quot;'], [55, 39.6, 'BATH', ''], [64, 39.6, 'LAUNDRY', ''], [73, 39.6, 'OFFICE', '']].forEach(function(r){ s += t(r[0], r[1], r[2], 1.45, 'text-anchor="middle" font-weight="700"') + (r[3] ? t(r[0], r[1] + 1.9, r[3], 1.1) : ''); });
+  s += t(64, 32.5, 'HALL', 1.1);
+  /* dimensions */
+  s += dimH(8, 30, 17, '22\'-0&quot;') + dimV(5, 20, 44, '24\'-0&quot;') + dimV(5, 44, 68, '24\'-0&quot;') + dimH(9, 29, 70.4, '20\'-0&quot;') + dimH(46, 70, -1.4, '24\'-0&quot;') + dimV(73.2, 0, 14, '14\'-0&quot;') + dimH(30, 78, 54.5, '48\'-0&quot;') + dimV(83, 14, 44, '30\'-0&quot;') + dimH(40, 64, 52.2, '24\'-0&quot;') + dimH(84.5, 100, 41, '15\'-6&quot;') + dimV(103.4, 44, 68, '24\'-0&quot;');
+  /* drawing title + graphic scale */
+  s += '<circle cx="35" cy="76.6" r="1.5" fill="none" stroke="' + INK + '" stroke-width=".1"/>' + t(35, 77.1, '1', 1.4, 'text-anchor="middle" font-weight="700"') + t(37.6, 76.4, 'SITE &amp; FLOOR PLAN', 1.6, 'font-weight="700"') + ln(37.6, 76.9, 60, 76.9, 0.08) + t(37.6, 78.3, 'SCALE: 1/8&quot; = 1\'-0&quot;', 1.05, '');
+  s += '<rect x="66" y="76.2" width="8" height=".7" fill="' + INK + '"/><rect x="74" y="76.2" width="8" height=".7" fill="#fff" stroke="' + INK + '" stroke-width=".07"/><rect x="82" y="76.2" width="16" height=".7" fill="' + INK + '"/>' + t(66, 75.6, '0', 1) + t(74, 75.6, '8\'', 1) + t(82, 75.6, '16\'', 1) + t(98, 75.6, '32\'', 1);
+  s += '</g>';
+
+  /* ---- title block, in sheet px ---- */
+  function tb(x, y, txt, size, w, anchor){ return '<text x="' + x + '" y="' + y + '" font-size="' + size + '" font-weight="' + (w || 400) + '" text-anchor="' + (anchor || 'start') + '" fill="' + INK + '">' + txt + '</text>'; }
+  function rule(y){ return '<line x1="1026" y1="' + y + '" x2="1206" y2="' + y + '" stroke="' + INK + '" stroke-width="1"/>'; }
+  s += '<circle cx="1116" cy="78" r="26" fill="none" stroke="' + INK + '" stroke-width="1.2"/><path d="M1116 46l9 46-9-9-9 9z" fill="' + INK + '"/>' + tb(1116, 40, 'N', 13, 700, 'middle');
+  s += rule(128) + tb(1038, 148, 'GENERAL NOTES', 9.5, 700);
+  ['1. Sample sheet drawn for this', '   example. Not a real project.', '2. Verify all dimensions on site.', '3. Flatwork 4&quot; over compacted', '   base unless noted.', '4. Porch posts 4x4 on concrete', '   footings, see detail.', '5. Fence to follow property', '   line setback.'].forEach(function(l, i){ s += tb(1038, 166 + i * 13, l, 8.2); });
+  s += rule(520) + tb(1038, 538, 'PROJECT', 7.5, 400) + tb(1038, 558, 'JUNIPER RIDGE', 13, 700) + tb(1038, 574, 'RESIDENCE', 13, 700) + tb(1038, 590, 'LOT 14', 9);
+  s += rule(604) + tb(1038, 620, 'SHEET TITLE', 7.5) + tb(1038, 638, 'SITE &amp; FLOOR PLAN', 11, 700);
+  s += rule(650) + tb(1038, 666, 'SCALE', 7.5) + tb(1038, 682, '1/8&quot; = 1\'-0&quot;', 11, 700) + tb(1130, 666, 'DATE', 7.5) + tb(1130, 682, '12.02.26', 10);
+  s += '<line x1="1120" y1="650" x2="1120" y2="692" stroke="' + INK + '" stroke-width="1"/>' + rule(692) + tb(1038, 708, 'SHEET', 7.5) + tb(1116, 756, 'A1.1', 40, 700, 'middle');
+  s += tb(1116, 506, 'SAMPLE · NOT FOR CONSTRUCTION', 7.5, 700, 'middle');
+  return s;
+}
+var SNAPS = (function(){
+  var f = [[8, 20], [30, 20], [8, 44], [30, 44], [30, 14], [78, 14], [78, 44], [9, 44], [29, 44], [9, 68], [29, 68], [46, 0], [70, 0], [46, 14], [70, 14], [40, 44], [64, 44], [40, 50], [64, 50], [100, 44], [100, 68], [50, 14], [50, 28], [30, 28], [50, 30], [50, 44], [64, 14], [64, 30], [78, 30], [50, 34], [78, 34], [60, 34], [60, 44], [68, 34], [68, 44]].concat(POSTS);
+  return f.map(function(q){ return P(q[0], q[1]); });
+})();
+
+/* ================= rendering ================= */
+function kScale(){ var w = $('sheet').getBoundingClientRect().width; return w > 0 ? 1224 / w : 1.5; }
+function ptsAttr(p){ return p.map(function(q){ return q.x.toFixed(1) + ',' + q.y.toFixed(1); }).join(' '); }
+function stxt(x, y, txt, color, size, bold){ return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" font-size="' + size.toFixed(2) + '" fill="' + color + '"' + (bold ? ' font-weight="700"' : '') + ' stroke="#fff" stroke-width="' + (size * 0.28).toFixed(2) + '" paint-order="stroke" stroke-linejoin="round" dominant-baseline="hanging">' + esc(txt) + '</text>'; }
+
+function renderZones(){
+  var k = kScale(), h = '', pe = S.tool === 'select' ? '' : ' pointer-events="none"';
+  S.zones.forEach(function(z){
+    if (!S.vis[z.type]) return;
+    var sel = S.sel === z.id, sw = (sel ? 3 : 2) * k, m = measure(z), c = z.color;
+    h += '<g data-zone="' + z.id + '" style="cursor:' + (S.tool === 'select' ? 'pointer' : 'inherit') + '"' + pe + '>';
+    if (z.type === 'area'){
+      var ce = centroid(z.pts);
+      h += '<polygon points="' + ptsAttr(z.pts) + '" fill="' + c + '" fill-opacity="' + (sel ? 0.3 : 0.15) + '" stroke="' + c + '" stroke-width="' + sw + '"/>';
+      h += stxt(ce.x - 30 * k, ce.y - 16 * k, z.label, c, 12 * k, true) + stxt(ce.x - 30 * k, ce.y, m.area.toFixed(1) + ' sq ft', c, 11 * k);
+    } else if (z.type === 'linear'){
+      var a = z.pts[0], b = z.pts[z.pts.length - 1], mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+      h += '<polyline points="' + ptsAttr(z.pts) + '" fill="none" stroke="transparent" stroke-width="' + 14 * k + '"/><polyline points="' + ptsAttr(z.pts) + '" fill="none" stroke="' + c + '" stroke-width="' + sw + '"/>';
+      z.pts.forEach(function(q){ h += '<circle cx="' + q.x + '" cy="' + q.y + '" r="' + 4 * k + '" fill="' + c + '"/>'; });
+      h += stxt(mx + 5 * k, my - 20 * k, z.label, c, 12 * k, true) + stxt(mx + 5 * k, my - 6 * k, formatFeetInches(m.length), c, 11 * k);
+    } else {
+      z.pts.forEach(function(q, i){
+        h += '<circle cx="' + q.x + '" cy="' + q.y + '" r="' + 12 * k + '" fill="' + c + '" fill-opacity=".7" stroke="' + c + '" stroke-width="' + sw + '"/><text x="' + q.x + '" y="' + q.y + '" font-size="' + 11 * k + '" font-weight="700" fill="#fff" text-anchor="middle" dominant-baseline="central">' + (i + 1) + '</text>';
+      });
+    }
+    if (sel){
+      var xs = z.pts.map(function(q){ return q.x; }), ys = z.pts.map(function(q){ return q.y; });
+      var pad = (z.type === 'count' ? 14 : 2) * k, x0 = Math.min.apply(null, xs) - pad, y0 = Math.min.apply(null, ys) - pad, x1 = Math.max.apply(null, xs) + pad, y1 = Math.max.apply(null, ys) + pad, an = 9 * k;
+      h += '<rect x="' + x0 + '" y="' + y0 + '" width="' + (x1 - x0) + '" height="' + (y1 - y0) + '" fill="none" stroke="#2563eb" stroke-width="' + k + '" stroke-dasharray="' + 4 * k + ' ' + 4 * k + '" pointer-events="none"/>';
+      [[x0, y0], [x1, y0], [x0, y1], [x1, y1]].forEach(function(q){ h += '<rect x="' + (q[0] - an / 2) + '" y="' + (q[1] - an / 2) + '" width="' + an + '" height="' + an + '" fill="#fff" stroke="#2563eb" stroke-width="' + k + '" pointer-events="none"/>'; });
+    }
+    h += '</g>';
+  });
+  $('zl').innerHTML = h;
+}
+
+function circlePts(c, e){ var r = dist(c, e), out = []; for (var i = 0; i < 24; i++){ var a = i / 24 * Math.PI * 2; out.push({ x: c.x + r * Math.cos(a), y: c.y + r * Math.sin(a) }); } return out; }
+function rectPts(a, b){ return [{ x: a.x, y: a.y }, { x: b.x, y: a.y }, { x: b.x, y: b.y }, { x: a.x, y: b.y }]; }
+/* the shape being drawn, including the point under the cursor */
+function livePts(){
+  var p = S.pts, c = S.cursor;
+  if (S.tool === 'area' && S.areaShape !== 'freeform'){ if (p.length === 1 && c) return S.areaShape === 'rectangle' ? rectPts(p[0], c) : circlePts(p[0], c); return p; }
+  if (S.tool === 'count') return p;
+  return c && p.length ? p.concat([c]) : p;
+}
+function renderPreview(){
+  var k = kScale(), h = '', B = '#3B82F6', lp = livePts(), c = S.cursor;
+  function dot(q, col, r){ return '<circle cx="' + q.x + '" cy="' + q.y + '" r="' + (r || 5) * k + '" fill="' + col + '" stroke="#fff" stroke-width="' + k + '"/>'; }
+  if (S.tool === 'area' && lp.length){
+    h += (lp.length >= 3 ? '<polygon points="' + ptsAttr(lp) + '" fill="' + B + '" fill-opacity=".15" stroke="' + B + '" stroke-width="' + 2 * k + '"/>' : '<polyline points="' + ptsAttr(lp) + '" fill="none" stroke="' + B + '" stroke-width="' + 2 * k + '"/>');
+    S.pts.forEach(function(q){ h += dot(q, B); });
+  } else if (S.tool === 'linear' && lp.length){
+    h += '<polyline points="' + ptsAttr(lp) + '" fill="none" stroke="' + B + '" stroke-width="' + 2 * k + '"/>'; S.pts.forEach(function(q){ h += dot(q, B); });
+  } else if (S.tool === 'count'){
+    S.pts.forEach(function(q, i){ h += '<circle cx="' + q.x + '" cy="' + q.y + '" r="' + 12 * k + '" fill="' + B + '" fill-opacity=".7" stroke="' + B + '" stroke-width="' + 2 * k + '"/><text x="' + q.x + '" y="' + q.y + '" font-size="' + 11 * k + '" font-weight="700" fill="#fff" text-anchor="middle" dominant-baseline="central">' + (i + 1) + '</text>'; });
+  } else if (S.tool === 'measure' && S.measurePts.length){
+    var mp = (c && !S.measureDone) ? S.measurePts.concat([c]) : S.measurePts, R = '#dc2626', last = mp[mp.length - 1], lab = formatFeetInches(polylineLength(mp) / S.ratio), fw = (lab.length * 6.6 + 10) * k;
+    h += '<polyline points="' + ptsAttr(mp) + '" fill="none" stroke="' + R + '" stroke-width="' + 2 * k + '"/>'; S.measurePts.forEach(function(q){ h += dot(q, R, 4); });
+    if (mp.length > 1) h += '<rect x="' + (last.x + 8 * k) + '" y="' + (last.y - 22 * k) + '" width="' + fw + '" height="' + 18 * k + '" rx="' + 3 * k + '" fill="' + R + '"/><text x="' + (last.x + 13 * k) + '" y="' + (last.y - 13 * k) + '" font-size="' + 11 * k + '" font-weight="700" fill="#fff" dominant-baseline="central">' + esc(lab) + '</text>';
+  } else if (S.tool === 'calibrate' && S.calPts.length){
+    var cp = (S.calPts.length === 1 && c) ? S.calPts.concat([c]) : S.calPts, A = '#f59e0b';
+    if (cp.length > 1) h += '<line x1="' + cp[0].x + '" y1="' + cp[0].y + '" x2="' + cp[1].x + '" y2="' + cp[1].y + '" stroke="' + A + '" stroke-width="' + 2 * k + '" stroke-dasharray="' + 5 * k + ' ' + 5 * k + '"/>';
+    S.calPts.forEach(function(q){ h += '<circle cx="' + q.x + '" cy="' + q.y + '" r="' + 6 * k + '" fill="' + A + '" stroke="#fff" stroke-width="' + 2 * k + '"/>'; });
+  }
+  if (c && S.tool !== 'select' && S.snapped) h += '<circle cx="' + c.x + '" cy="' + c.y + '" r="' + 7 * k + '" fill="none" stroke="#16a34a" stroke-width="' + 2 * k + '"/>';
+  $('pv').innerHTML = h;
+}
+
+function liveMetric(){
+  var lp = livePts(), n = S.pts.length;
+  if (S.tool === 'count') return { big: String(n), label: 'Markers placed', rows: [] };
+  if (S.tool === 'linear') return { big: formatFeetInches(polylineLength(lp) / S.ratio), label: 'Length', rows: [['Points', n]] };
+  if (lp.length >= 3) return { big: (polygonArea(lp) / (S.ratio * S.ratio)).toFixed(2) + ' sqft', label: 'Area', rows: [['Perimeter', (polygonPerimeter(lp) / S.ratio).toFixed(2) + ' ft'], ['Points', n]] };
+  return { big: String(n), label: 'Points', rows: [] };
+}
+function liveHTML(){
+  var m = liveMetric();
+  return '<div class="big tnum">' + esc(m.big) + '</div><div class="bl">' + m.label + '</div>' + (m.rows.length ? '<div style="margin-top:8px;display:flex;flex-direction:column;gap:2px">' + m.rows.map(function(r){ return '<div class="m2"><span>' + r[0] + '</span><span class="tnum">' + esc(r[1]) + '</span></div>'; }).join('') + '</div>' : '');
+}
+function measureTotal(){ if (!S.measurePts.length) return '—'; var mp = (S.cursor && !S.measureDone) ? S.measurePts.concat([S.cursor]) : S.measurePts; return formatFeetInches(polylineLength(mp) / S.ratio); }
+
+function renderStrip(){
+  var tabs = [['projects', 'Projects'], ['takeoff', 'Takeoff'], ['summary', 'Quantity summary']];
+  var hints = { projects: 'Open the first project to see the plan.', takeoff: 'Try it: choose Area, then click two opposite corners of a room. Linear along the fence works too.', summary: 'These totals come from the zones drawn on the plan.' };
+  $('strip').innerHTML = '<span class="lbl">Screens</span>' + tabs.map(function(t){ return '<button type="button" data-act="screen" data-s="' + t[0] + '" class="' + (S.screen === t[0] ? 'on' : '') + '">' + t[1] + '</button>'; }).join('') + '<span class="hint">' + hints[S.screen] + '</span>';
+  ['projects', 'takeoff', 'summary'].forEach(function(n){ $('scr-' + n).className = 'screen' + (S.screen === n ? ' on' : ''); });
+}
+
+function renderProjects(){
+  var h = '<div class="ph"><div class="ph-in"><div class="ph-l">' + LOGO + '<span class="wordmark">TAKEOFF</span><span class="sep">|</span><span class="org">Sample Builders Co.</span></div><div class="ph-r"><button class="btn-gray hide-m" data-act="off">Take the tour</button><button class="btn-gray hide-m" data-act="off">What\'s new</button><button class="btn-gray" data-act="off">Settings</button><button class="btn-gray hide-m" data-act="off">Sign out</button></div></div></div>';
+  h += '<div class="pl"><div class="pl-head"><h1>Projects</h1><button class="btn-yellow" data-act="toggle-form">' + ic('plus', 18) + 'New Project</button></div>';
+  if (S.showForm) h += '<div class="pl-form"><h2>New Project</h2><label for="np-n">Project Name *</label><input id="np-n" data-bind="newName" data-autofocus value="' + esc(S.newName) + '" placeholder="e.g. Hillside Residence Addition"><label for="np-a">Address</label><input id="np-a" data-bind="newAddr" value="' + esc(S.newAddr) + '" placeholder="e.g. Lot 7, Example Subdivision"><div style="display:flex;gap:8px;margin-top:4px"><button class="btn-yellow" data-act="create-project">Create</button><button class="btn-gray" style="height:40px;padding:0 16px" data-act="toggle-form">Cancel</button></div></div>';
+  h += '<div class="pl-grid">' + S.projects.map(function(p, i){ return '<button type="button" class="pcard" data-act="open-project" data-i="' + i + '"><div class="fi">' + ic('folder', 20) + '</div><div class="grow"><h3>' + esc(p.name) + '</h3>' + (p.addr ? '<p class="ad">' + esc(p.addr) + '</p>' : '') + '<p class="up">Last updated ' + p.upd + '</p></div></button>'; }).join('') + '</div></div>';
+  $('scr-projects').innerHTML = h;
+}
+
+function ddItem(icon, label, act, cls, style){ return '<button type="button" class="dd-item ' + (cls || '') + '" data-act="' + act + '">' + ic(icon, 16, 2, style) + '<span>' + label + '</span></button>'; }
+function renderTopbar(){
+  var h = '<button type="button" class="tb-logo" data-act="screen" data-s="projects">' + LOGO + '<span class="wordmark hide-s">TAKEOFF</span></button>';
+  h += '<button type="button" class="tb-ib" title="Back to projects" data-act="screen" data-s="projects">' + ic('home', 18) + '</button>';
+  h += '<button type="button" class="tb-ib hide-m" title="Sheets &amp; projects" data-act="off">' + ic('files', 18) + '</button>';
+  h += '<div class="dd"><button type="button" class="tb-proj" data-act="menu" data-m="project">Project' + ic('chevd', 16) + '</button>' + (S.menu === 'project' ? '<div class="dd-menu">' + ddItem('upload', 'Upload New PDF', 'off') + ddItem('fileplus', 'Add pages to current PDF', 'off') + ddItem('sheet', 'Export PDF', 'go-summary', '', 'color:#059669') + ddItem('filetext', 'Export Marked-Up PDF', 'off', '', 'color:#ef4444') + ddItem('settings', 'Project Settings', 'off') + '<div class="dd-sep"></div>' + ddItem('trash', 'Delete current PDF', 'off', 'danger') + '</div>' : '') + '</div>';
+  h += '<div class="hide-m tb-ur"><button type="button" class="tb-ib" title="Undo last point" data-act="undo">' + ic('undo', 18) + '</button><button type="button" class="tb-ib" disabled title="Redo (coming soon)">' + ic('redo', 18) + '</button></div>';
+  h += '<div class="tb-file"><span>' + PROJECT.file + '</span></div><span class="sp"></span>';
+  h += '<button type="button" class="tb-exp" data-act="go-summary">' + ic('sheet', 16) + 'Export PDF</button>';
+  h += '<div class="dd"><button type="button" class="tb-acct" data-act="menu" data-m="acct"><span class="tb-av">SB</span>' + ic('chevd', 14) + '</button>' + (S.menu === 'acct' ? '<div class="dd-menu right">' + ddItem('settings', 'Settings', 'off') + ddItem('logout', 'Sign out', 'off') + '</div>' : '') + '</div>';
+  $('tb').innerHTML = h;
+}
+
+var TOOLS = [['select', 'Select', 'pointer', 'S'], ['area', 'Area', 'square', 'A'], ['linear', 'Linear', 'minus', 'L'], ['count', 'Count', 'grid', 'C'], ['measure', 'Measure', 'ruler', 'M'], ['calibrate', 'Scale', 'crosshair', '']];
+function renderTools(){
+  var h = '<div class="tools-in">';
+  TOOLS.forEach(function(t){
+    var on = S.tool === t[0];
+    h += '<div class="tool-w"><button type="button" class="tool t-' + t[0] + (on ? ' on' : '') + '" data-act="tool" data-t="' + t[0] + '" title="' + t[1] + (t[3] ? ' (' + t[3] + ')' : '') + '">' + ic(t[2], 22, on ? 2.25 : 1.75) + '<span>' + t[1] + '</span></button>';
+    if (on && t[0] === 'area') h += '<div class="fly a">' + [['freeform', 'Freeform', 'pencil'], ['rectangle', 'Rectangle', 'square'], ['circle', 'Circle', 'circle']].map(function(x){ return '<button type="button" class="' + (S.areaShape === x[0] ? 'on' : '') + '" data-act="area-shape" data-v="' + x[0] + '">' + ic(x[2], 16, S.areaShape === x[0] ? 2.25 : 1.75) + '<span>' + x[1] + '</span></button>'; }).join('') + '</div>';
+    if (on && t[0] === 'linear') h += '<div class="fly l">' + [['segment', 'Segment', 'minus'], ['polyline', 'Polyline', 'spline']].map(function(x){ return '<button type="button" class="' + (S.linearShape === x[0] ? 'on' : '') + '" data-act="linear-shape" data-v="' + x[0] + '">' + ic(x[2], 16, S.linearShape === x[0] ? 2.25 : 1.75) + '<span>' + x[1] + '</span></button>'; }).join('') + '</div>';
+    h += '</div>';
+  });
+  h += '</div><button type="button" class="tools-col" data-act="tools-col" title="' + (S.toolsCol ? 'Expand' : 'Collapse') + '">' + ic(S.toolsCol ? 'chevr' : 'chevl', 16) + '</button>';
+  $('tools').innerHTML = h; $('tools').className = 'tools' + (S.toolsCol ? ' col' : '');
+  $('stage').className = 'stage' + (S.tool !== 'select' ? ' draw' : '');
+}
+
+function renderBadge(){
+  var src = { manual: ['Manual', '#475569'], calibration: ['Calibrated', '#0891b2'] }[S.scaleSource];
+  $('badge').innerHTML = '<button type="button" data-act="tool" data-t="calibrate" title="Click to recalibrate"><span class="nm">' + ic('ruler', 14) + esc(S.scaleLabel) + '</span><span class="pg">Page 1</span><span class="src" style="background:' + src[1] + '">' + src[0] + '</span></button>';
+}
+function renderKey(){
+  var k = $('key'), h = '<div class="key-h" id="key-h"><span>Key</span><button type="button" data-act="key-col">' + (S.keyCol ? 'Show' : 'Hide') + '</button></div>';
+  if (!S.keyCol){
+    var vis = S.zones.filter(function(z){ return S.vis[z.type]; });
+    h += '<div class="key-b"><div class="key-t">' + [['area', 'Areas'], ['linear', 'Linear'], ['count', 'Counts']].map(function(t){ var on = S.vis[t[0]]; return '<button type="button" class="' + (on ? '' : 'off') + '" data-act="vis" data-t="' + t[0] + '" title="' + (on ? 'Hide ' : 'Show ') + t[1] + '">' + ic(on ? 'eye' : 'eyeoff', 12) + t[1] + '</button>'; }).join('') + '</div>';
+    h += vis.length ? '<div class="key-l">' + vis.map(function(z){ return '<div class="key-r"><span class="sw" style="background:' + z.color + '"></span>' + (S.keyEdit === z.id ? '<input data-bind="keyDraft" data-commit="key" data-autofocus value="' + esc(S.keyDraft) + '" aria-label="Zone name">' : '<span class="nm">' + esc(z.label) + '</span><button type="button" title="Rename" data-act="key-edit" data-id="' + z.id + '">' + ic('pencil', 11) + '</button>') + '</div>'; }).join('') + '</div>' : '<div class="key-e">No visible zones on this sheet.</div>';
+    h += '</div>';
+  }
+  k.innerHTML = h; k.className = 'key' + (S.keyCol ? ' col' : '');
+  k.style.display = S.zones.length ? '' : 'none';
+  if (S.keyPos){ k.style.left = S.keyPos.x + 'px'; k.style.top = S.keyPos.y + 'px'; k.style.right = 'auto'; }
+}
+function renderBar(){
+  var h = '<div class="bbar-in"><div class="bb-g"><button type="button" class="bb-ib" title="Zoom out" data-act="zoom" data-d="-1"' + (S.zoom <= 0.5 ? ' disabled' : '') + '>' + ic('minus', 16) + '</button><span class="bb-zoom tnum">' + Math.round(S.zoom * 100) + '</span><span class="bb-pc">%</span><button type="button" class="bb-ib" title="Zoom in" data-act="zoom" data-d="1"' + (S.zoom >= 3 ? ' disabled' : '') + '>' + ic('plus', 16) + '</button></div>';
+  h += '<span class="bb-div hide-m"></span><div class="bb-g hide-m"><button type="button" class="bb-ib" style="padding:0 6px;gap:4px" title="Choose a sheet" data-act="off">' + ic('files', 16, 2, 'color:#6b7280') + '<span class="bb-sh">Sheets</span></button><span class="bb-pg tnum">1 / 1</span><button type="button" class="bb-ib" disabled title="Previous sheet">' + ic('chevl', 16) + '</button><button type="button" class="bb-ib" disabled title="Next sheet">' + ic('chevr', 16) + '</button></div>';
+  h += '<span class="bb-div"></span><button type="button" class="bb-ib bb-sc" title="Set or recalibrate scale" data-act="tool" data-t="calibrate">' + ic('crosshair', 16, 2, 'color:#7c3aed') + '<b>Set Scale</b><span class="v tnum">' + esc(S.scaleLabel) + '</span></button>';
+  h += '<span class="bb-div"></span><button type="button" class="bb-ib" title="Fit to page" data-act="fit">' + ic('maximize', 16) + '<span class="xs">Fit Page</span></button>';
+  h += '<span class="bb-div"></span><button type="button" class="bb-ib bb-snap' + (S.snap ? ' on' : '') + '" title="Toggle snapping" data-act="snap">' + ic('magnet', 16) + '<span class="bb-sh">Snap</span><span class="v">' + (S.snap ? 'On' : 'Off') + '</span></button>';
+  h += '<span class="bb-div hide-m"></span><button type="button" class="bb-ib hide-m" style="width:32px;padding:0;justify-content:center" title="Zoom speed" data-act="off">' + ic('settings', 16) + '</button></div>';
+  $('bbar').innerHTML = h;
+}
+
+function kbd(k, l, wide){ return '<div class="kbd-r"><kbd' + (wide ? ' class="w"' : '') + '>' + k + '</kbd><span>' + l + '</span></div>'; }
+function awpHTML(){
+  var t = S.tool, n = S.pts.length, h = '';
+  if (t === 'select') return '';
+  if (t === 'measure'){
+    return '<div class="awp"><div class="ey">Active work · Page 1</div><div class="tt" style="margin-bottom:10px">Measure</div><div class="ey" style="font-size:.7rem">Total distance</div><div id="mtotal" class="tnum" style="font-size:1.6rem;font-weight:700;color:#0f172a;line-height:1.2">' + esc(measureTotal()) + '</div><div style="margin-top:14px"><div class="ey" style="font-size:.7rem;margin-bottom:6px">Shortcuts</div>' + [['M', 'Measure tool'], ['Click', 'Add a point'], ['Enter', 'Finish measurement'], ['⌫', 'Undo last point'], ['Esc', 'Clear / exit']].map(function(r){ return '<div style="padding:3px 0">' + kbd(r[0], r[1], true) + '</div>'; }).join('') + '</div></div>';
+  }
+  h += '<div class="awp"><div class="ey">Active work · Page 1</div><div class="tt">' + { area: 'Area', linear: 'Linear', count: 'Count', calibrate: 'Set Scale' }[t] + '</div>';
+  if (t === 'area') h += '<div class="sec"><div class="sl">Shape</div><div class="chips">' + [['freeform', 'Freeform'], ['rectangle', 'Rectangle'], ['circle', 'Circle']].map(function(x){ return '<button type="button" class="chip' + (S.areaShape === x[0] ? ' on' : '') + '" data-act="area-shape" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div></div>';
+  if (t === 'linear') h += '<div class="sec"><div class="sl">Shape</div><div class="chips">' + [['segment', 'Segment'], ['polyline', 'Polyline']].map(function(x){ return '<button type="button" class="chip' + (S.linearShape === x[0] ? ' on' : '') + '" data-act="linear-shape" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div></div>';
+  if (t !== 'count') h += '<div class="sec"><label><input type="checkbox" data-act="snap"' + (S.snap ? ' checked' : '') + '> Snap</label><div class="sub">' + (S.snap ? 'Corner snap latches onto the plan\'s own linework.' : 'Snapping is off. Points land exactly where you click.') + '</div></div>';
+  if (t === 'calibrate'){
+    var cs = S.calPts.length, ok = cs === 2 && parseFeetInches(S.calDist) > 0;
+    h += '<div class="sec" style="border-bottom:0"><div class="sl">Calibrate scale</div><ol><li style="' + (cs >= 1 ? 'opacity:.5' : 'font-weight:600') + '">Click first endpoint on a known distance</li><li style="' + (cs >= 2 ? 'opacity:.5' : cs === 1 ? 'font-weight:600' : '') + '">Click second endpoint</li><li style="' + (cs === 2 ? 'font-weight:600' : '') + '">Enter the real-world distance below</li></ol>';
+    if (cs === 2) h += '<div style="margin-top:10px"><div style="display:flex;gap:6px;align-items:center"><input class="ti" type="text" data-bind="calDist" data-commit="cal" data-autofocus value="' + esc(S.calDist) + '" placeholder="e.g. 48\' 0&quot;" aria-label="Real-world distance"><span style="font-size:.85rem;color:#475569">ft / in</span></div><label style="margin-top:8px;font-size:.8rem;color:#475569"><input type="checkbox" data-act="cal-all"' + (S.calAll ? ' checked' : '') + '> Apply this scale to every page</label><button type="button" class="btn-done" style="margin-top:10px" data-act="cal-submit"' + (ok ? '' : ' disabled') + '>Set Scale</button></div>';
+    h += '<div style="margin-top:14px;padding-top:12px;border-top:1px solid #e2e8f0"><div style="font-size:.8rem;color:#64748b;margin-bottom:6px">Or enter a known scale</div><div style="display:flex;gap:6px;align-items:center"><input class="ti" type="text" data-bind="manualScale" data-commit="manual" value="' + esc(S.manualScale) + '" placeholder="e.g. 1/4&quot; = 1\' or 1:48" aria-label="Known scale"><button type="button" class="btn-sec" style="flex:none" data-act="manual-submit">Use</button></div></div></div>';
+    if (cs > 0) h += '<div class="foot"><button type="button" class="btn-sec" style="width:100%" data-act="cancel">Cancel calibration</button></div>';
+    return h + '</div>';
+  }
+  h += '<div class="sec"><div class="sl">Live measurement</div><div id="live">' + liveHTML() + '</div></div>';
+  if (n > 0) h += '<div class="hints">' + kbd('Enter', t === 'count' ? 'Finish' : 'Finish, then start a new one') + kbd('⌫', 'Undo last point') + kbd('Esc', 'Cancel') + '</div>';
+  var min = t === 'area' ? (S.areaShape === 'freeform' ? 3 : 2) : t === 'linear' ? 2 : 1;
+  h += '<div class="foot">' + (n > 0 ? '<div style="display:flex;gap:6px;margin-bottom:8px"><button type="button" class="btn-sec" data-act="undo">Undo</button><button type="button" class="btn-sec" data-act="cancel">Cancel</button></div>' : '') + '<button type="button" class="btn-done" data-act="done"' + (n >= min ? '' : ' disabled') + '>Done' + (n > 0 ? ' (' + n + ' pt' + (n === 1 ? '' : 's') + ')' : '') + '</button></div>';
+  return h + '</div>';
+}
+function zonePanelHTML(){
+  var list = S.tab === 'all' ? S.zones : S.zones.filter(function(z){ return z.type === S.tab; });
+  var h = '<div class="zp-h"><h3>Measurements</h3></div><div class="zp-tabs">' + [['all', 'All'], ['area', 'Area'], ['linear', 'Linear'], ['count', 'Count']].map(function(t){ return '<button type="button" class="' + (S.tab === t[0] ? 'on' : '') + '" data-act="ztab" data-t="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>';
+  h += '<div class="zp-cnt">Showing ' + list.length + ' of ' + S.zones.length + '</div>';
+  if (!list.length) return h + '<p class="zp-empty">' + (S.zones.length ? 'No ' + S.tab + ' measurements yet.' : 'Use the toolbar on the left to draw your first zone.') + '</p>';
+  h += '<div class="zp-cols"><div>Name</div><div>Type</div><div class="r">Value</div><div></div></div>';
+  list.forEach(function(z){
+    h += '<div class="zp-row' + (S.sel === z.id ? ' on' : '') + '" data-act="select-zone" data-id="' + z.id + '"><div class="n"><span class="sw" style="background:' + z.color + '"></span><b>' + esc(z.label) + '</b></div><div class="t">' + typeLabel(z.type) + '</div><div class="v tnum">' + esc(valueFor(z)) + '</div><div class="dd"><button type="button" class="mb" title="Actions" data-act="menu" data-m="z' + z.id + '">' + ic('more', 16) + '</button>' + (S.menu === 'z' + z.id ? '<div class="dd-menu right"><button type="button" class="dd-item" data-act="rename-zone" data-id="' + z.id + '">' + ic('pencil', 14) + '<span>Rename / Details</span></button><button type="button" class="dd-item danger" data-act="delete-zone" data-id="' + z.id + '">' + ic('trash', 14) + '<span>Delete</span></button></div>' : '') + '</div></div>';
+  });
+  return h;
+}
+function zoneDetailHTML(z){
+  var m = measure(z), ms = z.type === 'area' ? m.area.toFixed(1) + ' sq ft · ' + m.perim.toFixed(1) + ' ft perimeter' : z.type === 'linear' ? formatFeetInches(m.length) + ' linear' : m.count + ' items';
+  var h = '<div class="zd"><div class="zd-h" style="border-left-color:' + z.color + '">' + (S.editLabel ? '<input data-bind="labelDraft" data-commit="label" data-autofocus value="' + esc(S.labelDraft) + '" aria-label="Zone name">' : '<h3 title="Click to rename" data-act="edit-label">' + esc(z.label) + '</h3>') + '<div class="ms">' + esc(ms) + ' · Page 1</div><button type="button" class="zd-del" data-act="delete-zone" data-id="' + z.id + '">Delete Zone</button></div>';
+  h += '<div class="nl"><input type="text" placeholder="e.g. &quot;4 inch concrete slab with 10% waste&quot;" aria-label="Describe the work"><button type="button" data-act="off">AI Fill</button></div>';
+  if (z.entries.length){
+    h += '<div style="margin-bottom:1rem"><h4>Materials</h4>' + z.entries.map(function(e){ var a = asmById(e.asm); return '<div class="we"><div class="we-h"><b>' + a.name + '</b><button type="button" title="Remove" data-act="del-entry" data-id="' + e.id + '">x</button></div><div class="we-p">' + esc(a.brief(e.params)) + (e.waste > 0 ? ' · +' + r2(e.waste * 100) + '% additional' : '') + '</div><div style="margin-top:.5rem">' + materials(z, e).map(function(q){ return '<div class="we-m"><span>' + q.name + '</span><b class="tnum">' + q.qty.toFixed(2) + ' ' + q.unit + '</b></div>'; }).join('') + '</div></div>'; }).join('') + '</div>';
+  }
+  if (S.form){
+    var a = asmById(S.form.asm);
+    h += '<div class="af"><h4>' + a.name + '</h4><div class="tr">' + a.trade + '</div>' + a.fields.map(function(f){ return '<label for="f-' + f[0] + '">' + f[1] + '</label><input id="f-' + f[0] + '" type="number" step="any" data-bind="form.params.' + f[0] + '" value="' + esc(S.form.params[f[0]]) + '">'; }).join('') + '<label for="f-waste">Additional Waste Factor (%)</label><input id="f-waste" type="number" min="0" max="100" step="1" data-bind="form.waste" value="' + esc(S.form.waste) + '"><div class="row"><button type="button" class="go" data-act="calc">Calculate</button><button type="button" class="no" data-act="form-cancel">Cancel</button></div></div>';
+  } else {
+    h += '<button type="button" class="add-asm" data-act="picker">+ Add Assembly</button>';
+    if (S.picker){
+      var av = ASM.filter(function(a){ return a.type === z.type; });
+      h += '<div class="pick"><span class="lb">Select Assembly</span>' + av.map(function(a){ return '<div class="tr">' + a.trade + '</div><button type="button" data-act="pick-asm" data-id="' + a.id + '">' + a.name + '</button>'; }).join('') + '</div>';
+    }
+  }
+  return h + '</div><div class="zd-back"><button type="button" data-act="back-zones">← Back to all zones</button></div>';
+}
+function renderPanel(){
+  var z = S.sel != null ? zoneById(S.sel) : null;
+  $('rp').innerHTML = awpHTML() + '<div class="rp-scroll">' + (z ? zoneDetailHTML(z) : zonePanelHTML()) + '</div>';
+}
+
+function rollup(){
+  var map = {}, order = [];
+  S.zones.forEach(function(z){ z.entries.forEach(function(e){ materials(z, e).forEach(function(q){ var key = q.name + '|' + q.unit; if (!map[key]){ map[key] = { name: q.name, unit: q.unit, qty: 0 }; order.push(key); } map[key].qty += q.qty; }); }); });
+  return order.map(function(k){ return map[k]; }).sort(function(a, b){ return a.name < b.name ? -1 : 1; });
+}
+function renderSummary(){
+  var h = '<div class="qs"><div class="qs-top"><div><button type="button" class="qs-back" data-act="screen" data-s="takeoff">← Back to Project</button><h1>Quantity Summary — ' + PROJECT.name + '</h1><p class="addr">' + PROJECT.addr + '</p></div><div class="qs-btns"><button type="button" class="red" data-act="off">Export Marked-Up Plans</button><button type="button" class="grn" data-act="off">Export PDF</button></div></div>';
+  h += '<div class="qs-view"><button type="button" class="' + (S.sumView === 'zone' ? 'on' : '') + '" data-act="sum-view" data-v="zone">By Zone</button><button type="button" class="' + (S.sumView === 'material' ? 'on' : '') + '" data-act="sum-view" data-v="material">By Material</button></div>';
+  if (S.sumView === 'zone'){
+    h += '<div style="margin-bottom:2rem"><h3>' + PROJECT.file + '</h3>';
+    h += S.zones.length ? S.zones.map(function(z){
+      var m = measure(z), ms = z.type === 'area' ? m.area.toFixed(1) + ' sq ft' : z.type === 'linear' ? m.length.toFixed(1) + ' ln ft' : m.count + ' count';
+      return '<div class="qz" style="border-left-color:' + z.color + '"><h4>' + esc(z.label) + '<span>' + ms + '</span></h4>' + (z.entries.length ? z.entries.map(function(e){ var a = asmById(e.asm); return '<div class="qe"><div class="qe-n">' + a.name + '<span>' + a.trade + ' · ' + esc(a.brief(e.params)) + (e.waste > 0 ? ' · +' + r2(e.waste * 100) + '% additional' : '') + '</span></div><table><tbody>' + materials(z, e).map(function(q){ return '<tr><td>' + q.name + '</td><td class="q tnum">' + q.qty.toFixed(2) + '</td><td class="u">' + q.unit + '</td></tr>'; }).join('') + '</tbody></table></div>'; }).join('') : '<p class="none">No assemblies attached</p>') + '</div>';
+    }).join('') : '<p style="color:#999">No zones</p>';
+    h += '</div>';
+  } else {
+    var ru = rollup();
+    h += '<table class="qm"><thead><tr><th>Material</th><th style="text-align:right">Total Quantity</th><th>Unit</th></tr></thead><tbody>' + (ru.length ? ru.map(function(q){ return '<tr><td>' + q.name + '</td><td class="q tnum">' + q.qty.toFixed(2) + '</td><td class="u">' + q.unit + '</td></tr>'; }).join('') : '<tr><td colspan="3" style="color:#999">No materials yet. Attach an assembly to a zone.</td></tr>') + '</tbody></table>';
+  }
+  h += '<p class="qs-note">Quantities only. Sheet scale ' + esc(S.scaleLabel) + '.</p></div>';
+  $('scr-summary').innerHTML = h;
+}
+
+function sizeSheet(){
+  var st = $('stage'), sv = $('sheet'), narrow = window.matchMedia('(max-width:900px)').matches;
+  var w = st.clientWidth - (narrow ? 16 : 40);
+  if (!narrow) w = Math.min(w, (st.clientHeight - 100) * 1224 / 792);
+  sv.style.width = Math.max(200, w * S.zoom) + 'px';
+}
+function renderAll(){
+  renderStrip();
+  if (S.screen === 'projects') renderProjects();
+  else if (S.screen === 'summary') renderSummary();
+  else { renderTopbar(); renderTools(); sizeSheet(); renderZones(); renderPreview(); renderBadge(); renderKey(); renderBar(); renderPanel(); }
+  var af = document.querySelector('[data-autofocus]');
+  if (af && document.activeElement !== af){ af.focus(); if (af.select) af.select(); }
+}
+
+/* ================= drawing ================= */
+function clearDrawing(){ S.pts = []; S.measurePts = []; S.measureDone = false; S.calPts = []; S.calDist = ''; }
+function setTool(t){ clearDrawing(); S.tool = t; S.menu = null; if (t !== 'select') { S.sel = null; S.form = null; S.picker = false; S.editLabel = false; } }
+function addZone(type, pts){
+  var prefix = type === 'area' ? 'Area' : type === 'linear' ? 'Line' : 'Count', maxN = 0;
+  S.zones.forEach(function(z){ if (z.type === type){ var m = z.label.match(/(\d+)\s*$/); if (m) maxN = Math.max(maxN, parseInt(m[1], 10)); } });
+  var z = { id: ++S.nid, type: type, label: 'p1 ' + prefix + ' ' + (maxN + 1), color: ZONE_COLORS[S.zones.length % ZONE_COLORS.length], pts: pts, entries: [] };
+  S.zones.push(z); S.vis[type] = true; S.pts = []; if (S.tab !== 'all' && S.tab !== type) S.tab = 'all';
+  return z;
+}
+function finish(){
+  var p = S.pts, t = S.tool;
+  if (t === 'area'){
+    if (S.areaShape === 'freeform'){ if (p.length >= 3) return addZone('area', p.slice()); }
+    else if (p.length === 2){ var poly = S.areaShape === 'rectangle' ? rectPts(p[0], p[1]) : circlePts(p[0], p[1]); if (polygonArea(poly) > 1) return addZone('area', poly); S.pts = []; }
+  } else if (t === 'linear'){ if (p.length >= 2) return addZone('linear', p.slice()); }
+  else if (t === 'count'){ if (p.length >= 1) return addZone('count', p.slice()); }
+  else if (t === 'measure'){ if (S.measurePts.length > 1) S.measureDone = true; }
+  return null;
+}
+function undoPoint(){
+  if (S.tool === 'measure'){ S.measurePts.pop(); S.measureDone = false; return true; }
+  if (S.tool === 'calibrate' && S.calPts.length){ S.calPts.pop(); return true; }
+  if (S.pts.length){ S.pts.pop(); return true; }
+  return false;
+}
+function toPage(e){
+  var sv = $('sheet'), r = sv.getBoundingClientRect();
+  var p = { x: (e.clientX - r.left) / r.width * 1224, y: (e.clientY - r.top) / r.height * 792 };
+  S.snapped = false;
+  if (S.snap && S.tool !== 'count'){
+    var tol = 11 * kScale(), best = null, bd = tol, cand = SNAPS.slice();
+    S.zones.forEach(function(z){ if (z.type !== 'count') cand = cand.concat(z.pts); });
+    cand.forEach(function(q){ var d = dist(p, q); if (d < bd){ bd = d; best = q; } });
+    if (best){ p = { x: best.x, y: best.y }; S.snapped = true; }
+  }
+  return p;
+}
+function sheetClick(e){
+  var t = S.tool;
+  if (t === 'select'){
+    var g = e.target.closest ? e.target.closest('[data-zone]') : null;
+    var id = g ? parseInt(g.getAttribute('data-zone'), 10) : null;
+    if (id !== S.sel){ S.form = null; S.picker = false; S.editLabel = false; }
+    S.sel = id; return;
+  }
+  var p = toPage(e), k = kScale(), n = S.pts.length, last = n ? S.pts[n - 1] : null;
+  S.cursor = p;
+  if (t === 'area'){
+    if (S.areaShape === 'freeform'){
+      if (n >= 3 && (dist(p, S.pts[0]) < 9 * k || dist(p, last) < 4 * k)){ finish(); return; }
+      if (last && dist(p, last) < 4 * k) return;
+      S.pts.push(p);
+    } else { if (last && dist(p, last) < 4 * k) return; S.pts.push(p); if (S.pts.length === 2) finish(); }
+  } else if (t === 'linear'){
+    if (last && dist(p, last) < 4 * k){ if (n >= 2) finish(); return; }
+    S.pts.push(p); if (S.linearShape === 'segment' && S.pts.length === 2) finish();
+  } else if (t === 'count'){ S.pts.push(p); }
+  else if (t === 'measure'){
+    if (S.measureDone){ S.measurePts = []; S.measureDone = false; }
+    var ml = S.measurePts[S.measurePts.length - 1];
+    if (ml && dist(p, ml) < 4 * k){ if (S.measurePts.length > 1) S.measureDone = true; return; }
+    S.measurePts.push(p);
+  } else if (t === 'calibrate'){ if (S.calPts.length < 2) S.calPts.push(p); }
+}
+function applyScale(ratio, label, source){ S.ratio = ratio; S.scaleLabel = label; S.scaleSource = source; S.calPts = []; S.calDist = ''; S.manualScale = ''; S.tool = 'select'; }
+
+/* ================= events ================= */
+function commitInput(el){
+  var c = el.getAttribute('data-commit');
+  if (c === 'label'){ var z = zoneById(S.sel), v = S.labelDraft.trim(); if (z && v) z.label = v; S.editLabel = false; }
+  else if (c === 'key'){ var kz = zoneById(S.keyEdit), kv = S.keyDraft.trim(); if (kz && kv) kz.label = kv; S.keyEdit = null; S.keyDraft = ''; }
+}
+function act(a, el){
+  var id = el.getAttribute('data-id') ? parseInt(el.getAttribute('data-id'), 10) : null, z;
+  switch (a){
+    case 'off': toast(); break;
+    case 'screen': S.screen = el.getAttribute('data-s'); S.menu = null; window.scrollTo(0, 0); break;
+    case 'go-summary': S.screen = 'summary'; S.menu = null; window.scrollTo(0, 0); break;
+    case 'open-project': if (S.projects[parseInt(el.getAttribute('data-i'), 10)].open){ S.screen = 'takeoff'; window.scrollTo(0, 0); } else toast('Only the first project is loaded in the example.'); break;
+    case 'toggle-form': S.showForm = !S.showForm; S.newName = ''; S.newAddr = ''; break;
+    case 'create-project': if (S.newName.trim()){ S.projects.unshift({ name: S.newName.trim(), addr: S.newAddr.trim(), upd: '12/29/2026' }); S.showForm = false; S.newName = ''; S.newAddr = ''; } break;
+    case 'menu': var m = el.getAttribute('data-m'); S.menu = S.menu === m ? null : m; break;
+    case 'tool': setTool(el.getAttribute('data-t')); break;
+    case 'area-shape': S.areaShape = el.getAttribute('data-v'); S.pts = []; break;
+    case 'linear-shape': S.linearShape = el.getAttribute('data-v'); S.pts = []; break;
+    case 'tools-col': S.toolsCol = !S.toolsCol; break;
+    case 'zoom': S.zoom = Math.min(3, Math.max(0.5, S.zoom + parseInt(el.getAttribute('data-d'), 10) * 0.25)); break;
+    case 'fit': S.zoom = 1; break;
+    case 'snap': S.snap = !S.snap; break;
+    case 'undo': if (!undoPoint()) toast('Nothing to undo. Undo steps back one point while you draw.'); break;
+    case 'cancel': clearDrawing(); S.tool = 'select'; break;
+    case 'done': finish(); clearDrawing(); S.tool = 'select'; break;
+    case 'cal-all': S.calAll = !S.calAll; break;
+    case 'cal-submit': var ft = parseFeetInches(S.calDist); if (S.calPts.length === 2 && ft > 0){ var r = dist(S.calPts[0], S.calPts[1]) / ft; applyScale(r, r.toFixed(2) + ' px/ft', 'calibration'); } break;
+    case 'manual-submit': var f = parseScaleText(S.manualScale); if (f && f > 0) applyScale(864 / f, S.manualScale.trim(), 'manual'); else toast('Type a scale like 1/4" = 1\' or 1:48.'); break;
+    case 'vis': var vt = el.getAttribute('data-t'); S.vis[vt] = !S.vis[vt]; break;
+    case 'key-col': S.keyCol = !S.keyCol; break;
+    case 'key-edit': z = zoneById(id); S.keyEdit = id; S.keyDraft = z ? z.label : ''; break;
+    case 'sum-view': S.sumView = el.getAttribute('data-v'); break;
+    case 'ztab': S.tab = el.getAttribute('data-t'); break;
+    case 'select-zone': S.sel = id; S.menu = null; S.form = null; S.picker = false; S.editLabel = false; break;
+    case 'rename-zone': z = zoneById(id); S.sel = id; S.menu = null; S.form = null; S.picker = false; S.editLabel = true; S.labelDraft = z ? z.label : ''; break;
+    case 'edit-label': z = zoneById(S.sel); S.editLabel = true; S.labelDraft = z ? z.label : ''; break;
+    case 'delete-zone': S.zones = S.zones.filter(function(q){ return q.id !== id; }); if (S.sel === id) S.sel = null; S.menu = null; S.form = null; S.picker = false; break;
+    case 'back-zones': S.sel = null; S.form = null; S.picker = false; S.editLabel = false; break;
+    case 'picker': S.picker = !S.picker; break;
+    case 'pick-asm': var a2 = asmById(el.getAttribute('data-id')); S.form = { asm: a2.id, params: defaults(a2), waste: 0 }; S.picker = false; break;
+    case 'form-cancel': S.form = null; break;
+    case 'calc': z = zoneById(S.sel); if (z && S.form){ var pr = {}, a3 = asmById(S.form.asm); a3.fields.forEach(function(fl){ var v = parseFloat(S.form.params[fl[0]]); pr[fl[0]] = isNaN(v) ? fl[2] : v; }); var w = parseFloat(S.form.waste); z.entries.push({ id: ++S.nid, asm: a3.id, params: pr, waste: isNaN(w) ? 0 : Math.max(0, w) / 100 }); S.form = null; } break;
+    case 'del-entry': z = zoneById(S.sel); if (z) z.entries = z.entries.filter(function(e){ return e.id !== id; }); break;
+  }
+}
+document.addEventListener('click', function(e){
+  var t = e.target, tag = t.tagName, inSheet = t.closest && t.closest('#sheet'), el = t.closest ? t.closest('[data-act]') : null;
+  if (inSheet && S.screen === 'takeoff'){ S.menu = null; sheetClick(e); renderAll(); return; }
+  if (!el && (tag === 'INPUT' || tag === 'LABEL')) return;            /* let fields take focus */
+  if (el && el.disabled) return;
+  var a = el ? el.getAttribute('data-act') : null;
+  if (a !== 'menu' && S.menu) S.menu = null;
+  if (el){ if (el.tagName !== 'INPUT') e.preventDefault(); act(a, el); }
+  renderAll();
+});
+document.addEventListener('input', function(e){
+  var b = e.target.getAttribute && e.target.getAttribute('data-bind'); if (!b) return;
+  var path = b.split('.'), o = S; for (var i = 0; i < path.length - 1; i++) o = o[path[i]];
+  o[path[path.length - 1]] = e.target.value;
+  if (b === 'calDist'){ var btn = document.querySelector('[data-act="cal-submit"]'); if (btn) btn.disabled = !(parseFeetInches(S.calDist) > 0); }
+});
+var mouseIsDown = false;
+document.addEventListener('mousedown', function(){ mouseIsDown = true; });
+document.addEventListener('mouseup', function(){ setTimeout(function(){ mouseIsDown = false; }, 0); });
+document.addEventListener('focusout', function(e){
+  var el = e.target; if (!el.getAttribute) return;
+  var c = el.getAttribute('data-commit'); if (c !== 'label' && c !== 'key') return;
+  commitInput(el); if (!mouseIsDown) setTimeout(renderAll, 0);
+});
+document.addEventListener('keydown', function(e){
+  var el = e.target, typing = el.tagName === 'INPUT';
+  if (typing){
+    var c = el.getAttribute('data-commit');
+    if (e.key === 'Enter'){
+      if (c === 'label' || c === 'key'){ el.blur(); renderAll(); }
+      else if (c === 'cal'){ act('cal-submit', el); renderAll(); }
+      else if (c === 'manual'){ act('manual-submit', el); renderAll(); }
+      else if (el.id === 'np-n' || el.id === 'np-a'){ act('create-project', el); renderAll(); }
+    } else if (e.key === 'Escape' && (c === 'label' || c === 'key')){ if (c === 'label'){ var z = zoneById(S.sel); S.labelDraft = z ? z.label : ''; } else S.keyDraft = ''; el.blur(); renderAll(); }
+    return;
+  }
+  if (S.screen !== 'takeoff' || e.metaKey || e.ctrlKey || e.altKey) return;
+  var k = e.key, hot = { s: 'select', a: 'area', l: 'linear', c: 'count', m: 'measure' }[k.toLowerCase()];
+  if (k === 'Enter'){ if (S.tool !== 'select'){ finish(); e.preventDefault(); renderAll(); } }
+  else if (k === 'Backspace'){ if (S.tool !== 'select'){ undoPoint(); e.preventDefault(); renderAll(); } }
+  else if (k === 'Escape'){ if (S.menu){ S.menu = null; } else if (S.pts.length || S.measurePts.length || S.calPts.length){ clearDrawing(); } else { S.tool = 'select'; } renderAll(); }
+  else if (hot){ setTool(hot); renderAll(); }
+});
+$('sheet').addEventListener('pointermove', function(e){
+  if (S.tool === 'select') return;
+  S.cursor = toPage(e); renderPreview();
+  var lv = $('live'); if (lv) lv.innerHTML = liveHTML();
+  var mt = $('mtotal'); if (mt) mt.textContent = measureTotal();
+});
+$('sheet').addEventListener('pointerleave', function(){ if (S.cursor){ S.cursor = null; S.snapped = false; renderPreview(); } });
+
+/* drag the Key by its header */
+(function(){
+  var d = null;
+  document.addEventListener('pointerdown', function(e){
+    var hd = e.target.closest ? e.target.closest('#key-h') : null; if (!hd || e.target.closest('button')) return;
+    var k = $('key'), o = k.parentNode.getBoundingClientRect(), r = k.getBoundingClientRect();
+    d = { sx: e.clientX, sy: e.clientY, ox: r.left - o.left, oy: r.top - o.top, w: o.width - r.width, h: o.height - r.height };
+  });
+  document.addEventListener('pointermove', function(e){
+    if (!d) return; var dx = e.clientX - d.sx, dy = e.clientY - d.sy; if (!S.keyPos && Math.abs(dx) + Math.abs(dy) < 4) return;
+    S.keyPos = { x: Math.max(0, Math.min(d.w, d.ox + dx)), y: Math.max(0, Math.min(Math.max(0, d.h), d.oy + dy)) };
+    var k = $('key'); k.style.left = S.keyPos.x + 'px'; k.style.top = S.keyPos.y + 'px'; k.style.right = 'auto';
+  });
+  document.addEventListener('pointerup', function(){ d = null; });
+})();
+
+var rsT; window.addEventListener('resize', function(){ clearTimeout(rsT); rsT = setTimeout(function(){ S.keyPos = null; var k = $('key'); k.style.left = ''; k.style.top = ''; k.style.right = ''; if (S.screen === 'takeoff') renderAll(); }, 80); });
+
+/* ================= start ================= */
+$('plan').innerHTML = buildPlan();
+if (window.matchMedia('(max-width:900px)').matches) S.keyCol = true;
+if (/^#(projects|takeoff|summary)$/.test(location.hash)) S.screen = location.hash.slice(1);
+window.__takeoff = { S: S, measure: measure, materials: materials, rollup: rollup, render: renderAll, act: act };
+renderAll();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,2547 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agency Platform · example with sample data</title>
+<style>
+:root {
+  --ground: #F9F5F1;
+  --surface: #FFFFFF;
+  --surface-sunk: #E6EBF0;
+  --cream: #F9F5F1;
+  --ink: #22303C;
+  --ink-muted: #536575;
+  --ink-faint: #8A97A4;
+  --rule: rgba(38, 52, 64, 0.12);
+  --rule-strong: rgba(38, 52, 64, 0.24);
+  --navy: #263440;
+  --navy-2: #2E4150;
+  --sky: #587792;
+  --accent: #3E5A76;
+  --accent-soft: #E6EBF0;
+  --primary: #FF7D5C;
+  --primary-ink: #FFFFFF;
+  --positive: #3F7D5E;
+  --positive-soft: #E4F0E9;
+  --warning: #8A6218;
+  --warning-soft: #F6EFDF;
+  --critical: #C1443A;
+  --critical-soft: #F8E7E4;
+  --shadow: 0 1px 2px rgba(27, 36, 44, 0.06), 0 6px 16px rgba(27, 36, 44, 0.05);
+  --ease: cubic-bezier(.2, .7, .3, 1);
+  --focus-ring: 0 0 0 3px rgba(88, 119, 146, 0.30);
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --mono: "SF Mono", SFMono-Regular, ui-monospace, Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--accent); }
+h1, h2, h3 { letter-spacing: -0.01em; }
+
+/* ---- the slim example bar: not part of the app ---- */
+.demo-bar {
+  background: #0F1317;
+  color: #B9C2CB;
+  font-size: 12.5px;
+  line-height: 1.3;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 4px 16px;
+  padding: 8px 18px;
+}
+.demo-bar a { color: #FFFFFF; text-decoration: none; font-weight: 600; }
+.demo-bar a:hover { text-decoration: underline; }
+.demo-bar .mid { text-align: center; color: #E7ECF0; }
+.demo-bar .right { text-align: right; white-space: nowrap; }
+.demo-bar .right strong { color: #FFFFFF; font-weight: 600; }
+
+.banner {
+  background: var(--warning-soft);
+  color: var(--warning);
+  border-bottom: 1px solid var(--rule);
+  padding: 9px 24px;
+  font-size: 13px;
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+.banner strong { font-weight: 650; }
+
+header.top {
+  background: linear-gradient(180deg, var(--navy-2), var(--navy) 60%);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.2);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 2px 10px rgba(27, 36, 44, 0.18);
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+  position: relative;
+  z-index: 20;
+}
+.brand { display: flex; align-items: center; gap: 11px; padding: 10px 0; }
+.brand svg { display: block; }
+.brand-name { color: #fff; font-weight: 700; font-size: 16px; letter-spacing: -0.01em; line-height: 1.2; }
+.brand-sub { display: block; font-size: 11.5px; font-weight: 400; color: rgba(245, 242, 238, 0.6); }
+
+nav.tabs { display: flex; gap: 2px; flex-wrap: wrap; }
+nav.tabs a {
+  padding: 17px 15px 14px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: rgba(245, 242, 238, 0.6);
+  text-decoration: none;
+  border-bottom: 3px solid transparent;
+  white-space: nowrap;
+  transition: color 0.15s var(--ease), border-color 0.15s var(--ease);
+}
+nav.tabs a:hover { color: var(--cream); }
+nav.tabs a.active { color: #fff; border-bottom-color: var(--primary); background: rgba(224, 122, 95, 0.10); }
+nav.tabs a .pip {
+  display: inline-block;
+  min-width: 18px;
+  padding: 0 5px;
+  margin-left: 5px;
+  border-radius: 9px;
+  background: var(--primary);
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 700;
+  font-family: var(--mono);
+  text-align: center;
+  box-shadow: 0 1px 4px rgba(224, 122, 95, 0.4);
+}
+.whoami { display: flex; align-items: center; gap: 12px; font-size: 13px; color: rgba(245, 242, 238, 0.78); padding: 14px 0; }
+.whoami > span:first-child { font-weight: 600; color: var(--cream); }
+.role-chip {
+  border: 1px solid rgba(245, 242, 238, 0.3);
+  border-radius: 4px;
+  padding: 2px 7px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 600;
+  color: rgba(245, 242, 238, 0.85);
+}
+.controls .role-chip { color: var(--ink-muted); border-color: var(--rule-strong); }
+
+.nav-toggle { display: none; }
+.nav-burger {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 38px;
+  color: var(--cream);
+  background: rgba(245, 242, 238, 0.10);
+  border: 1px solid rgba(245, 242, 238, 0.25);
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+main {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 28px 24px 80px;
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+}
+.page-head { display: flex; flex-direction: column; gap: 5px; }
+.page-head h1 { font-size: 22px; font-weight: 650; margin: 0; }
+.page-head p { margin: 0; color: var(--ink-muted); font-size: 14px; max-width: 72ch; }
+
+section.panel {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+section.panel > header {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--rule);
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px 16px;
+  flex-wrap: wrap;
+}
+section.panel > header h2 { margin: 0; font-size: 15px; font-weight: 650; }
+section.panel > header .note { font-size: 13px; color: var(--ink-muted); }
+.panel-body { padding: 18px; }
+
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 1px; background: var(--rule); }
+.tile { background: var(--surface); padding: 16px 18px; display: flex; flex-direction: column; gap: 3px; }
+.tile .label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--ink-faint); font-weight: 600; }
+.tile .value { font-size: 24px; font-weight: 620; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.tile .meta { font-size: 12px; color: var(--ink-muted); }
+.tile .value.crit { color: var(--critical); }
+.tile .value.pos { color: var(--positive); }
+
+.scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th {
+  text-align: left;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-faint);
+  font-weight: 650;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--rule);
+  white-space: nowrap;
+  background: var(--surface-sunk);
+}
+td { padding: 11px 14px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover > td { background: rgba(230, 235, 240, 0.55); }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.num { font-family: var(--mono); font-size: 13px; }
+td.neg { color: var(--critical); }
+td.zero { color: var(--ink-faint); }
+td.strong, .strong { font-weight: 650; }
+td.mono { font-family: var(--mono); font-size: 12.5px; white-space: nowrap; }
+tfoot td { background: var(--surface-sunk); font-weight: 650; border-bottom: none; border-top: 1px solid var(--rule-strong); }
+.sub { display: block; font-size: 12px; color: var(--ink-faint); }
+td.nw { white-space: nowrap; }
+span.sub.inline { display: inline; }
+
+.controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+select, input[type="text"], input[type="search"], textarea {
+  font-family: var(--sans);
+  font-size: 14px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--rule-strong);
+  border-radius: 5px;
+  padding: 7px 10px;
+}
+textarea { width: 100%; resize: vertical; }
+button, .button {
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--primary-ink);
+  background: var(--primary);
+  border: 1px solid var(--primary);
+  border-radius: 7px;
+  padding: 8px 15px;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+  box-shadow: 0 2px 6px rgba(224, 122, 95, 0.32);
+  transition: transform 0.08s var(--ease), opacity 0.15s var(--ease);
+}
+button.quiet, .button.quiet { background: transparent; color: var(--accent); border-color: transparent; box-shadow: none; }
+button.outline, .button.outline { background: var(--surface); color: var(--accent); border: 1.5px solid var(--rule-strong); box-shadow: none; }
+button.outline:hover { border-color: var(--sky); }
+button.outline.on { background: var(--navy); border-color: var(--navy); color: var(--cream); }
+button:hover, .button:hover { opacity: 0.92; }
+button:active, .button:active { transform: translateY(1px); }
+button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.chip {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  padding: 2px 7px;
+  border-radius: 4px;
+  white-space: nowrap;
+  background: var(--surface-sunk);
+  color: var(--ink-muted);
+}
+.chip.crit { background: var(--critical-soft); color: var(--critical); }
+.chip.warn { background: var(--warning-soft); color: var(--warning); }
+.chip.pos { background: var(--positive-soft); color: var(--positive); }
+.chip.mute { background: var(--surface-sunk); color: var(--ink-muted); }
+code, .provenance { font-family: var(--mono); font-size: 12px; color: var(--ink-muted); }
+.provenance { display: block; min-width: 250px; line-height: 1.45; }
+
+.explainer {
+  background: var(--accent-soft);
+  border-left: 3px solid var(--accent);
+  padding: 12px 15px;
+  font-size: 13.5px;
+  color: var(--ink-muted);
+  margin: 0;
+}
+.mock-notice {
+  background: var(--warning-soft);
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--warning);
+  border-radius: 6px;
+  padding: 13px 16px;
+  font-size: 13.5px;
+  color: var(--ink-muted);
+  margin: 0;
+}
+.mock-notice strong { color: var(--warning); }
+.empty { padding: 40px; text-align: center; color: var(--ink-muted); }
+
+/* ---- payouts: expandable agent rows ---- */
+tr.agent-row { cursor: pointer; }
+tr.agent-row td:first-child { width: 34px; padding-right: 0; }
+.chev {
+  display: inline-flex;
+  width: 22px; height: 22px;
+  align-items: center; justify-content: center;
+  border-radius: 5px;
+  background: var(--surface-sunk);
+  color: var(--accent);
+  border: 0; padding: 0; box-shadow: none;
+}
+.chev svg { transition: transform 0.15s var(--ease); }
+tr.agent-row.open .chev svg { transform: rotate(90deg); }
+tr.agent-row.open > td { background: var(--accent-soft); }
+tr.detail-row > td { padding: 0; background: #FBFCFD; border-bottom: 1px solid var(--rule-strong); }
+tr.detail-row:hover > td { background: #FBFCFD; }
+.detail { padding: 16px 18px 20px 48px; display: flex; flex-direction: column; gap: 14px; }
+.detail h3 { margin: 0; font-size: 13px; font-weight: 650; }
+.detail h3 .sub { display: inline; font-weight: 400; margin-left: 8px; }
+.detail .inner { border: 1px solid var(--rule); border-radius: 7px; overflow: hidden; background: var(--surface); }
+.detail .inner th { background: #F1F4F7; }
+.sum-line {
+  display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center;
+  font-size: 13px; color: var(--ink-muted);
+}
+.sum-line b { font-family: var(--mono); font-weight: 600; color: var(--ink); font-size: 13px; }
+.sum-line .op { color: var(--ink-faint); }
+.sum-line .total b { color: var(--positive); }
+
+/* ---- exceptions queue ---- */
+.queue { display: grid; grid-template-columns: minmax(230px, 300px) 1fr; }
+.queue > div { min-width: 0; }
+.queue .codes { border-right: 1px solid var(--rule); background: var(--surface-sunk); }
+.queue .codes a {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: baseline;
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--rule);
+  color: var(--ink);
+  text-decoration: none;
+}
+.queue .codes a:hover { background: var(--surface); }
+.queue .codes a.active { background: var(--surface); box-shadow: inset 3px 0 0 var(--accent); }
+.queue .codes .code-name { font-family: var(--mono); font-size: 12px; font-weight: 600; word-break: break-word; }
+.queue .codes .code-plain { font-size: 12.5px; color: var(--ink-muted); display: block; }
+.queue .codes .code-meta { font-size: 12px; color: var(--ink-faint); font-variant-numeric: tabular-nums; }
+details.resolve summary { cursor: pointer; font-size: 12.5px; color: var(--accent); font-weight: 600; }
+details.resolve .form { display: flex; flex-direction: column; gap: 8px; margin: 9px 0 6px; max-width: 460px; min-width: 240px; }
+.assign { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+.assign select { padding: 6px 8px; font-size: 13px; }
+.assign button { padding: 6px 12px; }
+
+/* ---- reconciliation ---- */
+.review-strip { padding: 14px 18px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.review-strip .chip.big { font-size: 15px; }
+.filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.filters button { padding: 6px 12px; font-size: 12.5px; }
+.filters input { min-width: 200px; flex: 1; max-width: 320px; }
+.search-wrap { position: relative; display: inline-flex; flex: 1; max-width: 320px; min-width: 200px; }
+.search-wrap svg { position: absolute; left: 9px; top: 50%; transform: translateY(-50%); color: var(--ink-faint); pointer-events: none; }
+.search-wrap input { padding-left: 30px; width: 100%; max-width: none; }
+
+/* ---- comp rules ---- */
+.carrier-block { margin: 0 0 18px; }
+.carrier-block:last-child { margin-bottom: 0; }
+.carrier-name { margin: 0 0 6px; font-size: 15px; display: flex; align-items: baseline; gap: 10px; }
+.carrier-name .cn-count { font-size: 12px; font-weight: 400; color: var(--ink-faint); }
+.rate-line { border: 1px solid var(--rule); border-radius: 8px; padding: 8px 12px; margin: 0 0 6px; background: var(--surface); }
+.rate-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; }
+.rate-head .agent { font-weight: 600; min-width: 170px; }
+.rate-head .rate-val { font-weight: 700; font-variant-numeric: tabular-nums; min-width: 64px; }
+.rate-head .mode { font-size: 12px; color: var(--ink-faint); }
+.rate-head .from { font-size: 12px; color: var(--ink-faint); }
+.rate-head .spacer { margin-left: auto; }
+.rate-head details { font-size: 13px; }
+.rate-head details > summary { cursor: pointer; color: var(--accent); list-style: none; font-weight: 600; }
+.rate-head details > summary::-webkit-details-marker { display: none; }
+.rate-hist { flex-basis: 100%; font-size: 13px; }
+.rate-hist ul { list-style: none; margin: 6px 0 2px; padding: 8px 0 0; border-top: 1px dashed var(--rule); }
+.rate-hist li { padding: 3px 0; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+#ruleTable td { white-space: nowrap; }
+#ruleTable td:nth-child(5) { white-space: normal; min-width: 120px; }
+.st { font-size: 10px; text-transform: uppercase; letter-spacing: .03em; padding: 2px 6px; border-radius: 10px; border: 1px solid var(--rule); white-space: nowrap; font-weight: 600; }
+.st-Active { border-color: #0F6E56; color: #0F6E56; }
+.st-Open { border-color: #A2411F; color: #A2411F; }
+.st-Earlier { border-color: var(--rule-strong); color: var(--ink-faint); }
+
+/* ---- navigation groups ---- */
+nav.tabs .nav-group {
+  align-self: center;
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  font-weight: 700;
+  color: rgba(245, 242, 238, 0.45);
+  padding: 0 6px 0 0;
+  white-space: nowrap;
+}
+nav.tabs .nav-group ~ .nav-group { margin-left: 14px; padding-left: 18px; border-left: 1px solid rgba(245, 242, 238, 0.18); }
+@media (min-width: 761px) {
+  header.top { gap: 0 24px; }
+  nav.tabs { order: 3; flex-basis: calc(100% + 48px); margin: 0 -24px; padding: 0 24px; border-top: 1px solid rgba(245, 242, 238, 0.10); }
+  nav.tabs a { padding: 11px 13px 9px; }
+}
+
+/* ---- shared by the CRM screens ---- */
+input[type="date"], input[type="number"] {
+  font-family: var(--sans);
+  font-size: 14px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--rule-strong);
+  border-radius: 5px;
+  padding: 6px 9px;
+}
+button.danger { background: var(--surface); color: var(--critical); border: 1.5px solid var(--critical); box-shadow: none; }
+.back-link { font-size: 13.5px; font-weight: 600; text-decoration: none; }
+.back-link:hover { text-decoration: underline; }
+.avatar { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 13px; flex: none; }
+.pill { display: inline-block; font-size: 11.5px; font-weight: 600; padding: 2px 9px; border-radius: 99px; background: var(--surface-sunk); color: var(--ink-muted); white-space: nowrap; }
+.pill.status { background: var(--accent-soft); color: var(--accent); }
+.pill.lost { background: var(--critical-soft); color: var(--critical); }
+.pill.ok { background: var(--positive-soft); color: var(--positive); }
+.lead-pills { display: flex; flex-wrap: wrap; gap: 5px; }
+.board-filters { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; }
+.board-filters select { max-width: 100%; }
+.filter-label { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--ink-muted); }
+.clear-filters { font-size: 13px; font-weight: 600; }
+.act { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.act-label { font-size: 11px; font-weight: 650; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-faint); }
+.act-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.act-row input[type="text"] { flex: 1; min-width: 120px; }
+.act-row button, .touch-form button { padding: 6px 12px; }
+
+/* ---- prospecting board ---- */
+.board-toolbar { display: flex; flex-direction: column; gap: 12px; }
+.toolbar-top { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+.seg { display: inline-flex; border: 1.5px solid var(--rule-strong); border-radius: 8px; overflow: hidden; }
+.seg button { border: 0; border-radius: 0; background: var(--surface); color: var(--accent); box-shadow: none; padding: 7px 18px; }
+.seg button.on { background: var(--navy); color: var(--cream); }
+.add-form { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; box-shadow: var(--shadow); padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.add-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px 14px; }
+.field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: var(--ink-muted); min-width: 0; }
+.field input, .field select, .field textarea { width: 100%; }
+.board-hidden { font-size: 13px; color: var(--ink-muted); margin: 0 0 12px; }
+.board { display: grid; grid-template-columns: repeat(auto-fit, minmax(255px, 1fr)); gap: 14px; align-items: start; }
+.board-col { background: var(--surface-sunk); border: 1px solid var(--rule); border-radius: 10px; min-width: 0; }
+.col-head { display: flex; align-items: center; gap: 8px; padding: 11px 14px 9px; font-weight: 650; font-size: 13.5px; }
+.col-head .col-name { flex: 1; }
+.col-count { font-family: var(--mono); font-size: 11.5px; font-weight: 700; background: var(--surface); border-radius: 9px; padding: 1px 7px; color: var(--ink-muted); }
+.col-body { padding: 0 10px 10px; display: flex; flex-direction: column; gap: 10px; }
+.board.single .col-body { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); align-items: start; }
+.col-empty { font-size: 13px; color: var(--ink-faint); padding: 6px 4px 8px; margin: 0; }
+.lead-card { background: var(--surface); border: 1px solid var(--rule); border-radius: 9px; padding: 12px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.lead-card.is-stale { border-left: 3px solid var(--warning); }
+.lead-top { display: flex; gap: 10px; align-items: center; }
+.lead-id { min-width: 0; display: flex; flex-direction: column; flex: 1; }
+.lead-name { font-weight: 650; font-size: 14.5px; color: var(--ink); text-decoration: none; }
+.lead-name:hover { text-decoration: underline; }
+.lead-co { font-size: 12px; color: var(--ink-faint); }
+.lead-contact { display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 12px; color: var(--ink-muted); }
+.lead-contact span { overflow-wrap: anywhere; }
+.lead-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 12px; color: var(--ink-muted); }
+.dots { display: inline-flex; gap: 3px; }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--rule-strong); }
+.dot.on { background: var(--accent); }
+.touch-label.stale { color: var(--warning); font-weight: 650; }
+.follow { font-size: 12.5px; font-weight: 600; color: var(--ink-muted); }
+.follow.overdue, .follow-overdue { color: var(--critical); font-weight: 650; }
+.follow.due-today { color: var(--accent); }
+.appt-when { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 650; color: var(--ink-muted); }
+.card-link { font-size: 12.5px; font-weight: 650; color: var(--accent); text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+.card-link:hover { text-decoration: underline; }
+.book-body, .action-grid { margin-top: 2px; padding: 10px; border: 1px solid var(--rule); border-radius: 8px; background: #FBFCFD; display: flex; flex-direction: column; gap: 8px; }
+.action-grid { gap: 12px; }
+.book-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 600; color: var(--ink-muted); }
+.book-row select, .book-row input { max-width: 62%; }
+.book-slots { display: flex; flex-wrap: wrap; gap: 6px; }
+.slot-btn { font-size: 12.5px; font-weight: 600; padding: 5px 9px; border: 1px solid var(--rule-strong); border-radius: 6px; background: var(--surface); color: var(--ink); box-shadow: none; }
+.slot-btn:hover { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); opacity: 1; }
+.book-hint { font-size: 12.5px; color: var(--ink-faint); }
+
+/* ---- lead and client records ---- */
+.detail-head { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 14px 16px; justify-content: space-between; }
+.detail-head .who { display: flex; gap: 14px; align-items: center; min-width: 0; }
+.avatar-lg { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 18px; flex: none; }
+.detail-head h1 { margin: 0; line-height: 1.15; font-size: 22px; font-weight: 650; }
+.detail-head .co { color: var(--ink-muted); font-size: 14px; }
+.detail-contact { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 4px 0 0; font-size: 14px; }
+.detail-contact span { overflow-wrap: anywhere; }
+.detail-summary { display: flex; flex-wrap: wrap; gap: 10px; }
+.sumcard { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 11px 15px; min-width: 130px; flex: 1 1 130px; max-width: 240px; box-shadow: var(--shadow); }
+.sumcard .k { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-faint); font-weight: 600; }
+.sumcard .val { font-size: 18px; font-weight: 620; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.sumcard .val.crit { color: var(--critical); }
+.detail-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px 28px; }
+.detail-grid .dk { font-size: 11.5px; color: var(--ink-faint); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; }
+.detail-grid .dv { font-size: 15px; margin-top: 2px; overflow-wrap: anywhere; }
+.touch-form { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.touch-form input[type="text"] { flex: 1; min-width: 200px; }
+.touch-form + .touch-form { margin-top: 10px; }
+.timeline { list-style: none; margin: 0; padding: 0; }
+.tl-item { display: grid; grid-template-columns: 96px 1fr; gap: 14px; padding: 12px 0; border-top: 1px solid var(--rule); }
+.tl-item:first-child { border-top: none; padding-top: 0; }
+.tl-date { font-size: 12px; color: var(--ink-faint); font-variant-numeric: tabular-nums; padding-top: 2px; }
+.tl-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.tl-kind { font-size: 11px; font-weight: 650; letter-spacing: 0.04em; text-transform: uppercase; padding: 2px 8px; border-radius: 99px; width: max-content; background: var(--accent-soft); color: var(--accent); }
+.tl-kind.status { background: var(--surface-sunk); color: var(--ink-muted); }
+.tl-kind.note { background: var(--positive-soft); color: var(--positive); }
+.tl-text { font-size: 14px; }
+.tl-text.muted { color: var(--ink-faint); font-style: italic; }
+.tl-agent { font-size: 12px; color: var(--ink-faint); }
+
+/* ---- sales tracker and each agent's day ---- */
+.tracker-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+.tracker-tabs button { background: var(--surface); color: var(--ink); border: 1px solid var(--rule-strong); border-radius: 999px; box-shadow: none; padding: 6px 14px; font-size: 13.5px; font-weight: 500; }
+.tracker-tabs button.on { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 650; }
+.tracker-tabs .n { opacity: 0.75; margin-left: 5px; font-family: var(--mono); font-size: 12px; }
+.tracker-filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 0 0 14px; }
+.tracker-filters .search-wrap { margin-left: auto; max-width: 360px; flex: 1 1 280px; }
+.appt { border: 1px solid var(--rule); border-radius: 12px; margin: 0 0 12px; background: var(--surface); }
+.appt.add-appt { border-style: dashed; border-color: var(--accent); }
+.appt-sum { padding: 13px 16px; display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; color: var(--ink); text-decoration: none; }
+.appt-sum .who { font-weight: 650; }
+.appt-sum .who .sub { display: inline; font-weight: 400; }
+.appt.add-appt .who { color: var(--accent); }
+.appt-sum .meta { color: var(--ink-muted); font-size: 13px; display: flex; gap: 6px 14px; flex-wrap: wrap; align-items: center; margin-left: auto; }
+.appt .editor { padding: 14px 16px 16px; border-top: 1px solid var(--rule); display: flex; flex-direction: column; gap: 14px; }
+.editor-row { display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: flex-start; }
+.editor-row > .act { flex: 1 1 260px; }
+.appt-history ul { list-style: none; margin: 4px 0 0; padding: 0; font-size: 13.5px; }
+.appt-history li { padding: 3px 0; }
+.appt-history .sub { display: inline; margin-right: 6px; }
+.agent-day-block { margin: 0 0 18px; }
+.agent-day-block:last-child { margin-bottom: 0; }
+.agent-day-block h3 { margin: 0 0 6px; font-size: 15px; }
+.agent-day-block .day { margin: 0 0 8px; }
+.day-label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-faint); margin-bottom: 2px; }
+.day.is-today .day-label { color: var(--accent); font-weight: 700; }
+ul.slots { list-style: none; margin: 0; padding: 0; }
+ul.slots li { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--rule); }
+ul.slots li .time { font-variant-numeric: tabular-nums; font-weight: 650; min-width: 158px; }
+.meet { margin-left: auto; display: flex; gap: 6px; align-items: center; }
+.meet-btn { font-size: 12px; padding: 3px 9px; border: 1px solid var(--rule-strong); border-radius: 6px; background: var(--surface); color: var(--ink); box-shadow: none; }
+.meet-btn:hover { border-color: var(--accent); color: var(--accent); opacity: 1; }
+.meet-undo { font-size: 11.5px; border: 0; background: none; color: var(--ink-faint); box-shadow: none; text-decoration: underline; padding: 0; }
+
+/* ---- book of business ---- */
+.book-actions { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+.book-table td form, .book-table td button { white-space: nowrap; }
+.book-table td button { padding: 5px 11px; }
+.plan-seg.ended { text-decoration: line-through; text-decoration-color: var(--rule-strong); }
+ol.explainer { line-height: 1.7; padding-left: 2.2em; }
+
+.toast {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100vw - 32px);
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: var(--navy);
+  color: var(--cream);
+  font-size: 13.5px;
+  box-shadow: 0 4px 10px rgba(27, 36, 44, 0.08), 0 14px 32px rgba(27, 36, 44, 0.18);
+  transition: opacity 0.4s var(--ease), transform 0.4s var(--ease);
+}
+.toast svg { flex: none; color: #8FD3B0; }
+.toast.out { opacity: 0; transform: translate(-50%, 8px); }
+
+.screen[hidden] { display: none; }
+.screen { display: flex; flex-direction: column; gap: 26px; }
+
+@media (max-width: 860px) {
+  .queue { grid-template-columns: 1fr; }
+  .queue .codes { border-right: none; border-bottom: 1px solid var(--rule); }
+}
+@media (max-width: 760px) {
+  body { overflow-x: hidden; }
+  .demo-bar { grid-template-columns: 1fr 1fr; padding: 7px 14px; font-size: 12px; }
+  .demo-bar .mid { grid-column: 1 / -1; grid-row: 2; text-align: left; color: #B9C2CB; }
+  .banner { padding: 8px 14px; }
+  header.top { padding: 0 14px; gap: 10px; }
+  .brand { padding: 8px 0; }
+  .nav-burger { display: inline-flex; order: 2; margin-left: auto; }
+  .whoami { order: 3; flex-basis: 100%; justify-content: flex-start; flex-wrap: wrap; gap: 10px; padding: 0 0 10px; }
+  nav.tabs { display: none; order: 4; flex-basis: 100%; flex-direction: column; gap: 0; padding-bottom: 8px; }
+  .nav-toggle:checked ~ nav.tabs { display: flex; }
+  nav.tabs a { padding: 13px 8px; border-bottom: 1px solid rgba(245, 242, 238, 0.10); border-left: 3px solid transparent; }
+  nav.tabs a.active { background: rgba(224, 122, 95, 0.12); border-left-color: var(--primary); border-bottom-color: rgba(245, 242, 238, 0.10); }
+  main { padding: 18px 14px 64px; gap: 18px; }
+  .screen { gap: 18px; }
+  .page-head h1 { font-size: 20px; }
+  section.panel > header { padding: 12px 14px; }
+  .panel-body { padding: 14px; overflow-x: auto; }
+  select, input[type="text"], input[type="search"], textarea, button { font-size: 16px; min-height: 42px; }
+  .chev { min-height: 0; }
+  .filters button { font-size: 13px; min-height: 38px; }
+  .tiles { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+  .tile .value { font-size: 21px; }
+  .controls { gap: 8px; }
+  .scroll > table { min-width: 720px; }
+  .detail { padding: 14px 12px 16px 12px; }
+  .detail .inner table { min-width: 760px; }
+  .rate-head .agent { min-width: 0; flex-basis: 100%; }
+  .tiles .tile:last-child:nth-child(odd) { grid-column: 1 / -1; }
+
+  /* Payouts on a phone: keep agent, commission and pay; the rest is in the opened row. */
+  .scroll > table.pay-table { min-width: 0; table-layout: fixed; }
+  .pay-table .hide-m { display: none; }
+  .pay-table th, .pay-table td { padding-left: 8px; padding-right: 8px; }
+  .pay-table th:first-child { width: 38px; }
+  .pay-table th.w-num { width: 96px; }
+  .pay-table td.strong .chip { display: table; margin-top: 3px; }
+
+  /* Exceptions on a phone: each row becomes a card so the action is in reach. */
+  .scroll > table.exc-table { min-width: 0; }
+  .exc-table thead { display: none; }
+  .exc-table, .exc-table tbody, .exc-table tr, .exc-table td { display: block; }
+  .exc-table tr { padding: 12px 14px; border-bottom: 1px solid var(--rule); }
+  .exc-table tr:last-child { border-bottom: none; }
+  .exc-table td { border: none; padding: 3px 0; }
+  .exc-table td[data-label] { display: flex; gap: 10px; align-items: baseline; }
+  .exc-table td[data-label]::before {
+    content: attr(data-label);
+    flex: none; width: 82px;
+    font-family: var(--sans); font-size: 11px; font-weight: 650; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-faint);
+  }
+  .exc-table td.num { text-align: left; }
+  .exc-table td.act { padding-top: 10px; }
+  .exc-table td.empty { padding: 28px 0; }
+  .review-strip { padding: 12px 14px; }
+
+  /* The grouped menu and the CRM screens on a phone. */
+  nav.tabs .nav-group, nav.tabs .nav-group ~ .nav-group { align-self: stretch; margin: 0; padding: 14px 8px 5px; border-left: none; }
+  input[type="date"], input[type="number"] { font-size: 16px; min-height: 42px; max-width: 100%; }
+  .slot-btn, .meet-btn, .tracker-tabs button, .seg button { font-size: 14px; min-height: 38px; }
+  .meet-undo { min-height: 0; font-size: 13px; }
+  .board { grid-template-columns: 1fr; }
+  .board-filters > select { flex: 1 1 40%; min-width: 0; }
+  .board-filters .search-wrap { flex: 1 1 100%; max-width: none; }
+  .filter-label { flex: 1 1 100%; }
+  .filter-label select { flex: 1; }
+  .tracker-filters .search-wrap { margin-left: 0; flex: 1 1 100%; max-width: none; }
+  .appt-sum { padding: 12px 14px; }
+  .appt-sum .meta { margin-left: 0; flex-basis: 100%; }
+  .appt .editor { padding: 12px 14px 14px; }
+  .tl-item { grid-template-columns: 78px 1fr; gap: 10px; }
+  ul.slots li .time { min-width: 0; flex-basis: 100%; }
+  .meet { margin-left: 0; }
+  .sumcard { max-width: none; }
+  .touch-form input[type="text"] { min-width: 0; flex-basis: 100%; }
+  .book-row select, .book-row input { max-width: 66%; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<div class="demo-bar">
+  <div><a href="/work">&larr; All examples</a></div>
+  <div class="mid">Agency Platform &middot; example with sample data</div>
+  <div class="right">Built by <strong>SaaSless Forge</strong></div>
+</div>
+
+<div class="banner">
+  <strong>Sample data.</strong>
+  <span>Every agent, carrier, client and figure on this screen is invented for this example.</span>
+</div>
+
+<header class="top">
+  <div class="brand">
+    <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
+      <rect width="30" height="30" rx="7" fill="#FF7D5C"/>
+      <path d="M8 21V14M13 21V9M18 21v-5M23 21v-9" stroke="#fff" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+    </svg>
+    <span class="brand-name">Agency Platform
+      <span class="brand-sub">An independent insurance agency</span>
+    </span>
+  </div>
+
+  <input class="nav-toggle" id="navToggle" type="checkbox">
+  <label class="nav-burger" for="navToggle" aria-label="Menu" role="button" tabindex="0">
+    <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+  </label>
+
+  <nav class="tabs" id="tabs">
+    <span class="nav-group">CRM</span>
+    <a href="#prospecting" data-nav="prospecting">Prospecting</a>
+    <a href="#sales-tracker" data-nav="sales-tracker">Sales tracker</a>
+    <a href="#book" data-nav="book">Book of business</a>
+    <span class="nav-group">Commissions</span>
+    <a href="#payouts" data-nav="payouts">Payouts</a>
+    <a href="#reconciliation" data-nav="reconciliation">Reconciliation</a>
+    <a href="#exceptions" data-nav="exceptions">Exceptions<span class="pip" id="navPip"></span></a>
+    <a href="#comp-rules" data-nav="comp-rules">Comp rules</a>
+  </nav>
+
+  <div class="whoami">
+    <span>Jordan Ellis</span>
+    <span class="role-chip">Operations</span>
+  </div>
+</header>
+
+<main id="main">
+  <div class="screen" id="screen-prospecting" hidden></div>
+  <div class="screen" id="screen-sales-tracker" hidden></div>
+  <div class="screen" id="screen-book" hidden></div>
+  <div class="screen" id="screen-payouts"></div>
+  <div class="screen" id="screen-reconciliation" hidden></div>
+  <div class="screen" id="screen-exceptions" hidden></div>
+  <div class="screen" id="screen-comp-rules" hidden></div>
+</main>
+
+<div class="toast out" id="toast" role="status" aria-live="polite" hidden>
+  <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 5" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <span id="toastText"></span>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ================================================================== */
+  /* Sample data. Everything below is invented for this example.        */
+  /* Money is held in whole cents so the sums are exact.                */
+  /* ================================================================== */
+
+  var PERIODS = ["2026-09", "2026-10", "2026-11"];
+  var TIERS = ["Major medical", "Ancillary", "Life", "Medicare"];
+
+  var AGENTS = [
+    { name: "Dana Whitlow", base: 240000 },
+    { name: "Marcus Oyelaran", base: 200000 },
+    { name: "Priya Venkataraman", base: 220000 },
+    { name: "Tobias Reyes", base: 180000 }
+  ];
+
+  /* The dated rate table. A change adds a row with a new start date. Nothing is overwritten.
+     mode: percent (share of commission received), pmpm (dollars per member per month),
+     flat (dollars per statement row). rate null = open, not decided yet. */
+  var RULES = [
+    { id: 1,  agent: "Dana Whitlow",       tier: "Major medical", mode: "percent", rate: 0.40, from: "2025-01-01", source: "Comp plan 2025" },
+    { id: 2,  agent: "Dana Whitlow",       tier: "Major medical", mode: "percent", rate: 0.45, from: "2026-10-01", source: "Tenure step, year 3" },
+    { id: 3,  agent: "Dana Whitlow",       tier: "Ancillary",     mode: "percent", rate: 0.30, from: "2025-01-01", source: "Comp plan 2025" },
+    { id: 4,  agent: "Dana Whitlow",       tier: "Life",          mode: "percent", rate: 0.50, from: "2025-01-01", source: "Comp plan 2025" },
+    { id: 5,  agent: "Dana Whitlow",       tier: "Medicare",      mode: "pmpm",    rate: 600,  from: "2025-06-01", source: "Medicare addendum" },
+    { id: 6,  agent: "Marcus Oyelaran",    tier: "Major medical", mode: "percent", rate: 0.35, from: "2025-03-01", source: "Offer letter" },
+    { id: 7,  agent: "Marcus Oyelaran",    tier: "Ancillary",     mode: "percent", rate: 0.30, from: "2025-03-01", source: "Offer letter" },
+    { id: 8,  agent: "Marcus Oyelaran",    tier: "Life",          mode: "percent", rate: null, from: "2026-09-01", source: "Waiting on the owner's decision" },
+    { id: 9,  agent: "Marcus Oyelaran",    tier: "Medicare",      mode: "pmpm",    rate: 500,  from: "2025-03-01", source: "Offer letter" },
+    { id: 10, agent: "Priya Venkataraman", tier: "Major medical", mode: "percent", rate: 0.38, from: "2025-01-01", source: "Comp plan 2025" },
+    { id: 11, agent: "Priya Venkataraman", tier: "Major medical", mode: "percent", rate: 0.42, from: "2026-11-01", source: "Tenure step, year 2" },
+    { id: 12, agent: "Priya Venkataraman", tier: "Ancillary",     mode: "flat",    rate: 1500, from: "2025-01-01", source: "Comp plan 2025" },
+    { id: 13, agent: "Priya Venkataraman", tier: "Life",          mode: "percent", rate: 0.50, from: "2026-01-01", source: "Life license added" },
+    { id: 14, agent: "Tobias Reyes",       tier: "Major medical", mode: "percent", rate: 0.33, from: "2026-02-01", source: "Offer letter" },
+    { id: 15, agent: "Tobias Reyes",       tier: "Ancillary",     mode: "percent", rate: 0.28, from: "2026-02-01", source: "Offer letter" },
+    { id: 16, agent: "Tobias Reyes",       tier: "Medicare",      mode: "pmpm",    rate: 500,  from: "2026-02-01", source: "Offer letter" },
+    { id: 17, agent: "Tobias Reyes",       tier: "Life",          mode: "percent", rate: 0.45, from: "2026-02-01", source: "Offer letter" }
+  ];
+
+  /* The sales tracker: what each agent recorded when the sale closed.
+     est = projected monthly commission to the agency, members = people recorded on the policy.
+     paid = what the carrier statement actually showed: [commission received, members paid, row type]. */
+  var POLICIES = [
+    { token: "P-1001", client: "Halvorsen family",  agent: "Dana Whitlow", carrier: "Northgate Health",    tier: "Major medical", members: 4, est: 31000,
+      paid: { "2026-09": [31000, 4, "renewal"], "2026-10": [31000, 4, "renewal"], "2026-11": [31000, 4, "renewal"] } },
+    { token: "P-1002", client: "Adeyemi family",    agent: "Dana Whitlow", carrier: "Copperline Mutual",   tier: "Major medical", members: 6, est: 46800,
+      paid: { "2026-09": [46800, 6, "renewal"], "2026-10": [46800, 6, "renewal"], "2026-11": [31200, 4, "renewal"] } },
+    { token: "P-1003", client: "Castellano, M.",    agent: "Dana Whitlow", carrier: "Bluefern Life",       tier: "Life",          members: 1, est: 9500,
+      paid: { "2026-09": [9500, 1, "renewal"], "2026-10": [9500, 1, "renewal"], "2026-11": [9500, 1, "renewal"] } },
+    { token: "P-1004", client: "Whitfield, G. and T.", agent: "Dana Whitlow", carrier: "Summit Crest Senior", tier: "Medicare",   members: 2, est: 4400,
+      paid: { "2026-09": [4400, 2, "renewal"], "2026-10": [4400, 2, "renewal"], "2026-11": [4400, 2, "renewal"] } },
+    { token: "P-1005", client: "Brannigan, O.",     agent: "Dana Whitlow", carrier: "Summit Crest Senior", tier: "Medicare",      members: 2, est: 2200,
+      paid: { "2026-09": [2200, 2, "renewal"], "2026-10": [2200, 2, "renewal"], "2026-11": [1000, 2, "renewal"] } },
+    { token: "P-1006", client: "Nakagawa family",   agent: "Dana Whitlow", carrier: "Harbor Pine Dental",  tier: "Ancillary",     members: 3, est: 5400,
+      paid: { "2026-09": [5400, 3, "new"], "2026-10": [5400, 3, "renewal"], "2026-11": [5400, 3, "renewal"] } },
+
+    { token: "P-2001", client: "Thibodeaux family", agent: "Marcus Oyelaran", carrier: "Northgate Health",  tier: "Major medical", members: 5, est: 39500,
+      paid: { "2026-09": [39500, 5, "renewal"], "2026-10": [39500, 5, "renewal"], "2026-11": [39500, 5, "renewal"] } },
+    { token: "P-2002", client: "Rasmussen, K.",     agent: "Marcus Oyelaran", carrier: "Copperline Mutual", tier: "Major medical", members: 2, est: 18000,
+      paid: { "2026-09": [18000, 2, "renewal"], "2026-10": [18000, 2, "renewal"], "2026-11": [19600, 2, "renewal"] } },
+    { token: "P-2003", client: "Delacroix, H.",     agent: "Marcus Oyelaran", carrier: "Bluefern Life",     tier: "Life",          members: 1, est: 12000,
+      paid: { "2026-09": [12000, 1, "new"], "2026-10": [12000, 1, "renewal"], "2026-11": [12000, 1, "renewal"] } },
+    { token: "P-2004", client: "Abernathy, L.",     agent: "Marcus Oyelaran", carrier: "Summit Crest Senior", tier: "Medicare",    members: 1, est: 2400,
+      paid: { "2026-09": [2400, 1, "renewal"], "2026-10": [2400, 1, "renewal"], "2026-11": [2400, 1, "renewal"] } },
+    { token: "P-2005", client: "Yoon family",       agent: "Marcus Oyelaran", carrier: "Lanternview Vision", tier: "Ancillary",    members: 4, est: 3600,
+      paid: { "2026-09": [3600, 4, "renewal"], "2026-10": [3600, 4, "renewal"] } },
+
+    { token: "P-3001", client: "Montgomery family", agent: "Priya Venkataraman", carrier: "Northgate Health",  tier: "Major medical", members: 3, est: 26500,
+      paid: { "2026-09": [26500, 3, "renewal"], "2026-10": [26500, 3, "renewal"], "2026-11": [26500, 3, "renewal"] } },
+    { token: "P-3002", client: "Eriksen family",    agent: "Priya Venkataraman", carrier: "Copperline Mutual", tier: "Major medical", members: 7, est: 54000,
+      paid: { "2026-09": [54000, 7, "renewal"], "2026-10": [54000, 7, "renewal"], "2026-11": [54000, 7, "renewal"] } },
+    { token: "P-3003", client: "Ferreira, J.",      agent: "Priya Venkataraman", carrier: "Harbor Pine Dental", tier: "Ancillary",    members: 1, est: 2200,
+      paid: { "2026-09": [2200, 1, "renewal"], "2026-10": [2200, 1, "renewal"], "2026-11": [2200, 1, "renewal"] } },
+    { token: "P-3004", client: "Pemberton, A.",     agent: "Priya Venkataraman", carrier: "Summit Crest Senior", tier: "Medicare",    members: 1, est: 2400, start: "2026-10",
+      paid: { "2026-10": [2400, 1, "new"], "2026-11": [2400, 1, "renewal"] } },
+    { token: "P-3005", client: "Kowalczyk, S.",     agent: "Priya Venkataraman", carrier: "Bluefern Life",     tier: "Life",          members: 1, est: 14000,
+      paid: { "2026-09": [14000, 1, "new"], "2026-10": [14000, 1, "renewal"], "2026-11": [14000, 1, "renewal"] } },
+
+    { token: "P-4001", client: "Sandoval family",   agent: "Tobias Reyes", carrier: "Northgate Health",    tier: "Major medical", members: 4, est: 30000,
+      paid: { "2026-09": [30000, 4, "renewal"], "2026-10": [30000, 4, "renewal"], "2026-11": [30000, 4, "renewal"] } },
+    { token: "P-4002", client: "Hargrove family",   agent: "Tobias Reyes", carrier: "Copperline Mutual",   tier: "Major medical", members: 5, est: 41000, end: "2026-10",
+      paid: { "2026-09": [41000, 5, "new"], "2026-10": [-41000, 5, "chargeback"] } },
+    { token: "P-4003", client: "Osei, B.",          agent: "Tobias Reyes", carrier: "Lanternview Vision",  tier: "Ancillary",     members: 2, est: 2800,
+      paid: { "2026-09": [2800, 2, "renewal"], "2026-10": [2800, 2, "renewal"], "2026-11": [2800, 2, "renewal"] } },
+    { token: "P-4004", client: "Marchetti, D.",     agent: "Tobias Reyes", carrier: "Summit Crest Senior", tier: "Medicare",      members: 2, est: 4600,
+      paid: { "2026-09": [4600, 2, "renewal"], "2026-10": [4600, 2, "renewal"], "2026-11": [4600, 2, "renewal"] } }
+  ];
+
+  /* Statement lines that match nothing in the sales tracker. */
+  var LOOSE_LINES = [
+    { id: "P-9001/2026-11", token: "P-9001", period: "2026-11", client: "Vandermeer family", agent: null, carrier: "Northgate Health",   tier: "Major medical", type: "new",   gross: 28500, members: 3 },
+    { id: "P-9002/2026-11", token: "P-9002", period: "2026-11", client: "Ibarra, C.",        agent: null, carrier: "Harbor Pine Dental", tier: "Ancillary",     type: "new",   gross: 4800,  members: 2 },
+    { id: "P-9003/2026-10", token: "P-9003", period: "2026-10", client: "Stroud, P.",        agent: null, carrier: "Bluefern Life",      tier: "Life",          type: "new",   gross: 11000, members: 1 },
+    { id: "BONUS/2026-11",  token: "",       period: "2026-11", client: "Quarterly production bonus", agent: null, carrier: "Copperline Mutual", tier: "Major medical", type: "bonus", gross: 60000, members: 0 }
+  ];
+
+  var CODES = {
+    RATE_EXCEEDS_RECEIPT: {
+      order: 0, plain: "Would pay more than was received",
+      text: "The agent's rate would pay out more than the carrier actually paid the agency on this row. An agent's cut is a share of what the agency received and can never be larger than it, so the row is refused instead of overpaid."
+    },
+    RATE_OPEN: {
+      order: 1, plain: "Rate not decided yet",
+      text: "A rate exists for this agent and category but it is marked open, meaning nobody has decided it yet. The system pays zero. It does not fill in a default, an average, or a rate borrowed from a similar category."
+    },
+    UNMAPPED_TIER: {
+      order: 2, plain: "No rate on file",
+      text: "No rate is set for this agent in this category for the period. The system will not choose a rate it was not given."
+    },
+    UNATTRIBUTED_CARRIER_ROW: {
+      order: 3, plain: "No agent attached",
+      text: "A carrier statement row arrived with no agent attached, so the system cannot say who sold it. It is held here until a person confirms the agent. Until then it is not paid to anyone."
+    },
+    NON_PAYABLE_BONUS: {
+      order: 4, plain: "Carrier bonus, no split rule",
+      text: "A carrier bonus with no rule for how it is shared. Splitting it would mean inventing the basis for the split, so it stays with the agency until someone records a decision."
+    }
+  };
+
+  /* ================================================================== */
+  /* State                                                              */
+  /* ================================================================== */
+
+  var state = {
+    screen: "payouts",
+    period: "2026-11",
+    expanded: {},            // agent name -> true
+    assigned: {},            // line id -> agent name (a person confirmed the agent)
+    resolved: {},            // line id -> note (a person recorded a decision)
+    excCode: null,
+    showResolved: false,
+    reconFilter: "all",
+    reconSearch: "",
+    ruleSearch: "",
+    ruleTier: "",
+    ruleStatus: ""
+  };
+
+  /* ================================================================== */
+  /* Helpers                                                            */
+  /* ================================================================== */
+
+  var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function money(cents) {
+    var neg = cents < 0;
+    var abs = Math.abs(cents);
+    var whole = Math.floor(abs / 100).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    var frac = ("0" + (abs % 100)).slice(-2);
+    return (neg ? "-$" : "$") + whole + "." + frac;
+  }
+  function monthLabel(p) { return MONTHS[+p.slice(5, 7) - 1] + " " + p.slice(0, 4); }
+  function dayLabel(d) { return d.slice(8, 10) + " " + MONTHS[+d.slice(5, 7) - 1] + " " + d.slice(0, 4); }
+  function plural(n, word) { return n + " " + word + (n === 1 ? "" : "s"); }
+  function sum(list, fn) { var t = 0; for (var i = 0; i < list.length; i++) t += fn(list[i]); return t; }
+  function numClass(c) { return c < 0 ? " neg" : (c === 0 ? " zero" : ""); }
+
+  function rateText(rule) {
+    if (rule.rate == null) return "open";
+    if (rule.mode === "percent") return (Math.round(rule.rate * 1000) / 10) + "%";
+    return money(rule.rate);
+  }
+  function modeText(rule) {
+    if (rule.mode === "percent") return "of commission received";
+    if (rule.mode === "pmpm") return "per member per month";
+    return "flat, per statement row";
+  }
+  /* Fourth Friday of the month after the period. */
+  function payDate(period) {
+    var y = +period.slice(0, 4), m = +period.slice(5, 7); // m is already "next month" as a 0 based index
+    if (m > 11) { m = 0; y += 1; }
+    var first = new Date(y, m, 1).getDay();
+    var day = 1 + ((5 - first + 7) % 7) + 21;
+    return ("0" + day).slice(-2) + " " + MONTHS[m] + " " + y;
+  }
+
+  /* ================================================================== */
+  /* The engine: plain arithmetic over the data above                   */
+  /* ================================================================== */
+
+  function buildLedger() {
+    var lines = [];
+    POLICIES.forEach(function (p) {
+      PERIODS.forEach(function (period) {
+        var paid = p.paid[period];
+        if (!paid) return;
+        lines.push({
+          id: p.token + "/" + period, token: p.token, period: period, client: p.client,
+          agent: p.agent, carrier: p.carrier, tier: p.tier,
+          gross: paid[0], members: paid[1], type: paid[2]
+        });
+      });
+    });
+    return lines.concat(LOOSE_LINES);
+  }
+  var LEDGER = buildLedger();
+
+  /* The rule in effect for an agent and category in a period: latest start date not after the period. */
+  function ruleFor(agent, tier, period) {
+    var asOf = period + "-01", best = null;
+    RULES.forEach(function (r) {
+      if (r.agent !== agent || r.tier !== tier || r.from > asOf) return;
+      if (!best || r.from > best.from) best = r;
+    });
+    return best;
+  }
+
+  function priceLine(line) {
+    var agent = state.assigned[line.id] || line.agent;
+    var out = { line: line, agent: agent, held: false, code: null, detail: "", amount: 0, rule: null, wasAssigned: !!state.assigned[line.id] };
+    function hold(code, detail) { out.held = true; out.code = code; out.detail = detail; return out; }
+
+    if (line.type === "bonus") return hold("NON_PAYABLE_BONUS", "Carrier bonus with no rule for how it is shared between agents.");
+    if (!agent) return hold("UNATTRIBUTED_CARRIER_ROW", "The statement line arrived with no agent attached and matches nothing in the sales tracker.");
+
+    var rule = ruleFor(agent, line.tier, line.period);
+    out.rule = rule;
+    if (!rule) return hold("UNMAPPED_TIER", "No " + line.tier + " rate is set for " + agent + " in " + monthLabel(line.period) + ".");
+    if (rule.rate == null) return hold("RATE_OPEN", agent + "'s " + line.tier + " rate (rule #" + rule.id + ") is marked open. Nothing is paid until a rate is entered.");
+
+    var sign = line.gross < 0 ? -1 : 1, amount;
+    if (rule.mode === "percent") amount = Math.round(line.gross * rule.rate);
+    else if (rule.mode === "pmpm") amount = sign * rule.rate * line.members;
+    else amount = sign * rule.rate;
+
+    if (line.gross > 0 && amount > line.gross) {
+      return hold("RATE_EXCEEDS_RECEIPT", "Rule #" + rule.id + " computes " + money(amount) + " on an agency receipt of " + money(line.gross) + ". An agent's cut cannot be more than the carrier paid.");
+    }
+    out.amount = amount;
+    return out;
+  }
+
+  function provenance(o) {
+    var r = o.rule;
+    return "rule #" + r.id + ": " + rateText(r) + " " + modeText(r) + " for " + r.agent + " / " + r.tier +
+      ", in effect from " + dayLabel(r.from) + " (" + r.source + ")";
+  }
+
+  var outcomes = [];
+  function recompute() { outcomes = LEDGER.map(priceLine); }
+
+  function isOpen(o) { return o.held && !state.resolved[o.line.id]; }
+
+  /* One agent, one period. Chargebacks net against commission, a shortfall carries to the
+     next period, the net is floored at zero, and base pay is added last. */
+  function agentPayouts(period) {
+    return AGENTS.map(function (a) {
+      var carry = 0, result = null;
+      for (var i = 0; i < PERIODS.length; i++) {
+        var p = PERIODS[i];
+        var mine = outcomes.filter(function (o) { return o.agent === a.name && o.line.period === p; });
+        var priced = mine.filter(function (o) { return !o.held; });
+        var held = mine.filter(function (o) { return o.held; });
+        var gross = sum(priced, function (o) { return o.amount; });
+        var netted = gross + carry;
+        var net = Math.max(0, netted);
+        var carryOut = Math.min(0, netted);
+        result = { agent: a.name, period: p, priced: priced, held: held, gross: gross, carryIn: carry,
+                   net: net, base: a.base, total: net + a.base, carryOut: carryOut };
+        if (p === period) break;
+        carry = carryOut;
+      }
+      return result;
+    });
+  }
+
+  /* Projected (sales tracker) against actual (carrier statements), one row per policy. */
+  function reconRows(period) {
+    var rows = [];
+    POLICIES.forEach(function (p) {
+      if (p.start && period < p.start) return;
+      if (p.end && period > p.end) return;
+      var lines = LEDGER.filter(function (l) { return l.token === p.token && l.period === period; });
+      var row = { client: p.client, token: p.token, agent: p.agent, carrier: p.carrier, projected: p.est,
+                  actual: 0, recorded: p.members, paidMembers: null, flag: "matched", reason: "" };
+      if (!lines.length) {
+        row.flag = "pending"; row.actual = null; row.variance = null;
+        row.reason = "No statement line from " + p.carrier + " for " + monthLabel(period) + " yet.";
+        rows.push(row); return;
+      }
+      row.actual = sum(lines, function (l) { return l.gross; });
+      row.paidMembers = lines[0].members;
+      row.variance = row.actual - row.projected;
+      var charge = lines.some(function (l) { return l.type === "chargeback"; });
+      if (row.paidMembers < row.recorded) {
+        row.flag = "member_short";
+        row.reason = "Agent recorded " + row.recorded + " members. Carrier paid on " + row.paidMembers + ".";
+      } else if (row.variance < -100) {
+        row.flag = "underpaid";
+        row.reason = charge ? "Chargeback on the statement. Carrier took back " + money(-row.actual) + "."
+                            : "Carrier paid " + money(-row.variance) + " less than projected.";
+      } else if (row.variance > 100) {
+        row.flag = "overpaid";
+        row.reason = "Carrier paid " + money(row.variance) + " more than projected.";
+      }
+      rows.push(row);
+    });
+    LEDGER.forEach(function (l) {
+      if (l.period !== period || l.type === "bonus") return;
+      if (POLICIES.some(function (p) { return p.token === l.token; })) return;
+      rows.push({ client: l.client, token: l.token, agent: state.assigned[l.id] || null, carrier: l.carrier, projected: 0,
+                  actual: l.gross, variance: l.gross, recorded: null, paidMembers: l.members, flag: "unmatched",
+                  reason: "On the carrier statement, but no sale in the tracker." });
+    });
+    return rows;
+  }
+
+  var FLAG = {
+    matched:      { label: "matched",        chip: "pos" },
+    underpaid:    { label: "underpaid",      chip: "crit" },
+    overpaid:     { label: "overpaid",       chip: "crit" },
+    member_short: { label: "member short",   chip: "crit" },
+    unmatched:    { label: "no sale",        chip: "crit" },
+    pending:      { label: "pending actual", chip: "warn" }
+  };
+  var FLAG_ORDER = ["underpaid", "overpaid", "member_short", "unmatched", "pending"];
+
+  /* ================================================================== */
+  /* Rendering                                                          */
+  /* ================================================================== */
+
+  /* On a phone the payout table shows four columns, so the opened row spans four. */
+  var NARROW = window.matchMedia("(max-width: 760px)");
+
+  var CHEV = '<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5L7 5 3 8.5" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var SEARCH = '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="6" cy="6" r="4.2" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M9.3 9.3L12.5 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+
+  function periodSelect() {
+    return '<label for="period-' + state.screen + '" class="role-chip">Period</label>' +
+      '<select id="period-' + state.screen + '" data-change="period">' +
+      PERIODS.slice().reverse().map(function (p) {
+        return '<option value="' + p + '"' + (p === state.period ? " selected" : "") + ">" + monthLabel(p) + "</option>";
+      }).join("") + "</select>";
+  }
+
+  function typeChip(t) { return '<span class="chip ' + (t === "chargeback" ? "crit" : "mute") + '">' + t + "</span>"; }
+
+  /* ---------- Payouts ---------- */
+  function renderPayouts() {
+    var period = state.period;
+    var pays = agentPayouts(period);
+    var total = sum(pays, function (p) { return p.total; });
+    var pricedCount = sum(pays, function (p) { return p.priced.length; });
+    var heldPeriod = outcomes.filter(function (o) { return o.line.period === period && isOpen(o); });
+    var openAll = outcomes.filter(isOpen).length;
+
+    var h = "";
+    h += '<div class="page-head"><h1>Payouts</h1><p>What each agent is paid for the period, built from the carrier statements and the dated rate table. ' +
+         "Chargebacks are netted against commission, a shortfall carries to the next period, and base pay is added last. " +
+         "Open an agent to see every row behind the number and the rule that priced it.</p></div>";
+    h += '<div class="controls">' + periodSelect() + "</div>";
+
+    h += '<section class="panel"><div class="tiles">' +
+      '<div class="tile"><span class="label">Total to pay</span><span class="value">' + money(total) + '</span><span class="meta">' + plural(pays.length, "agent") + ", " + monthLabel(period) + "</span></div>" +
+      '<div class="tile"><span class="label">Statement lines priced</span><span class="value">' + pricedCount + '</span><span class="meta">each one traced to a dated rule</span></div>' +
+      '<div class="tile"><span class="label">Held back</span><span class="value ' + (heldPeriod.length ? "crit" : "pos") + '">' + heldPeriod.length + '</span><span class="meta">' +
+        (heldPeriod.length ? '<a href="#exceptions">' + openAll + " open across all periods</a>. Refused, not guessed."
+                           : "Nothing held back in " + monthLabel(period)) + "</span></div>" +
+      '<div class="tile"><span class="label">Agents paid on</span><span class="value">' + payDate(period) + '</span><span class="meta">4th Friday of the month after ' + monthLabel(period) + "</span></div>" +
+      "</div></section>";
+
+    h += '<section class="panel"><header><h2>Payout by agent</h2><span class="note">' + monthLabel(period) + ". Select an agent to see the rows behind the figure.</span></header>";
+    h += '<div class="scroll"><table class="pay-table"><thead><tr><th></th><th>Agent</th><th class="num hide-m">Rows</th><th class="num w-num">Commission</th><th class="num hide-m">Carried in</th>' +
+         '<th class="num hide-m">Net</th><th class="num hide-m">Base</th><th class="num w-num">Pay</th><th class="num hide-m">Carries to next</th></tr></thead><tbody>';
+    pays.forEach(function (p) {
+      var open = !!state.expanded[p.agent];
+      var heldOpen = p.held.filter(isOpen).length;
+      h += '<tr class="agent-row' + (open ? " open" : "") + '" data-action="toggle-agent" data-agent="' + esc(p.agent) + '">' +
+        '<td><button class="chev" aria-expanded="' + open + '" aria-label="Show rows for ' + esc(p.agent) + '">' + CHEV + "</button></td>" +
+        '<td class="strong">' + esc(p.agent) + (heldOpen ? ' <span class="chip warn">' + heldOpen + " held</span>" : "") + "</td>" +
+        '<td class="num hide-m">' + p.priced.length + "</td>" +
+        '<td class="num' + numClass(p.gross) + '">' + money(p.gross) + "</td>" +
+        '<td class="num hide-m' + numClass(p.carryIn) + '">' + money(p.carryIn) + "</td>" +
+        '<td class="num hide-m">' + money(p.net) + "</td>" +
+        '<td class="num hide-m">' + money(p.base) + "</td>" +
+        '<td class="num strong">' + money(p.total) + "</td>" +
+        '<td class="num hide-m' + numClass(p.carryOut) + '">' + money(p.carryOut) + "</td></tr>";
+      if (open) h += '<tr class="detail-row"><td colspan="' + (NARROW.matches ? 4 : 9) + '">' + payoutDetail(p) + "</td></tr>";
+    });
+    h += "</tbody><tfoot><tr><td></td><td>All agents</td>" +
+      '<td class="num hide-m">' + pricedCount + "</td>" +
+      '<td class="num">' + money(sum(pays, function (p) { return p.gross; })) + "</td>" +
+      '<td class="num hide-m">' + money(sum(pays, function (p) { return p.carryIn; })) + "</td>" +
+      '<td class="num hide-m">' + money(sum(pays, function (p) { return p.net; })) + "</td>" +
+      '<td class="num hide-m">' + money(sum(pays, function (p) { return p.base; })) + "</td>" +
+      '<td class="num">' + money(total) + "</td>" +
+      '<td class="num hide-m">' + money(sum(pays, function (p) { return p.carryOut; })) + "</td></tr></tfoot></table></div></section>";
+
+    h += '<p class="explainer">A chargeback can take commission down to nothing, but it can never reach into base pay. ' +
+         "Base is added after the net has been floored at zero. Try October: one agent's chargeback is larger than the month's commission, so the shortfall carries into November.</p>";
+    document.getElementById("screen-payouts").innerHTML = h;
+  }
+
+  function payoutDetail(p) {
+    var h = '<div class="detail">';
+    h += '<div class="sum-line"><span>Commission <b>' + money(p.gross) + "</b></span><span class=\"op\">+</span>" +
+      "<span>Carried in <b>" + money(p.carryIn) + '</b></span><span class="op">=</span>' +
+      "<span>Net, floored at zero <b>" + money(p.net) + '</b></span><span class="op">+</span>' +
+      "<span>Base <b>" + money(p.base) + '</b></span><span class="op">=</span>' +
+      '<span class="total">Pay <b>' + money(p.total) + "</b></span></div>";
+
+    if (p.gross + p.carryIn < 0) {
+      h += '<p class="mock-notice"><strong>Chargebacks were larger than commission this period.</strong> Commission nets to zero and the ' +
+        money(p.carryOut) + " shortfall moves to the next period. Base pay is untouched.</p>";
+    }
+
+    h += "<h3>Priced rows<span class=\"sub\">" + plural(p.priced.length, "row") + ", each with the rule that priced it</span></h3>";
+    h += '<div class="inner scroll"><table><thead><tr><th>Client</th><th>Carrier</th><th>Category</th><th>Type</th>' +
+         '<th class="num">Commission received</th><th class="num">Rate</th><th class="num">To agent</th><th>Rate came from</th></tr></thead><tbody>';
+    if (!p.priced.length) h += '<tr><td colspan="8" class="empty">No priced rows this period.</td></tr>';
+    p.priced.forEach(function (o) {
+      var l = o.line, r = o.rule;
+      var rate = rateText(r) + (r.mode === "pmpm" ? " x " + l.members : (r.mode === "flat" ? " flat" : ""));
+      h += '<tr><td class="nw">' + esc(l.client) + '<span class="sub">' + esc(l.token) + (o.wasAssigned ? " · agent confirmed by hand" : "") + "</span></td>" +
+        "<td>" + esc(l.carrier) + "</td><td>" + esc(l.tier) + "</td><td>" + typeChip(l.type) + "</td>" +
+        '<td class="num' + (l.gross < 0 ? " neg" : "") + '">' + money(l.gross) + "</td>" +
+        '<td class="num">' + rate + "</td>" +
+        '<td class="num strong' + (o.amount < 0 ? " neg" : "") + '">' + money(o.amount) + "</td>" +
+        '<td><span class="provenance">' + esc(provenance(o)) + "</span></td></tr>";
+    });
+    h += "</tbody>";
+    if (p.priced.length) {
+      h += '<tfoot><tr><td colspan="4">Total</td><td class="num">' + money(sum(p.priced, function (o) { return o.line.gross; })) +
+        '</td><td></td><td class="num">' + money(p.gross) + "</td><td></td></tr></tfoot>";
+    }
+    h += "</table></div>";
+
+    if (p.held.length) {
+      h += "<h3>Held back this period<span class=\"sub\">Refused, not guessed. Each one names its reason.</span></h3>";
+      h += '<div class="inner scroll"><table><thead><tr><th>Reason</th><th>Client</th><th>Carrier</th><th>Category</th><th class="num">Amount withheld</th><th>Status</th></tr></thead><tbody>';
+      p.held.forEach(function (o) {
+        h += '<tr><td><span class="chip crit">' + o.code + '</span><span class="sub">' + esc(o.detail) + "</span></td><td>" + esc(o.line.client) +
+          "</td><td>" + esc(o.line.carrier) + "</td><td>" + esc(o.line.tier) + '</td><td class="num">' + money(o.line.gross) + "</td><td>" +
+          (state.resolved[o.line.id] ? '<span class="chip pos">decision recorded</span>' : '<span class="chip warn">open</span>') + "</td></tr>";
+      });
+      h += "</tbody></table></div>";
+    }
+    return h + "</div>";
+  }
+
+  /* ---------- Exceptions ---------- */
+  function renderExceptions() {
+    var held = outcomes.filter(function (o) { return o.held; });
+    var groups = Object.keys(CODES).map(function (code) {
+      var rows = held.filter(function (o) { return o.code === code; });
+      var open = rows.filter(isOpen);
+      return { code: code, rows: rows, open: open, withheld: sum(open, function (o) { return o.line.gross; }) };
+    }).filter(function (g) { return g.rows.length; })
+      .sort(function (a, b) { return CODES[a.code].order - CODES[b.code].order; });
+
+    if (!groups.some(function (g) { return g.code === state.excCode; })) {
+      var firstOpen = groups.filter(function (g) { return g.open.length; })[0] || groups[0];
+      state.excCode = firstOpen ? firstOpen.code : null;
+    }
+    var openTotal = sum(groups, function (g) { return g.open.length; });
+    var doneTotal = sum(groups, function (g) { return g.rows.length - g.open.length; });
+    var withheldTotal = sum(groups, function (g) { return g.withheld; });
+
+    var h = '<div class="page-head"><h1>Exceptions queue</h1><p>Rows the system refused to compute. None of these are failures. ' +
+      "Each one is a question the system will not answer on its own, held open with the reason attached instead of settled by a guess " +
+      "that would look exactly like a real figure once it landed in a total.</p></div>";
+
+    h += '<section class="panel"><div class="tiles">' +
+      '<div class="tile"><span class="label">Open</span><span class="value ' + (openTotal ? "crit" : "pos") + '">' + openTotal + '</span><span class="meta">across all periods</span></div>' +
+      '<div class="tile"><span class="label">Withheld</span><span class="value">' + money(withheldTotal) + '</span><span class="meta">commission received on open rows</span></div>' +
+      '<div class="tile"><span class="label">Decisions recorded</span><span class="value">' + doneTotal + '</span><span class="meta">kept on file with the note</span></div>' +
+      "</div></section>";
+
+    h += '<div class="controls"><button class="quiet" data-action="toggle-resolved">' +
+      (state.showResolved ? "Hide rows with a decision" : "Show rows with a decision") + "</button></div>";
+
+    h += '<section class="panel"><div class="queue"><div class="codes">';
+    if (!groups.length) h += '<div class="empty">Nothing in the queue.</div>';
+    groups.forEach(function (g) {
+      h += '<a href="#exceptions" data-action="pick-code" data-code="' + g.code + '" class="' + (g.code === state.excCode ? "active" : "") + '">' +
+        '<span><span class="code-name">' + g.code + '</span><span class="code-plain">' + CODES[g.code].plain + "</span>" +
+        '<span class="code-meta">' + money(g.withheld) + " withheld</span></span>" +
+        '<span class="chip ' + (g.open.length ? (CODES[g.code].order < 2 ? "crit" : "mute") : "pos") + '">' + g.open.length + "</span></a>";
+    });
+    h += "</div><div>";
+
+    var sel = groups.filter(function (g) { return g.code === state.excCode; })[0];
+    if (sel) {
+      var rows = state.showResolved ? sel.rows : sel.open;
+      h += '<p class="explainer">' + CODES[sel.code].text + "</p>";
+      h += '<div class="scroll"><table class="exc-table"><thead><tr><th>Period</th><th>Client</th><th>Agent</th><th>Carrier</th><th>Category</th>' +
+           '<th class="num">Withheld</th><th>Detail</th></tr></thead><tbody>';
+      if (!rows.length) h += '<tr><td colspan="7" class="empty">Nothing open under this reason.</td></tr>';
+      rows.forEach(function (o) {
+        var l = o.line, note = state.resolved[l.id];
+        h += '<tr><td class="nw" data-label="Period">' + monthLabel(l.period) + '</td><td><span class="strong">' + esc(l.client) + "</span>" +
+          (l.token ? '<span class="sub">' + esc(l.token) + " · " + esc(l.type) + "</span>" : "") + "</td>" +
+          '<td data-label="Agent">' + (o.agent ? esc(o.agent) : '<span class="sub">unassigned</span>') + "</td>" +
+          '<td data-label="Carrier">' + esc(l.carrier) + '</td><td data-label="Category">' + esc(l.tier) + '</td><td class="num" data-label="Withheld">' + money(l.gross) + '</td><td class="act">';
+        if (note) {
+          h += '<span class="chip pos">decision recorded</span><span class="sub">' + esc(note) + " · Jordan Ellis</span>";
+        } else {
+          if (sel.code === "UNATTRIBUTED_CARRIER_ROW") {
+            h += '<div class="assign"><select aria-label="Agent for ' + esc(l.client) + '" data-assign-for="' + esc(l.id) + '">' +
+              '<option value="">Confirm the agent…</option>' +
+              AGENTS.map(function (a) { return '<option value="' + esc(a.name) + '">' + esc(a.name) + "</option>"; }).join("") +
+              '</select><button data-action="assign" data-id="' + esc(l.id) + '">Assign</button></div>';
+          }
+          h += '<details class="resolve"><summary>Add a note</summary><div class="form">' +
+            '<textarea rows="2" data-note-for="' + esc(l.id) + '" placeholder="What did you decide, and on what basis?"></textarea>' +
+            '<div class="controls"><button data-action="resolve" data-id="' + esc(l.id) + '">Record decision</button>' +
+            '<span class="sub">Recording a decision does not change a computed figure.</span></div></div></details>' +
+            '<span class="sub">' + esc(o.detail) + "</span>";
+        }
+        h += "</td></tr>";
+      });
+      h += "</tbody></table></div>";
+    } else {
+      h += '<div class="empty">Select a reason.</div>';
+    }
+    h += "</div></div></section>";
+    document.getElementById("screen-exceptions").innerHTML = h;
+  }
+
+  /* ---------- Reconciliation ---------- */
+  function renderReconciliation() {
+    var period = state.period;
+    var rows = reconRows(period);
+    var review = rows.filter(function (r) { return r.flag !== "matched"; });
+    var counts = {};
+    rows.forEach(function (r) { counts[r.flag] = (counts[r.flag] || 0) + 1; });
+
+    var q = state.reconSearch.trim().toLowerCase();
+    var shown = rows.filter(function (r) {
+      if (state.reconFilter === "review" && r.flag === "matched") return false;
+      if (state.reconFilter !== "all" && state.reconFilter !== "review" && r.flag !== state.reconFilter) return false;
+      if (q && (r.client + " " + r.token + " " + (r.agent || "") + " " + r.carrier).toLowerCase().indexOf(q) < 0) return false;
+      return true;
+    });
+
+    var h = '<div class="page-head"><h1>Reconciliation</h1><p>Projected commission comes from what agents entered in the sales tracker. ' +
+      "Actual comes from what carriers paid. They are built from different inputs by different people, so a gap between them is information, " +
+      "not an error. This screen is where someone decides which side is wrong.</p></div>";
+    h += '<div class="controls">' + periodSelect() + "</div>";
+
+    h += '<section class="panel"><div class="review-strip">';
+    if (review.length) {
+      h += '<span class="chip crit big">' + review.length + (review.length === 1 ? " needs review" : " need review") + "</span>";
+      FLAG_ORDER.forEach(function (f) { if (counts[f]) h += '<span class="chip">' + counts[f] + " " + FLAG[f].label + "</span>"; });
+    } else {
+      h += '<span class="chip pos big">Nothing to review</span>';
+    }
+    h += '<span class="sub inline">of ' + rows.length + " policies and statement lines checked for " + monthLabel(period) + "</span></div></section>";
+
+    h += '<section class="panel"><header><h2>Policy check</h2><span class="note">Each policy, projected against actual, flagged at the row</span></header>';
+    h += '<div class="panel-body"><div class="filters">';
+    var opts = [["all", "All (" + rows.length + ")"], ["review", "Needs review (" + review.length + ")"]];
+    FLAG_ORDER.forEach(function (f) { if (counts[f]) opts.push([f, FLAG[f].label + " (" + counts[f] + ")"]); });
+    opts.push(["matched", "matched (" + (counts.matched || 0) + ")"]);
+    opts.forEach(function (o) {
+      h += '<button class="outline' + (state.reconFilter === o[0] ? " on" : "") + '" data-action="recon-filter" data-filter="' + o[0] + '">' + o[1] + "</button>";
+    });
+    h += '<span class="search-wrap">' + SEARCH + '<input type="search" id="reconSearch" data-input="recon-search" placeholder="Search client, agent or carrier" value="' + esc(state.reconSearch) + '" aria-label="Search the policy check"></span>';
+    h += "</div></div>";
+    h += '<div class="scroll" id="reconTable">' + reconTable(shown, rows.length) + "</div></section>";
+
+    var short = rows.filter(function (r) { return r.flag === "member_short"; });
+    h += '<section class="panel"><header><h2>Member count mismatches</h2><span class="note">Where the carrier paid on fewer members than the agent recorded</span></header>';
+    h += '<div class="scroll"><table><thead><tr><th>Client</th><th>Agent</th><th>Carrier</th><th class="num">Members recorded</th><th class="num">Members paid</th><th class="num">Shortfall</th><th class="num">Projected monthly</th></tr></thead><tbody>';
+    if (!short.length) h += '<tr><td colspan="7" class="empty">No member count mismatches in ' + monthLabel(period) + ".</td></tr>";
+    short.forEach(function (r) {
+      h += "<tr><td>" + esc(r.client) + "</td><td>" + esc(r.agent) + "</td><td>" + esc(r.carrier) + '</td><td class="num">' + r.recorded +
+        '</td><td class="num">' + r.paidMembers + '</td><td class="num"><span class="chip crit">-' + (r.recorded - r.paidMembers) +
+        '</span></td><td class="num">' + money(r.projected) + "</td></tr>";
+    });
+    h += '</tbody></table></div><div class="panel-body"><p class="explainer">A family recorded at six and paid on four barely moves the monthly total, ' +
+         "which is exactly why it has to be caught at the row and not in a summary.</p></div></section>";
+
+    /* By agent: projected from the tracker, actual from the statements. */
+    var byAgent = AGENTS.map(function (a) {
+      var mine = rows.filter(function (r) { return r.agent === a.name; });
+      var projected = sum(mine, function (r) { return r.projected; });
+      var actual = sum(mine, function (r) { return r.actual || 0; });
+      var heldRows = outcomes.filter(function (o) { return o.agent === a.name && o.line.period === period && isOpen(o); }).length;
+      return { agent: a.name, projected: projected, actual: actual, variance: actual - projected, held: heldRows };
+    });
+    h += '<section class="panel"><header><h2>Projected against actual</h2><span class="note">By agent, ' + monthLabel(period) + ", commission to the agency</span></header>";
+    h += '<div class="scroll"><table><thead><tr><th>Agent</th><th class="num">Projected</th><th class="num">Actual</th><th class="num">Variance</th><th class="num">Variance %</th><th class="num">Rows held</th></tr></thead><tbody>';
+    byAgent.forEach(function (r) {
+      var pct = r.projected ? (Math.round(r.variance / r.projected * 1000) / 10) + "%" : "";
+      h += '<tr><td class="strong">' + esc(r.agent) + '</td><td class="num">' + money(r.projected) + '</td><td class="num">' + money(r.actual) +
+        '</td><td class="num' + numClass(r.variance) + '">' + money(r.variance) + '</td><td class="num' + numClass(r.variance) + '">' + pct +
+        '</td><td class="num">' + (r.held || "") + "</td></tr>";
+    });
+    var tp = sum(byAgent, function (r) { return r.projected; }), ta = sum(byAgent, function (r) { return r.actual; });
+    h += '</tbody><tfoot><tr><td>All agents</td><td class="num">' + money(tp) + '</td><td class="num">' + money(ta) + '</td><td class="num">' + money(ta - tp) +
+      '</td><td class="num">' + (tp ? (Math.round((ta - tp) / tp * 1000) / 10) + "%" : "") + '</td><td class="num">' + sum(byAgent, function (r) { return r.held; }) + "</td></tr></tfoot></table></div></section>";
+
+    document.getElementById("screen-reconciliation").innerHTML = h;
+  }
+
+  function reconTable(shown, totalCount) {
+    var h = '<table><thead><tr><th>Client</th><th>Policy</th><th>Agent</th><th class="num">Projected monthly</th><th class="num">Actual</th>' +
+      '<th class="num">Variance</th><th>Status</th><th>Reason</th></tr></thead><tbody>';
+    if (!shown.length) h += '<tr><td colspan="8" class="empty">No rows match this filter.</td></tr>';
+    shown.forEach(function (r) {
+      h += '<tr><td class="nw">' + esc(r.client) + '<span class="sub">' + esc(r.carrier) + '</span></td><td class="mono">' + esc(r.token) + "</td><td>" +
+        (r.agent ? esc(r.agent) : '<span class="sub">unassigned</span>') + '</td><td class="num">' + money(r.projected) + '</td><td class="num' +
+        (r.actual != null && r.actual < 0 ? " neg" : "") + '">' + (r.actual == null ? "" : money(r.actual)) + '</td><td class="num' +
+        (r.variance == null ? "" : numClass(r.variance)) + '">' + (r.variance == null ? "" : money(r.variance)) +
+        '</td><td><span class="chip ' + FLAG[r.flag].chip + '">' + FLAG[r.flag].label + "</span></td><td>" + esc(r.reason) + "</td></tr>";
+    });
+    h += "</tbody>";
+    if (shown.length) {
+      var p = sum(shown, function (r) { return r.projected; }), a = sum(shown, function (r) { return r.actual || 0; });
+      var v = sum(shown, function (r) { return r.variance || 0; });
+      h += '<tfoot><tr><td colspan="3">' + shown.length + " of " + totalCount + ' rows shown</td><td class="num">' + money(p) + '</td><td class="num">' + money(a) +
+        '</td><td class="num">' + money(v) + '</td><td colspan="2"></td></tr></tfoot>';
+    }
+    return h + "</table>";
+  }
+
+  /* ---------- Comp rules ---------- */
+  function ruleMeta() {
+    /* For every rule: when it stops applying (the day the next rule for the same agent and
+       category starts) and whether it is the one in force now. */
+    return RULES.map(function (r) {
+      var later = RULES.filter(function (x) { return x.agent === r.agent && x.tier === r.tier && x.from > r.from; })
+                       .sort(function (a, b) { return a.from < b.from ? -1 : 1; })[0];
+      var status = later ? "Earlier" : (r.rate == null ? "Open" : "Active");
+      var used = outcomes.filter(function (o) { return !o.held && o.rule === r && o.line.period === state.period; }).length;
+      return { rule: r, until: later ? later.from : null, status: status, used: used };
+    });
+  }
+
+  function renderCompRules() {
+    var meta = ruleMeta();
+    var h = '<div class="page-head"><h1>Comp rules</h1><p>The dated rate table. A rate change adds a new row and leaves the old one in place, ' +
+      "so a period worked out a year ago still works out to the same figure today. This table is the only place a rate is ever read from.</p></div>";
+    h += '<p class="mock-notice"><strong>Sample rates.</strong> These rates are invented for this example. In a live system each agency enters its own, ' +
+         "and they are stored in the system, never in the code.</p>";
+
+    h += '<section class="panel"><header><h2>Commission rates</h2><span class="note">Each agent\'s current rate, grouped by category. Earlier rates stay on file.</span></header><div class="panel-body">';
+    TIERS.forEach(function (tier) {
+      var current = meta.filter(function (m) { return m.rule.tier === tier && m.status !== "Earlier"; });
+      h += '<div class="carrier-block"><h3 class="carrier-name">' + tier + ' <span class="cn-count">' + plural(current.length, "agent") + "</span></h3>";
+      current.forEach(function (m) {
+        var r = m.rule;
+        var hist = meta.filter(function (x) { return x.rule.agent === r.agent && x.rule.tier === tier && x.status === "Earlier"; });
+        h += '<div class="rate-line"><div class="rate-head"><span class="agent">' + esc(r.agent) + '</span><span class="rate-val">' +
+          (r.rate == null ? "not set" : rateText(r)) + '</span><span class="mode">' + modeText(r) + "</span>" +
+          (m.status === "Open" ? '<span class="chip crit">open</span>' : '<span class="chip pos">active</span>') +
+          '<span class="from">from ' + dayLabel(r.from) + '</span><span class="spacer"></span>';
+        if (hist.length) {
+          h += "<details><summary>History (" + hist.length + ")</summary></details>";
+        }
+        h += "</div>";
+        if (hist.length) {
+          h += '<div class="rate-hist" hidden><ul>' + hist.map(function (x) {
+            return "<li>" + rateText(x.rule) + " " + modeText(x.rule) + ", from " + dayLabel(x.rule.from) + " until " + dayLabel(x.until) +
+              ". Rule #" + x.rule.id + ", " + esc(x.rule.source) + ". Still used for periods in that window.</li>";
+          }).join("") + "</ul></div>";
+        }
+        h += "</div>";
+      });
+      var missing = AGENTS.filter(function (a) { return !meta.some(function (m) { return m.rule.agent === a.name && m.rule.tier === tier; }); });
+      missing.forEach(function (a) {
+        h += '<div class="rate-line"><div class="rate-head"><span class="agent">' + esc(a.name) + '</span><span class="rate-val" style="color:var(--ink-faint)">no rule</span>' +
+          '<span class="mode">rows in this category are held as UNMAPPED_TIER</span></div></div>';
+      });
+      h += "</div>";
+    });
+    h += "</div></section>";
+
+    h += '<section class="panel"><header><h2>Every dated rule</h2><span class="note">The full table, including rates that have been replaced</span></header>';
+    h += '<div class="panel-body"><div class="filters">' +
+      '<span class="search-wrap">' + SEARCH + '<input type="search" id="ruleSearch" data-input="rule-search" placeholder="Search agent, category or source" value="' + esc(state.ruleSearch) + '" aria-label="Search the rate table"></span>' +
+      '<select data-change="rule-tier" aria-label="Category"><option value="">All categories</option>' +
+      TIERS.map(function (t) { return '<option' + (state.ruleTier === t ? " selected" : "") + ">" + t + "</option>"; }).join("") + "</select>" +
+      '<select data-change="rule-status" aria-label="Status"><option value="">Any status</option>' +
+      ["Active", "Open", "Earlier"].map(function (s) { return '<option' + (state.ruleStatus === s ? " selected" : "") + ">" + s + "</option>"; }).join("") + "</select>" +
+      "</div></div>";
+    h += '<div class="scroll" id="ruleTable">' + ruleTable(meta) + "</div>";
+    h += '<div class="panel-body"><p class="explainer">A rate marked <strong>Open</strong> has no agreed figure and pays zero. ' +
+         "Nothing in this table is ever deleted or overwritten. The last column counts the statement rows each rule priced in " + monthLabel(state.period) +
+         ", the period selected on the Payouts screen.</p></div></section>";
+
+    document.getElementById("screen-comp-rules").innerHTML = h;
+  }
+
+  function ruleTable(meta) {
+    var q = state.ruleSearch.trim().toLowerCase();
+    var shown = meta.filter(function (m) {
+      var r = m.rule;
+      if (state.ruleTier && r.tier !== state.ruleTier) return false;
+      if (state.ruleStatus && m.status !== state.ruleStatus) return false;
+      if (q && (r.agent + " " + r.tier + " " + r.source + " rule #" + r.id + " " + m.status).toLowerCase().indexOf(q) < 0) return false;
+      return true;
+    });
+    var h = '<table><thead><tr><th>Rule</th><th>Agent</th><th>Category</th><th class="num">Rate</th><th>Paid as</th><th>In effect from</th><th>Until</th>' +
+      '<th>Status</th><th>Source</th><th class="num">Rows priced</th></tr></thead><tbody>';
+    if (!shown.length) h += '<tr><td colspan="10" class="empty">No rules match this filter.</td></tr>';
+    shown.forEach(function (m) {
+      var r = m.rule;
+      h += '<tr><td class="mono">#' + r.id + '</td><td class="strong">' + esc(r.agent) + "</td><td>" + esc(r.tier) + '</td><td class="num">' +
+        (r.rate == null ? "" : rateText(r)) + '</td><td><span class="sub">' + modeText(r) + "</span></td><td>" + dayLabel(r.from) + "</td><td>" +
+        (m.until ? dayLabel(m.until) : '<span class="sub">still in effect</span>') + '</td><td><span class="st st-' + m.status + '">' + m.status +
+        "</span></td><td>" + esc(r.source) + '</td><td class="num' + (m.used ? "" : " zero") + '">' + m.used + "</td></tr>";
+    });
+    h += '</tbody><tfoot><tr><td colspan="9">' + shown.length + " of " + meta.length + ' rules shown</td><td class="num">' +
+      sum(shown, function (m) { return m.used; }) + "</td></tr></tfoot></table>";
+    return h;
+  }
+
+  /* ================================================================== */
+  /* CRM: leads, booked meetings and the book of business.              */
+  /* Everything here is invented too. The example has a fixed "today"   */
+  /* so the board reads the same whenever it is opened.                 */
+  /* ================================================================== */
+
+  var TODAY = "2026-12-08";
+  var ME = "Jordan Ellis";
+  var OFF = "This button is switched off in the example.";
+
+  var SOURCES = ["Agent referral", "Agency referral", "Referral partner", "Website", "Event", "Existing client"];
+  var ORIGINS = ["Agent generated", "Agency generated", "Current client"];
+  var LOST_REASONS = ["Couldn't contact", "Declined", "Cost", "Employer coverage", "Timing", "Other"];
+  var PIPELINE_STATUSES = ["Pending", "Meeting Scheduled", "Follow Up Needed"];
+  var LOST_STATUSES = ["Not Closed", "Disqualified"];
+  var TOUCH_TYPES = ["Call", "Text", "Email", "In Person", "Appointment", "Other"];
+  var HOUSEHOLDS = ["Individual/Family", "Group"];
+  var STALE_DAYS = 7;
+  var WORKDAY_START = 9 * 60, WORKDAY_END = 17 * 60, SLOT_MINUTES = 30;
+  var AVATAR = { "Dana Whitlow": "#3E5A76", "Marcus Oyelaran": "#3F7D5E", "Priya Venkataraman": "#8A6218", "Tobias Reyes": "#A2411F" };
+
+  /* Follow-up filters: key -> [label, the buckets it shows]. */
+  var DUE_FILTERS = {
+    "":         ["Past due + today + soft", ["overdue", "today", "none"]],
+    "needs":    ["Past due + today only", ["overdue", "today"]],
+    "overdue":  ["Past due only", ["overdue"]],
+    "today":    ["Today only", ["today"]],
+    "none":     ["Soft only (no date)", ["none"]],
+    "week":     ["Today + next 7 days", ["today", "week"]],
+    "upcoming": ["Include upcoming", ["overdue", "today", "none", "week", "later"]]
+  };
+  var BOARD_LANES = [
+    ["past", "Past due", ["overdue"]],
+    ["today", "Today", ["today"]],
+    ["soft", "Soft", ["none"]],
+    ["upcoming", "Upcoming", ["week", "later"]]
+  ];
+  var BOARD_SHOW = { "": "Open leads", "appointments": "Appointments scheduled", "lost": "Lost" };
+  var TRACKER_TABS = { appointment: "Awaiting appointment", outcome: "Awaiting outcome" };
+  var MEETING_STATUSES = { held: "Met", no_show: "Didn't happen" };
+  var BOOK_SORTS = { closed_desc: "Most recently closed", closed_asc: "Oldest closed", name: "Client name (A-Z)", agent: "Agent" };
+
+  function touch(date, kind, text, agent) { return { date: date, kind: kind, text: text, agent: agent }; }
+  function stamp(date, text, agent) { return { date: date, kind: "Status", text: text, agent: agent, isStatus: true }; }
+
+  /* column: active (being worked), closed (appointment scheduled), lost. */
+  var LEADS = [
+    { id: "L-01", contact: "Okafor family", company: "", agent: "Dana Whitlow", phone: "555-0142", email: "okafor@example.com", members: 4, household: "Individual/Family",
+      product: "Major medical", source: "Agent referral", origin: "Agent generated", referredBy: "Halvorsen family", status: "Follow Up Needed", column: "active", next: "2026-12-03",
+      log: [touch("2026-11-24", "Call", "Losing employer coverage at year end. Wants family quotes.", "Dana Whitlow"),
+            touch("2026-11-27", "Text", "Sent two plan options. No reply yet.", "Dana Whitlow")] },
+    { id: "L-02", contact: "Lindqvist, R.", company: "", agent: "Marcus Oyelaran", phone: "555-0117", email: "lindqvist@example.com", members: 1, household: "Individual/Family",
+      product: "Medicare", source: "Website", origin: "Agency generated", referredBy: "", status: "Pending", column: "active", next: "2026-12-05",
+      log: [touch("2026-12-02", "Call", "Turns 65 in February. Asked what to compare.", "Marcus Oyelaran")] },
+    { id: "L-03", contact: "Tanaka, E.", company: "Bright Harbor Bakery", agent: "Priya Venkataraman", phone: "555-0163", email: "tanaka@example.com", members: 9, household: "Group",
+      product: "Major medical", source: "Event", origin: "Agency generated", referredBy: "", status: "Follow Up Needed", column: "active", next: "2026-12-08",
+      log: [touch("2026-11-19", "In Person", "Met at the small business fair. Nine staff, no group plan today.", "Priya Venkataraman"),
+            touch("2026-12-01", "Email", "Sent the census form.", "Priya Venkataraman"),
+            touch("2026-12-07", "Call", "Census is back. Wants numbers this week.", "Priya Venkataraman")] },
+    { id: "L-04", contact: "Achterberg, N.", company: "", agent: "Tobias Reyes", phone: "555-0128", email: "achterberg@example.com", members: 1, household: "Individual/Family",
+      product: "Life", source: "Existing client", origin: "Current client", referredBy: "Sandoval family", status: "Pending", column: "active", next: "2026-12-08",
+      log: [touch("2026-12-04", "Call", "New mortgage. Asked about a 20 year term policy.", "Tobias Reyes")] },
+    { id: "L-05", contact: "Mbeki family", company: "", agent: "Dana Whitlow", phone: "555-0174", email: "mbeki@example.com", members: 3, household: "Individual/Family",
+      product: "Ancillary", source: "Referral partner", origin: "Agency generated", referredBy: "", status: "Pending", column: "active", next: "",
+      log: [touch("2026-11-18", "Email", "Asked about dental only. Said to check back in the new year.", "Dana Whitlow")] },
+    { id: "L-06", contact: "Pruitt, W.", company: "", agent: "Tobias Reyes", phone: "555-0109", email: "pruitt@example.com", members: 2, household: "Individual/Family",
+      product: "Medicare", source: "Website", origin: "Agency generated", referredBy: "", status: "Pending", column: "active", next: "",
+      log: [] },
+    { id: "L-07", contact: "Castaneda family", company: "", agent: "Marcus Oyelaran", phone: "555-0136", email: "castaneda@example.com", members: 5, household: "Individual/Family",
+      product: "Major medical", source: "Agent referral", origin: "Agent generated", referredBy: "Thibodeaux family", status: "Follow Up Needed", column: "active", next: "2026-12-11",
+      log: [touch("2026-12-07", "Call", "Comparing against a renewal letter. Call back Friday.", "Marcus Oyelaran")] },
+    { id: "L-08", contact: "Holloway, J.", company: "", agent: "Priya Venkataraman", phone: "555-0155", email: "holloway@example.com", members: 1, household: "Individual/Family",
+      product: "Ancillary", source: "Website", origin: "Agency generated", referredBy: "", status: "Pending", column: "active", next: "2026-12-16",
+      log: [touch("2026-12-03", "Text", "Asked for a vision quote. Away until mid month.", "Priya Venkataraman")] },
+
+    { id: "L-09", contact: "Fairweather family", company: "", agent: "Dana Whitlow", phone: "555-0181", email: "fairweather@example.com", members: 3, household: "Individual/Family",
+      product: "Major medical", source: "Agency referral", origin: "Agency generated", referredBy: "", status: "Meeting Scheduled", column: "closed", next: "",
+      log: [touch("2026-11-30", "Call", "Moving from out of state. Needs cover from January.", "Dana Whitlow"),
+            stamp("2026-12-01", "Meeting Scheduled: 9 Dec 2026 at 10:00 AM with Dana Whitlow", "Dana Whitlow")] },
+    { id: "L-10", contact: "Nwosu, A.", company: "", agent: "Marcus Oyelaran", phone: "555-0192", email: "nwosu@example.com", members: 1, household: "Individual/Family",
+      product: "Medicare", source: "Event", origin: "Agency generated", referredBy: "", status: "Meeting Scheduled", column: "closed", next: "",
+      log: [touch("2026-12-01", "In Person", "Came to the Medicare basics evening.", "Marcus Oyelaran"),
+            stamp("2026-12-02", "Meeting Scheduled: 8 Dec 2026 at 2:00 PM with Marcus Oyelaran", "Marcus Oyelaran")] },
+    { id: "L-11", contact: "Sorensen family", company: "", agent: "Priya Venkataraman", phone: "555-0120", email: "sorensen@example.com", members: 5, household: "Individual/Family",
+      product: "Major medical", source: "Agent referral", origin: "Agent generated", referredBy: "Eriksen family", status: "Meeting Scheduled", column: "closed", next: "",
+      log: [touch("2026-12-02", "Call", "Referred by a current client. Five on the plan.", "Priya Venkataraman"),
+            stamp("2026-12-03", "Meeting Scheduled: 10 Dec 2026 at 9:30 AM with Priya Venkataraman", "Priya Venkataraman")] },
+    { id: "L-12", contact: "Gallagher, T.", company: "", agent: "Tobias Reyes", phone: "555-0147", email: "gallagher@example.com", members: 1, household: "Individual/Family",
+      product: "Life", source: "Website", origin: "Agency generated", referredBy: "", status: "Meeting Scheduled", column: "closed", next: "",
+      log: [touch("2026-11-25", "Email", "Asked for term life options.", "Tobias Reyes"),
+            stamp("2026-11-27", "Meeting Scheduled: 4 Dec 2026 at 11:00 AM with Tobias Reyes", "Tobias Reyes")] },
+    { id: "L-13", contact: "Ravensworth, C.", company: "", agent: "Dana Whitlow", phone: "555-0166", email: "ravensworth@example.com", members: 2, household: "Individual/Family",
+      product: "Ancillary", source: "Existing client", origin: "Current client", referredBy: "Nakagawa family", status: "Meeting Scheduled", column: "closed", next: "",
+      log: [touch("2026-11-20", "Call", "Wants dental added for two.", "Dana Whitlow"),
+            stamp("2026-11-21", "Meeting Scheduled: 2 Dec 2026 at 3:00 PM with Dana Whitlow", "Dana Whitlow")] },
+
+    { id: "L-14", contact: "Duarte, M.", company: "", agent: "Marcus Oyelaran", phone: "555-0103", email: "duarte@example.com", members: 2, household: "Individual/Family",
+      product: "Major medical", source: "Website", origin: "Agency generated", referredBy: "", status: "Not Closed", column: "lost", next: "", lostReason: "Cost",
+      log: [touch("2026-11-10", "Call", "Quoted two plans.", "Marcus Oyelaran"),
+            stamp("2026-11-17", "Not Closed: Cost", "Marcus Oyelaran")] },
+    { id: "L-15", contact: "Ostrowski family", company: "", agent: "Tobias Reyes", phone: "555-0131", email: "ostrowski@example.com", members: 4, household: "Individual/Family",
+      product: "Major medical", source: "Event", origin: "Agency generated", referredBy: "", status: "Disqualified", column: "lost", next: "", lostReason: "Employer coverage",
+      log: [touch("2026-11-12", "Call", "New job comes with a group plan.", "Tobias Reyes"),
+            stamp("2026-11-12", "Disqualified: Employer coverage", "Tobias Reyes")] }
+  ];
+
+  /* Booked meetings. A row belongs to a lead, or to a client recycled from the book. */
+  var APPTS = [
+    { id: "A-1", leadId: "L-09", agent: "Dana Whitlow",       start: "2026-12-09T10:00", minutes: 30, meeting: "", booked: "2026-12-01" },
+    { id: "A-2", leadId: "L-10", agent: "Marcus Oyelaran",    start: "2026-12-08T14:00", minutes: 45, meeting: "", booked: "2026-12-02" },
+    { id: "A-3", leadId: "L-11", agent: "Priya Venkataraman", start: "2026-12-10T09:30", minutes: 60, meeting: "", booked: "2026-12-03" },
+    { id: "A-4", leadId: "L-12", agent: "Tobias Reyes",       start: "2026-12-04T11:00", minutes: 30, meeting: "", booked: "2026-11-27" },
+    { id: "A-5", leadId: "L-13", agent: "Dana Whitlow",       start: "2026-12-02T15:00", minutes: 30, meeting: "held", booked: "2026-11-21" },
+    { id: "A-6", token: "P-1004", agent: "Dana Whitlow",      start: "2026-12-09T13:00", minutes: 30, meeting: "", booked: "2026-12-04", recycled: true }
+  ];
+
+  /* What the book knows about each client beyond the policy itself:
+     [phone, lead source, referred by, closed, plan start, origin, note]. */
+  var CLIENT_INFO = {
+    "P-1001": ["555-0211", "Agent referral",   "Castellano, M.",   "2025-11-14", "2026-01-01", "Agent generated", ""],
+    "P-1002": ["555-0212", "Website",          "",                 "2025-12-02", "2026-01-01", "Agency generated", "Two dependents age off the plan during 2026."],
+    "P-1003": ["555-0213", "Existing client",  "",                 "2025-06-20", "2025-07-01", "Current client", ""],
+    "P-1004": ["555-0214", "Event",            "",                 "2025-10-09", "2026-01-01", "Agency generated", ""],
+    "P-1005": ["555-0215", "Referral partner", "",                 "2025-10-22", "2026-01-01", "Agency generated", ""],
+    "P-1006": ["555-0216", "Agent referral",   "Halvorsen family", "2026-08-19", "2026-09-01", "Agent generated", ""],
+    "P-2001": ["555-0221", "Agency referral",  "",                 "2025-11-20", "2026-01-01", "Agency generated", ""],
+    "P-2002": ["555-0222", "Website",          "",                 "2025-12-11", "2026-01-01", "Agency generated", ""],
+    "P-2003": ["555-0223", "Existing client",  "Rasmussen, K.",    "2026-08-12", "2026-09-01", "Current client", ""],
+    "P-2004": ["555-0224", "Event",            "",                 "2025-10-30", "2026-01-01", "Agency generated", ""],
+    "P-2005": ["555-0225", "Agent referral",   "Thibodeaux family","2026-03-17", "2026-04-01", "Agent generated", ""],
+    "P-3001": ["555-0231", "Website",          "",                 "2025-11-05", "2026-01-01", "Agency generated", ""],
+    "P-3002": ["555-0232", "Agent referral",   "Montgomery family","2025-12-08", "2026-01-01", "Agent generated", ""],
+    "P-3003": ["555-0233", "Referral partner", "",                 "2026-02-24", "2026-03-01", "Agency generated", ""],
+    "P-3004": ["555-0234", "Event",            "",                 "2026-09-18", "2026-10-01", "Agency generated", ""],
+    "P-3005": ["555-0235", "Existing client",  "Eriksen family",   "2026-08-06", "2026-09-01", "Current client", ""],
+    "P-4001": ["555-0241", "Agency referral",  "",                 "2026-02-10", "2026-03-01", "Agency generated", ""],
+    "P-4002": ["555-0242", "Website",          "",                 "2026-08-21", "2026-09-01", "Agency generated", "Cancelled inside the first month. The carrier took the first commission back."],
+    "P-4003": ["555-0243", "Agent referral",   "Sandoval family",  "2026-04-14", "2026-05-01", "Agent generated", ""],
+    "P-4004": ["555-0244", "Event",            "",                 "2026-03-03", "2026-04-01", "Agency generated", ""]
+  };
+  /* A second plan sold to an existing client that has not started yet. No carrier has paid on it. */
+  var EXTRA_PLANS = {
+    "P-1001": [{ type: "Ancillary", carrier: "Harbor Pine Dental", start: "2027-01-01", monthly: 4200, closed: "2026-11-20" }],
+    "P-3002": [{ type: "Ancillary", carrier: "Lanternview Vision", start: "2027-01-01", monthly: 3800, closed: "2026-12-01" }]
+  };
+
+  var crm = {
+    boardView: "board", leadAgent: "", leadShow: "", leadDue: "", leadStatus: "", leadProduct: "", leadSource: "", leadQ: "",
+    leadId: null, newLeadOpen: false, openBook: null, openActions: null, nextLead: 16, nextAppt: 7,
+    bookDay: {}, bookLen: {}, bookAgent: {},
+    trackerTab: "appointment", trackerAgent: "", trackerQ: "", openAppt: null,
+    bookQ: "", bookAgentF: "", bookType: "", bookCarrier: "", bookSource: "", bookSort: "closed_desc", bookToken: null,
+    cancelled: {}, clientLog: {}, keepDetail: false
+  };
+
+  /* ---------- dates and small pieces ---------- */
+  function dnum(iso) { return Math.round(Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)) / 86400000); }
+  function dayShort(iso) { return iso ? (+iso.slice(8, 10)) + " " + MONTHS[+iso.slice(5, 7) - 1] + " " + iso.slice(0, 4) : ""; }
+  function clock(min) { var h = Math.floor(min / 60); return (h % 12 || 12) + ":" + ("0" + (min % 60)).slice(-2) + " " + (h < 12 ? "AM" : "PM"); }
+  function startMin(iso) { return +iso.slice(11, 13) * 60 + +iso.slice(14, 16); }
+  function isoAt(day, min) { return day + "T" + ("0" + Math.floor(min / 60)).slice(-2) + ":" + ("0" + (min % 60)).slice(-2); }
+  function whenText(iso) { return dayShort(iso.slice(0, 10)) + " at " + clock(startMin(iso)); }
+  function validDay(v) { return /^\d{4}-\d{2}-\d{2}$/.test(v || ""); }
+  function avatar(agent, letter, big) {
+    return '<span class="' + (big ? "avatar-lg" : "avatar") + '" style="background:' + (AVATAR[agent] || "#587792") + '">' + esc(letter) + "</span>";
+  }
+  function options(list, selected, first) {
+    return (first == null ? "" : '<option value="">' + first + "</option>") + list.map(function (v) {
+      return '<option value="' + esc(v) + '"' + (v === selected ? " selected" : "") + ">" + esc(v) + "</option>";
+    }).join("");
+  }
+  function agentOptions(selected, first, skip) {
+    return options(AGENTS.map(function (a) { return a.name; }).filter(function (n) { return n !== skip; }), selected, first);
+  }
+  function words(q) { return q.trim().toLowerCase().split(/\s+/).filter(Boolean); }
+  function matches(text, q) { var t = text.toLowerCase(); return words(q).every(function (w) { return t.indexOf(w) >= 0; }); }
+  var CAL = '<svg width="13" height="13" viewBox="0 0 14 14" aria-hidden="true"><rect x="1.5" y="2.5" width="11" height="10" rx="1.6" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M1.5 5.8h11M4.5 1v3M9.5 1v3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
+
+  function leadById(id) { return LEADS.filter(function (l) { return l.id === id; })[0]; }
+  function apptById(id) { return APPTS.filter(function (a) { return a.id === id; })[0]; }
+  function apptForLead(id) { return APPTS.filter(function (a) { return a.leadId === id; })[0]; }
+  function policyByToken(t) { return POLICIES.filter(function (p) { return p.token === t; })[0]; }
+
+  /* What the board needs to know about a lead: touches (status stamps do not count), staleness, due bucket. */
+  function leadView(l) {
+    var touches = l.log.filter(function (e) { return !e.isStatus; });
+    var last = touches.reduce(function (m, e) { return e.date > m ? e.date : m; }, "");
+    var since = last ? dnum(TODAY) - dnum(last) : null;
+    var bucket = !l.next ? "none" : (l.next < TODAY ? "overdue" : (l.next === TODAY ? "today" : (dnum(l.next) - dnum(TODAY) <= 7 ? "week" : "later")));
+    return { l: l, count: touches.length, last: last, since: since, bucket: bucket, overdue: bucket === "overdue",
+             stale: l.column === "active" && (since == null || since >= STALE_DAYS) };
+  }
+  function timeline(log) {
+    return log.map(function (e, i) { return { e: e, i: i }; })
+      .sort(function (a, b) { return a.e.date === b.e.date ? b.i - a.i : (a.e.date < b.e.date ? 1 : -1); })
+      .map(function (x) { return x.e; });
+  }
+  function timelineHtml(log, emptyText) {
+    if (!log.length) return '<p class="explainer">' + emptyText + "</p>";
+    return '<ul class="timeline">' + timeline(log).map(function (e) {
+      return '<li class="tl-item"><span class="tl-date">' + dayShort(e.date) + '</span><div class="tl-body">' +
+        '<span class="tl-kind' + (e.isStatus ? " status" : (e.kind === "Note" ? " note" : "")) + '">' + esc(e.kind) + "</span>" +
+        (e.text ? '<span class="tl-text">' + esc(e.text) + "</span>" : '<span class="tl-text muted">No note</span>') +
+        (e.agent ? '<span class="tl-agent">&mdash; ' + esc(e.agent) + "</span>" : "") + "</div></li>";
+    }).join("") + "</ul>";
+  }
+
+  /* ---------- open times: working hours minus what the agent already has booked ---------- */
+  function openSlots(agent, day, minutes, exceptId) {
+    if (!validDay(day) || day < TODAY) return [];
+    var busy = APPTS.filter(function (a) { return a.agent === agent && a.start && a.start.slice(0, 10) === day && a.id !== exceptId; })
+                    .map(function (a) { var s = startMin(a.start); return [s, s + a.minutes]; });
+    var out = [];
+    for (var t = WORKDAY_START; t + minutes <= WORKDAY_END; t += SLOT_MINUTES) {
+      if (!busy.some(function (b) { return t < b[1] && t + minutes > b[0]; })) out.push(t);
+    }
+    return out;
+  }
+  /* The date, length and open-time picker. kind is "lead" (booking) or "appt" (moving one). */
+  function slotPicker(kind, id, defaultAgent, pickAgent) {
+    var key = kind + ":" + id;
+    var day = crm.bookDay[key] || "", len = +(crm.bookLen[key] || 30), agent = crm.bookAgent[key] || defaultAgent;
+    var h = '<div class="book-body">';
+    if (pickAgent) {
+      h += '<label class="book-row">With <select data-setmap="bookAgent" data-key="' + key + '">' + agentOptions(agent) + "</select></label>";
+    }
+    h += '<label class="book-row">Date <input type="date" min="' + TODAY + '" value="' + esc(day) + '" data-setmap="bookDay" data-key="' + key + '"></label>' +
+      '<label class="book-row">Length <select data-setmap="bookLen" data-key="' + key + '">' +
+      [30, 45, 60].map(function (m) { return '<option value="' + m + '"' + (m === len ? " selected" : "") + ">" + m + " min</option>"; }).join("") + "</select></label>" +
+      '<div class="book-slots">';
+    if (!validDay(day)) h += '<span class="book-hint">Pick a date to see open times.</span>';
+    else {
+      var open = openSlots(agent, day, len, kind === "appt" ? id : null);
+      if (!open.length) h += '<span class="book-hint">No open times that day.</span>';
+      open.forEach(function (t) {
+        h += '<button type="button" class="slot-btn" data-action="pick-slot" data-kind="' + kind + '" data-id="' + id + '" data-iso="' + isoAt(day, t) + '">' + clock(t) + "</button>";
+      });
+    }
+    return h + "</div></div>";
+  }
+
+  /* ---------- Prospecting ---------- */
+  function leadFilter(l) {
+    if (crm.leadAgent && l.agent !== crm.leadAgent) return false;
+    if (crm.leadStatus && l.status !== crm.leadStatus) return false;
+    if (crm.leadProduct && l.product !== crm.leadProduct) return false;
+    if (crm.leadSource && l.source !== crm.leadSource) return false;
+    if (crm.leadQ && !matches(l.contact + " " + l.company + " " + l.phone + " " + l.email + " " + l.agent, crm.leadQ)) return false;
+    return true;
+  }
+  function leadFiltersOn() { return crm.leadAgent || crm.leadShow || crm.leadDue || crm.leadStatus || crm.leadProduct || crm.leadSource || crm.leadQ; }
+
+  function touchDots(v) {
+    var h = '<span class="dots" aria-hidden="true">';
+    for (var i = 0; i < 5; i++) h += '<span class="dot' + (i < Math.min(v.count, 5) ? " on" : "") + '"></span>';
+    return h + '</span><span class="touch-label' + (v.stale ? " stale" : "") + '">' + (v.since == null ? "No touches yet" : v.since + "d since touch") + "</span>";
+  }
+
+  function leadActions(l) {
+    var id = esc(l.id), h = '<div class="action-grid">';
+    if (l.column === "active") {
+      h += '<div class="act" data-form><span class="act-label">Log a touch</span><div class="act-row">' +
+        '<select data-f="kind" aria-label="Touch type">' + options(TOUCH_TYPES, "Call") + "</select>" +
+        '<input type="text" data-f="note" placeholder="What happened" maxlength="200" aria-label="What happened">' +
+        '<button data-action="log-touch" data-id="' + id + '">Log</button></div></div>';
+      h += '<div class="act" data-form><span class="act-label">Next follow-up</span><div class="act-row">' +
+        '<input type="date" data-f="next" value="' + esc(l.next) + '" aria-label="Next follow-up">' +
+        '<button class="outline" data-action="set-follow-up" data-id="' + id + '">Set</button></div></div>';
+      h += '<div class="act" data-form><span class="act-label">Status</span><div class="act-row">' +
+        '<select data-f="status" aria-label="Status">' + options(PIPELINE_STATUSES, l.status) + "</select>" +
+        '<button class="outline" data-action="set-status" data-id="' + id + '">Update</button></div></div>';
+      h += '<div class="act" data-form><span class="act-label">Not sold</span><div class="act-row">' +
+        '<select data-f="reason" aria-label="Reason">' + options(LOST_REASONS, "", "Reason (optional)&hellip;") + "</select>" +
+        '<button class="danger" data-action="lead-lost" data-id="' + id + '">Bank</button></div></div>';
+    }
+    if (l.column !== "lost") {
+      h += '<div class="act" data-form><span class="act-label">Pass to another agent</span><div class="act-row">' +
+        '<select data-f="agent" aria-label="Agent">' + agentOptions("", "Choose&hellip;", l.agent) + "</select>" +
+        '<button class="outline" data-action="reassign" data-id="' + id + '">Reassign</button></div></div>';
+    }
+    if (l.column !== "active") {
+      h += '<div class="act"><div class="act-row"><button class="outline" data-action="reopen" data-id="' + id + '">Reopen into pipeline</button></div></div>';
+    }
+    return h + "</div>";
+  }
+
+  function leadCard(v) {
+    var l = v.l, id = esc(l.id), a = apptForLead(l.id);
+    var h = '<article class="lead-card' + (v.stale ? " is-stale" : "") + '">' +
+      '<div class="lead-top">' + avatar(l.agent, l.agent.charAt(0)) + '<div class="lead-id">' +
+      '<a class="lead-name" href="#prospecting" data-action="open-lead" data-id="' + id + '">' + esc(l.contact) + "</a>" +
+      (l.company ? '<span class="lead-co">' + esc(l.company) + "</span>" : "") + "</div>" +
+      (l.pushed ? '<span class="chip warn" title="Follow-up moved without a touch logged">rescheduled</span>' : "") + "</div>";
+    h += '<div class="lead-pills"><span class="pill">' + esc(l.product) + '</span><span class="pill">' + plural(l.members, "member") + " &middot; " + esc(l.household) + "</span>" +
+      (l.column === "active" ? '<span class="pill status">' + esc(l.status) + "</span>" : "") +
+      (l.lostReason ? '<span class="pill lost">' + esc(l.lostReason) + "</span>" : "") + "</div>";
+    h += '<div class="lead-contact"><span>' + esc(l.phone) + "</span><span>" + esc(l.email) + "</span></div>";
+    if (l.column === "closed" && a && a.start) h += '<div class="appt-when">' + CAL + " " + whenText(a.start) + "</div>";
+    if (l.column === "active") {
+      h += '<div class="lead-meta">' + touchDots(v) + (v.last ? "<span>last " + dayShort(v.last) + "</span>" : "") + "</div>";
+      h += '<span class="follow' + (v.overdue ? " overdue" : "") + (v.bucket === "today" ? " due-today" : "") + '">' +
+        (l.next ? "&#9656; " + dayShort(l.next) : "No follow-up set") + "</span>";
+      h += '<a class="card-link" href="#prospecting" data-action="toggle-book" data-id="' + id + '" aria-expanded="' + (crm.openBook === l.id) + '">' + CAL + " Book appointment</a>";
+      if (crm.openBook === l.id) h += slotPicker("lead", l.id, l.agent, true);
+    }
+    h += '<a class="card-link" href="#prospecting" data-action="toggle-actions" data-id="' + id + '" aria-expanded="' + (crm.openActions === l.id) + '">Actions</a>';
+    if (crm.openActions === l.id) h += leadActions(l);
+    return h + "</article>";
+  }
+
+  function boardBody() {
+    var active = LEADS.filter(function (l) { return l.column === "active"; });
+    var closedN = LEADS.filter(function (l) { return l.column === "closed"; }).length;
+    var lostN = LEADS.filter(function (l) { return l.column === "lost"; }).length;
+    var buckets = DUE_FILTERS[crm.leadDue][1];
+    var lanes, h = '<p class="board-hidden">';
+
+    if (crm.leadShow) {
+      var col = crm.leadShow === "appointments" ? "closed" : "lost";
+      var shown = LEADS.filter(function (l) { return l.column === col && leadFilter(l); }).map(leadView);
+      lanes = [[crm.leadShow, BOARD_SHOW[crm.leadShow], shown]];
+      h += "Showing " + BOARD_SHOW[crm.leadShow].toLowerCase() + ' only. <a href="#prospecting" data-action="lead-show" data-show="">Back to open leads</a>';
+    } else {
+      var views = active.filter(leadFilter).map(leadView);
+      lanes = BOARD_LANES.filter(function (ln) { return ln[2].some(function (b) { return buckets.indexOf(b) >= 0; }); }).map(function (ln) {
+        var rows = views.filter(function (v) { return ln[2].indexOf(v.bucket) >= 0 && buckets.indexOf(v.bucket) >= 0; });
+        if (ln[0] === "soft") rows.sort(function (a, b) { return (a.last || "") < (b.last || "") ? -1 : 1; });
+        else rows.sort(function (a, b) { return a.l.next < b.l.next ? -1 : 1; });
+        return [ln[0], ln[1], rows];
+      });
+      var hiddenUp = views.filter(function (v) { return buckets.indexOf(v.bucket) < 0 && (v.bucket === "week" || v.bucket === "later"); }).length;
+      if (hiddenUp) h += plural(hiddenUp, "upcoming follow-up") + ' hidden &middot; <a href="#prospecting" data-action="lead-due" data-due="upcoming">Include upcoming</a> &middot; ';
+      h += '<a href="#prospecting" data-action="lead-show" data-show="appointments">' + plural(closedN, "appointment") + " scheduled</a> &middot; " +
+        '<a href="#prospecting" data-action="lead-show" data-show="lost">' + lostN + " lost</a>";
+    }
+    h += "</p>";
+
+    if (crm.boardView === "board") {
+      h += '<div class="board' + (lanes.length === 1 ? " single" : "") + '">';
+      lanes.forEach(function (ln) {
+        h += '<section class="board-col"><header class="col-head"><span class="col-name">' + ln[1] + '</span><span class="col-count">' + ln[2].length + "</span></header>" +
+          '<div class="col-body">' + (ln[2].length ? ln[2].map(leadCard).join("") : '<p class="col-empty">Nothing here.</p>') + "</div></section>";
+      });
+      return h + "</div>";
+    }
+    var sheet = [];
+    lanes.forEach(function (ln) { sheet = sheet.concat(ln[2]); });
+    h += '<section class="panel"><div class="scroll"><table><thead><tr><th>Contact</th><th>Agent</th><th>Status</th><th>Product</th>' +
+      '<th class="num">Members</th><th>Source</th><th>Last touch</th><th>Next follow-up</th></tr></thead><tbody>';
+    if (!sheet.length) h += '<tr><td colspan="8" class="empty">No leads match.</td></tr>';
+    sheet.forEach(function (v) {
+      var l = v.l;
+      h += '<tr><td><a href="#prospecting" data-action="open-lead" data-id="' + esc(l.id) + '" class="strong">' + esc(l.contact) + "</a>" +
+        (l.company ? '<span class="sub">' + esc(l.company) + "</span>" : "") + '<span class="sub">' + esc(l.phone) + " &middot; " + esc(l.email) + "</span></td>" +
+        "<td>" + esc(l.agent) + '</td><td><span class="chip mute">' + esc(l.status) + "</span>" + (l.pushed ? ' <span class="chip warn">rescheduled</span>' : "") + "</td>" +
+        "<td>" + esc(l.product) + '</td><td class="num">' + l.members + '</td><td><span class="sub">' + esc(l.source || "-") + "</span></td>" +
+        "<td>" + (v.last ? dayShort(v.last) : '<span class="sub">none</span>') + '</td><td class="' + (v.overdue ? "follow-overdue" : "") + '">' + dayShort(l.next) + "</td></tr>";
+    });
+    h += '</tbody></table></div><div class="panel-body"><p class="explainer">Origin and Source answer different questions and both are kept. ' +
+      "Source is the channel a lead arrived through. Origin says whether the business was agent generated, agency generated, or came from an existing client.</p></div></section>";
+    return h;
+  }
+
+  function renderProspecting() {
+    if (crm.leadId && leadById(crm.leadId)) return renderLead(leadById(crm.leadId));
+    var views = LEADS.filter(function (l) { return l.column === "active"; }).map(leadView);
+    var stale = views.filter(function (v) { return v.stale; }).length;
+    var overdue = views.filter(function (v) { return v.overdue; }).length;
+    var booked = LEADS.filter(function (l) { return l.column === "closed"; }).length;
+
+    var h = '<div class="page-head"><h1>Prospecting</h1><p>Where leads are worked: log touches, set follow-ups and book the meeting. ' +
+      'Booked meetings move to the <a href="#sales-tracker">Sales tracker</a>, and a sale recorded there lands in the <a href="#book">Book of business</a>.</p></div>';
+
+    h += '<section class="panel"><div class="tiles">' +
+      '<div class="tile"><span class="label">Open pipeline</span><span class="value">' + views.length + '</span><span class="meta">' + stale + " with no touch in seven days</span></div>" +
+      '<div class="tile"><span class="label">Overdue follow-ups</span><span class="value' + (overdue ? " crit" : "") + '">' + overdue +
+        '</span><span class="meta"><a href="#prospecting" data-action="lead-due" data-due="needs">Work the follow-up list</a></span></div>' +
+      '<div class="tile"><span class="label">Appointments scheduled</span><span class="value">' + booked +
+        '</span><span class="meta"><a href="#sales-tracker">Open the Sales tracker</a></span></div>' +
+      "</div></section>";
+
+    h += '<div class="board-toolbar"><div class="toolbar-top"><div class="seg">' +
+      '<button class="' + (crm.boardView === "board" ? "on" : "") + '" data-action="board-view" data-view="board">Board</button>' +
+      '<button class="' + (crm.boardView === "sheet" ? "on" : "") + '" data-action="board-view" data-view="sheet">Sheet</button></div>' +
+      '<div class="controls"><button data-action="toggle-new-lead">+ New lead</button><button class="outline" data-action="off">+ Add client (booked)</button></div></div>';
+
+    if (crm.newLeadOpen) {
+      h += '<div class="add-form" data-form><div class="add-grid">' +
+        '<label class="field">Contact *<input type="text" data-f="contact"></label>' +
+        '<label class="field">Company<input type="text" data-f="company"></label>' +
+        '<label class="field">Agent<select data-f="agent">' + agentOptions(AGENTS[0].name) + "</select></label>" +
+        '<label class="field">Email<input type="text" data-f="email" placeholder="name@example.com"></label>' +
+        '<label class="field">Phone<input type="text" data-f="phone" placeholder="555-0100"></label>' +
+        '<label class="field">Members<input type="number" data-f="members" min="0" value="1"></label>' +
+        '<label class="field">Household<select data-f="household">' + options(HOUSEHOLDS, HOUSEHOLDS[0]) + "</select></label>" +
+        '<label class="field">Product<select data-f="product">' + options(TIERS, TIERS[0]) + "</select></label>" +
+        '<label class="field">Source<select data-f="source">' + options(SOURCES, "", "&mdash;") + "</select></label>" +
+        '<label class="field">Origin<select data-f="origin">' + options(ORIGINS, "", "&mdash;") + "</select></label>" +
+        '<label class="field">Referred by<input type="text" data-f="referredBy"></label>' +
+        '<label class="field">Next follow-up<input type="date" data-f="next"></label></div>' +
+        '<label class="field">Opening note<textarea rows="2" data-f="note" placeholder="Initial conversation&hellip;"></textarea></label>' +
+        '<div class="controls"><button data-action="add-lead">Add lead</button><button class="quiet" data-action="toggle-new-lead">Cancel</button></div></div>';
+    }
+
+    h += '<div class="board-filters">' +
+      '<label class="filter-label">Agent <select data-set="leadAgent" aria-label="Agent">' + agentOptions(crm.leadAgent, "All agents") + "</select></label>" +
+      '<label class="filter-label">Show <select data-set="leadShow" aria-label="Show">' + Object.keys(BOARD_SHOW).map(function (k) {
+        return '<option value="' + k + '"' + (k === crm.leadShow ? " selected" : "") + ">" + BOARD_SHOW[k] + "</option>"; }).join("") + "</select></label>";
+    if (!crm.leadShow) {
+      h += '<label class="filter-label">Dates <select data-set="leadDue" aria-label="Follow-up dates">' + Object.keys(DUE_FILTERS).map(function (k) {
+        return '<option value="' + k + '"' + (k === crm.leadDue ? " selected" : "") + ">" + DUE_FILTERS[k][0] + "</option>"; }).join("") + "</select></label>";
+    }
+    h += '<select data-set="leadStatus" aria-label="Status">' + options(PIPELINE_STATUSES.concat(LOST_STATUSES), crm.leadStatus, "All statuses") + "</select>" +
+      '<select data-set="leadProduct" aria-label="Product">' + options(TIERS, crm.leadProduct, "All products") + "</select>" +
+      '<select data-set="leadSource" aria-label="Source">' + options(SOURCES, crm.leadSource, "All sources") + "</select>" +
+      '<span class="search-wrap">' + SEARCH + '<input type="search" data-input="lead-search" placeholder="Search name, company&hellip;" value="' + esc(crm.leadQ) + '" aria-label="Search leads"></span>' +
+      (leadFiltersOn() ? '<a href="#prospecting" class="clear-filters" data-action="lead-clear">Clear</a>' : "") + "</div></div>";
+
+    h += '<div id="boardBody">' + boardBody() + "</div>";
+    document.getElementById("screen-prospecting").innerHTML = h;
+  }
+
+  function renderLead(l) {
+    var v = leadView(l), id = esc(l.id), a = apptForLead(l.id);
+    var h = '<p style="margin:0"><a href="#prospecting" class="back-link" data-action="close-lead">&larr; Back to the board</a></p>';
+    h += '<div class="page-head" style="gap:16px"><div class="detail-head"><div class="who">' + avatar(l.agent, l.contact.charAt(0), true) + "<div><h1>" + esc(l.contact) + "</h1>" +
+      (l.company ? '<div class="co">' + esc(l.company) + "</div>" : "") +
+      '<div class="detail-contact"><span>' + esc(l.phone) + "</span><span>" + esc(l.email) + '</span><span class="sub inline">Agent: ' + esc(l.agent) + "</span></div></div></div>" +
+      '<div class="lead-pills"><span class="pill">' + esc(l.product) + " &middot; " + plural(l.members, "member") + " &middot; " + esc(l.household) + '</span><span class="pill status">' + esc(l.status) + "</span>" +
+      (l.lostReason ? '<span class="pill lost">' + esc(l.lostReason) + "</span>" : "") + "</div></div>";
+    h += '<div class="detail-summary">' +
+      '<div class="sumcard"><div class="k">Last touch</div><div class="val">' + (v.last ? dayShort(v.last) : "&mdash;") + "</div></div>" +
+      '<div class="sumcard"><div class="k">Days since</div><div class="val' + (v.stale ? " crit" : "") + '">' + (v.since == null ? "&mdash;" : v.since) + "</div></div>" +
+      '<div class="sumcard"><div class="k">Touches logged</div><div class="val">' + v.count + "</div></div>" +
+      '<div class="sumcard"><div class="k">Next follow-up</div><div class="val' + (v.overdue ? " crit" : "") + '">' + (l.next ? dayShort(l.next) : "Not set") + "</div></div>" +
+      "</div></div>";
+
+    if (l.column === "closed" && a) {
+      h += '<p class="mock-notice"><strong>Appointment scheduled.</strong> ' + (a.start ? whenText(a.start) + " with " + esc(a.agent) + ". " : "") +
+        'Move it or record the outcome from the <a href="#sales-tracker">Sales tracker</a>.</p>';
+    }
+
+    function dg(k, val) { return '<div class="dg"><div class="dk">' + k + '</div><div class="dv">' + (val === "" || val == null ? "&mdash;" : esc(val)) + "</div></div>"; }
+    h += '<section class="panel"><header><h2>Details</h2><span class="note">Who this is and how to reach them</span></header><div class="panel-body"><div class="detail-grid">' +
+      dg("Members", l.members) + dg("Household", l.household) + dg("Product", l.product) + dg("Company", l.company) + dg("Phone", l.phone) + dg("Email", l.email) +
+      dg("Source", l.source) + dg("Origin", l.origin) + dg("Referred by", l.referredBy) + dg("Next follow-up", l.next ? dayShort(l.next) : "Not set") + "</div></div></section>";
+
+    if (l.column === "active") {
+      h += '<section class="panel"><header><h2>Finalize prospect</h2><span class="note">Did the sale go through?</span></header><div class="panel-body">' +
+        '<div class="touch-form"><input type="text" placeholder="Policy number" aria-label="Policy number"><button data-action="off">Finalize as sold</button></div>' +
+        '<div class="touch-form" data-form><select data-f="reason" aria-label="Reason">' + options(LOST_REASONS, "", "Reason (optional)&hellip;") + "</select>" +
+        '<button class="outline" data-action="lead-lost" data-id="' + id + '">Mark not sold</button></div></div></section>';
+
+      h += '<section class="panel"><header><h2>Log a touch</h2><span class="note">Record a call, text, email or meeting</span></header><div class="panel-body">' +
+        '<div class="touch-form" data-form><select data-f="kind" aria-label="Touch type">' + options(TOUCH_TYPES, "Call") + "</select>" +
+        '<input type="text" data-f="note" placeholder="What happened" maxlength="200" aria-label="What happened">' +
+        '<label class="filter-label">Next follow-up <input type="date" data-f="next" value="' + esc(l.next) + '"></label>' +
+        '<button data-action="log-touch" data-id="' + id + '">Log</button></div>' +
+        '<div class="touch-form" data-form><label class="filter-label">Status <select data-f="status" aria-label="Status">' + options(PIPELINE_STATUSES, l.status) + "</select></label>" +
+        '<button class="outline" data-action="set-status" data-id="' + id + '">Update</button></div></div></section>';
+
+      h += '<section class="panel"><header><h2>Book appointment</h2><span class="note">Open times are the working day minus what the agent already has booked</span></header>' +
+        '<div class="panel-body" style="max-width:520px">' + slotPicker("lead", l.id, l.agent, true) + "</div></section>";
+    }
+    if (l.column !== "lost") {
+      h += '<section class="panel"><header><h2>Pass to another agent</h2><span class="note">The lead and its history move to them' +
+        (l.column === "closed" ? ", and so does the booked meeting" : "") + '</span></header><div class="panel-body">' +
+        '<div class="touch-form" data-form><select data-f="agent" aria-label="Agent">' + agentOptions("", "Choose an agent&hellip;", l.agent) + "</select>" +
+        '<button class="outline" data-action="reassign" data-id="' + id + '">Reassign</button></div></div></section>';
+    } else {
+      h += '<section class="panel"><header><h2>Reopen</h2><span class="note">Put this lead back on the working board</span></header><div class="panel-body">' +
+        '<button class="outline" data-action="reopen" data-id="' + id + '">Reopen into pipeline</button></div></section>';
+    }
+    h += '<section class="panel"><header><h2>History</h2><span class="note">Every touch, status change and note on this lead, newest first</span></header><div class="panel-body">' +
+      timelineHtml(l.log, "No history logged for this lead yet. Logged touches and notes will appear here.") + "</div></section>";
+    h += '<section class="panel"><header><h2>Delete this lead</h2><span class="note">For a duplicate or a lead entered by mistake</span></header><div class="panel-body">' +
+      '<button class="outline" data-action="off">Delete&hellip;</button></div></section>';
+    document.getElementById("screen-prospecting").innerHTML = h;
+  }
+
+  /* ---------- Sales tracker ---------- */
+  /* One row in the tracker: who it is, whichever record the meeting came from. */
+  function apptInfo(a) {
+    if (a.leadId) {
+      var l = leadById(a.leadId);
+      return { name: l.contact, company: l.company, product: l.product, members: l.members, household: l.household, source: l.source,
+               referredBy: l.referredBy, phone: l.phone, email: l.email, log: l.log };
+    }
+    var p = policyByToken(a.token), info = CLIENT_INFO[a.token];
+    return { name: p.client, company: "", product: p.tier, members: p.members, household: "Individual/Family", source: info[1],
+             referredBy: info[2], phone: info[0], email: clientEmail(p), log: crm.clientLog[a.token] || [] };
+  }
+  function apptTab(a) { return a.start && a.start.slice(0, 10) < TODAY ? "outcome" : "appointment"; }
+  function trackerRows() { return APPTS.filter(function (a) { return !crm.trackerAgent || a.agent === crm.trackerAgent; }); }
+
+  function apptList() {
+    var rows = trackerRows().filter(function (a) { return apptTab(a) === crm.trackerTab; });
+    rows.sort(function (a, b) { return (a.start || "9") < (b.start || "9") ? -1 : 1; });
+    var shown = rows.filter(function (a) {
+      var i = apptInfo(a);
+      return !crm.trackerQ || matches(i.name + " " + i.company + " " + i.phone + " " + i.email + " " + a.agent + " " + i.source + " " + i.product, crm.trackerQ);
+    });
+    var h = "";
+    shown.forEach(function (a) {
+      var i = apptInfo(a), id = esc(a.id), open = crm.openAppt === a.id;
+      h += '<div class="appt"><a class="appt-sum" href="#sales-tracker" data-action="toggle-appt" data-id="' + id + '" aria-expanded="' + open + '">' +
+        '<span class="who">' + esc(i.name) + (i.company ? ' <span class="sub">&middot; ' + esc(i.company) + "</span>" : "") + '</span><span class="meta">' +
+        (a.recycled ? '<span class="chip" title="Recycled from the Book of business for a new sale">Recycled</span>' : "") +
+        "<span>" + esc(a.agent) + "</span><span>" + esc(i.product) + "</span>" + (i.source ? "<span>" + esc(i.source) + (i.referredBy ? " &middot; referred by " + esc(i.referredBy) : "") + "</span>" : "") +
+        "<span>" + plural(i.members, "member") + " &middot; " + esc(i.household) + "</span>" +
+        (a.meeting ? '<span class="chip ' + (a.meeting === "held" ? "pos" : "warn") + '">' + MEETING_STATUSES[a.meeting] + "</span>" : "") +
+        (a.start ? "<span><strong>" + whenText(a.start) + "</strong></span>" : "<span>booked " + dayShort(a.booked) + ", no time set</span>") + "</span></a>";
+      if (open) {
+        h += '<div class="editor"><div class="editor-row">' +
+          '<div class="act"><span class="act-label">' + (a.start ? "Reschedule" : "Set a time") + "</span>" + slotPicker("appt", a.id, a.agent, false) + "</div>" +
+          '<div class="act"><span class="act-label">Outcome</span><div class="act-row"><button data-action="off">Mark sold&hellip;</button>' +
+          '<span class="sub">Recording which plans sold moves the client into the Book of business.</span></div>' +
+          '<div class="act-row" data-form style="margin-top:8px"><select data-f="reason" aria-label="Didn\'t close">' + options(LOST_REASONS.concat(["No sale"]), "", "Didn't close: reason&hellip;") + "</select>" +
+          '<button class="danger" data-action="appt-not-sold" data-id="' + id + '">Not sold</button></div></div></div>';
+        if (i.log.length) {
+          h += '<div class="appt-history"><span class="act-label">History</span><ul>' + timeline(i.log).map(function (e) {
+            return '<li><span class="sub">' + dayShort(e.date) + "</span>" + esc(e.text || e.kind) + (e.agent ? ' <span class="sub">&mdash; ' + esc(e.agent) + "</span>" : "") + "</li>";
+          }).join("") + "</ul></div>";
+        }
+        h += "</div>";
+      }
+      h += "</div>";
+    });
+    if (!rows.length) {
+      h += crm.trackerTab === "appointment"
+        ? '<p class="explainer">No upcoming appointments' + (crm.trackerAgent ? " match these filters" : "") + ". A lead marked <strong>Meeting Scheduled</strong> on the board opens an appointment here.</p>"
+        : '<p class="explainer">Nobody is waiting on an outcome' + (crm.trackerAgent ? " for these filters" : "") + ". A client moves here once their meeting date has passed.</p>";
+    } else if (!shown.length) {
+      h += '<p class="explainer">No appointments match that search.</p>';
+    }
+    return h;
+  }
+
+  function agentDays() {
+    var rows = trackerRows().filter(function (a) { return a.start; });
+    var h = '<section class="panel"><header><h2>Each agent&rsquo;s day</h2><span class="note">Meetings by agent and date. Mark each one off as soon as it is done.</span></header><div class="panel-body">';
+    var any = false;
+    AGENTS.forEach(function (ag) {
+      var mine = rows.filter(function (a) { return a.agent === ag.name; }).sort(function (a, b) { return a.start < b.start ? -1 : 1; });
+      if (!mine.length) return;
+      any = true;
+      h += '<div class="agent-day-block"><h3>' + esc(ag.name) + "</h3>";
+      var days = [];
+      mine.forEach(function (a) { var d = a.start.slice(0, 10); if (days.indexOf(d) < 0) days.push(d); });
+      days.forEach(function (d) {
+        h += '<div class="day' + (d === TODAY ? " is-today" : "") + '"><div class="day-label">' + (d === TODAY ? "Today &middot; " : "") + dayShort(d) + '</div><ul class="slots">';
+        mine.filter(function (a) { return a.start.slice(0, 10) === d; }).forEach(function (a) {
+          var i = apptInfo(a), s = startMin(a.start), id = esc(a.id);
+          h += '<li><span class="time">' + clock(s) + " &ndash; " + clock(s + a.minutes) + '</span><span class="who">' + esc(i.name) + (i.company ? " &middot; " + esc(i.company) : "") + '</span><span class="meet">';
+          if (a.meeting) {
+            h += '<span class="chip ' + (a.meeting === "held" ? "pos" : "warn") + '">' + MEETING_STATUSES[a.meeting] + "</span>" +
+              '<button type="button" class="meet-undo" data-action="set-meeting" data-id="' + id + '" data-status="">undo</button>';
+          } else {
+            h += '<button type="button" class="meet-btn" data-action="set-meeting" data-id="' + id + '" data-status="held">Met</button>' +
+              '<button type="button" class="meet-btn" data-action="set-meeting" data-id="' + id + '" data-status="no_show">Didn&rsquo;t happen</button>';
+          }
+          h += "</span></li>";
+        });
+        h += "</ul></div>";
+      });
+      h += "</div>";
+    });
+    if (!any) h += '<p class="explainer">No meetings scheduled yet. A booked appointment appears here on the agent&rsquo;s day.</p>';
+    return h + "</div></section>";
+  }
+
+  function renderTracker() {
+    var rows = trackerRows(), counts = { appointment: 0, outcome: 0 };
+    rows.forEach(function (a) { counts[apptTab(a)]++; });
+    var h = '<div class="page-head"><h1>Sales tracker</h1><p>The step between a booked meeting and the book. When a meeting happens, record every plan that actually sold. ' +
+      "That is what becomes the book record and, later, what the carrier statements are reconciled against. This tracker is hand-entered on purpose. " +
+      "Every appointment lands here, whether the client is new or already in the book.</p></div>";
+    h += '<section class="panel"><header><h2>' + TRACKER_TABS[crm.trackerTab] + '</h2><span class="note">' +
+      (crm.trackerTab === "appointment" ? "Meetings coming up, soonest first" : "Met, and waiting on the sale to be recorded") + '</span></header><div class="panel-body">';
+    h += '<div class="tracker-tabs">' + Object.keys(TRACKER_TABS).map(function (k) {
+      return '<button class="' + (k === crm.trackerTab ? "on" : "") + '" data-action="tracker-tab" data-tab="' + k + '">' + TRACKER_TABS[k] + '<span class="n">' + counts[k] + "</span></button>";
+    }).join("") + "</div>";
+    h += '<div class="tracker-filters"><label class="filter-label">Agent <select data-set="trackerAgent" aria-label="Agent">' + agentOptions(crm.trackerAgent, "All agents") + "</select></label>" +
+      (crm.trackerAgent ? '<a href="#sales-tracker" class="clear-filters" data-action="tracker-clear">Clear</a>' : "") +
+      '<span class="search-wrap">' + SEARCH + '<input type="search" data-input="tracker-search" placeholder="Search name, phone, email, agent&hellip;" value="' + esc(crm.trackerQ) + '" aria-label="Search the Sales tracker"></span></div>';
+    h += '<div class="appt add-appt"><a class="appt-sum" href="#sales-tracker" data-action="off"><span class="who">+ Add client (booked)</span>' +
+      '<span class="meta"><span>a referral, walk-in, or direct call that is already booked</span></span></a></div>';
+    h += '<div id="apptList">' + apptList() + "</div></div></section>";
+    h += agentDays();
+    document.getElementById("screen-sales-tracker").innerHTML = h;
+  }
+
+  /* ---------- Book of business ---------- */
+  function clientEmail(p) { return p.client.split(/[ ,]/)[0].toLowerCase() + "@example.com"; }
+  function lastDay(period) { return period + "-" + new Date(+period.slice(0, 4), +period.slice(5, 7), 0).getDate(); }
+
+  /* One row per client: their plans, the monthly projection from the sales tracker and the
+     lifetime value, which is the agent's own cut on every priced statement line so far. */
+  function bookRows() {
+    return POLICIES.map(function (p) {
+      var info = CLIENT_INFO[p.token];
+      var cancel = crm.cancelled[p.token] || (p.end ? { date: lastDay(p.end), reason: "Chargeback on the carrier statement" } : null);
+      var plans = [{ key: p.token, type: p.tier, carrier: p.carrier, start: info[4], monthly: p.est, cancelled: cancel, inForce: true }];
+      (EXTRA_PLANS[p.token] || []).forEach(function (x, n) {
+        plans.push({ key: p.token + "+" + n, type: x.type, carrier: x.carrier, start: x.start, monthly: x.monthly, cancelled: null, inForce: x.start <= TODAY, closed: x.closed });
+      });
+      var live = plans.filter(function (pl) { return pl.inForce && !pl.cancelled; });
+      var paid = outcomes.filter(function (o) { return o.line.token === p.token; });
+      return { token: p.token, name: p.client, agent: p.agent, members: p.members, phone: info[0], email: clientEmail(p), source: info[1], referredBy: info[2],
+               closed: info[3], origin: info[5], note: info[6], plans: plans, policies: live.length, lives: live.length ? p.members : 0,
+               projected: sum(live, function (pl) { return pl.monthly; }),
+               ltv: sum(paid.filter(function (o) { return !o.held; }), function (o) { return o.amount; }),
+               heldLines: paid.filter(isOpen).length };
+    });
+  }
+  function bookFiltered(rows) {
+    var out = rows.filter(function (r) {
+      if (crm.bookAgentF && r.agent !== crm.bookAgentF) return false;
+      if (crm.bookType && !r.plans.some(function (pl) { return pl.type === crm.bookType; })) return false;
+      if (crm.bookCarrier && !r.plans.some(function (pl) { return pl.carrier === crm.bookCarrier; })) return false;
+      if (crm.bookSource && r.source !== crm.bookSource) return false;
+      if (crm.bookQ && !matches(r.name + " " + r.email + " " + r.phone + " " + r.token + " " + r.plans.map(function (pl) { return pl.carrier; }).join(" "), crm.bookQ)) return false;
+      return true;
+    });
+    var s = crm.bookSort;
+    out.sort(function (a, b) {
+      if (s === "name") return a.name < b.name ? -1 : 1;
+      if (s === "agent") return a.agent === b.agent ? (a.name < b.name ? -1 : 1) : (a.agent < b.agent ? -1 : 1);
+      if (s === "closed_asc") return a.closed < b.closed ? -1 : 1;
+      return a.closed < b.closed ? 1 : -1;
+    });
+    return out;
+  }
+  function planStatus(pl) {
+    if (pl.cancelled) return '<span class="pill lost">Cancelled ' + dayShort(pl.cancelled.date) + "</span>";
+    if (!pl.inForce) return '<span class="pill status">Scheduled &middot; starts ' + dayShort(pl.start) + "</span>";
+    return '<span class="pill ok">Active</span>';
+  }
+  function bookFiltersOn() { return crm.bookQ || crm.bookAgentF || crm.bookType || crm.bookCarrier || crm.bookSource; }
+
+  function bookTable(all) {
+    var rows = bookFiltered(all);
+    var h = '<table class="book-table"><thead><tr><th>Client</th><th>Agent</th><th>Lead source</th><th>Plans</th><th class="num">Members</th><th>Closed</th>' +
+      '<th class="num">Projected monthly</th><th class="num">Lifetime value</th><th></th></tr></thead><tbody>';
+    if (!rows.length) h += '<tr><td colspan="9" class="empty">' + (bookFiltersOn() ? "No clients match. Try fewer filters." : "No policies in the book.") + "</td></tr>";
+    rows.forEach(function (r) {
+      h += '<tr><td class="nw"><a href="#book" class="strong" data-action="open-client" data-token="' + r.token + '">' + esc(r.name) + '</a><span class="sub">' + r.token + "</span></td>" +
+        '<td class="nw">' + esc(r.agent) + "</td><td>" + esc(r.source) + (r.referredBy ? '<span class="sub">Referred by ' + esc(r.referredBy) + "</span>" : "") + "</td><td>" +
+        r.plans.map(function (pl) {
+          return '<span class="sub' + (pl.cancelled ? " plan-seg ended" : "") + '" style="color:' + (pl.cancelled || !pl.inForce ? "var(--ink-faint)" : "var(--ink)") + '">' +
+            esc(pl.type) + " &middot; " + esc(pl.carrier) + (pl.cancelled ? " (cancelled)" : (!pl.inForce ? " (starts " + dayShort(pl.start) + ")" : "")) + "</span>";
+        }).join("") + '</td><td class="num">' + r.members + '</td><td class="nw">' + dayShort(r.closed) + "</td>" +
+        '<td class="num' + (r.projected ? "" : " zero") + '">' + money(r.projected) + '</td><td class="num' + numClass(r.ltv) + '">' + money(r.ltv) + "</td>" +
+        '<td><button class="outline" data-action="recycle" data-token="' + r.token + '" title="Start a new sale for this existing client in the Sales tracker">Recycle</button></td></tr>';
+    });
+    h += "</tbody>";
+    if (rows.length) {
+      h += '<tfoot><tr><td colspan="4">' + rows.length + " of " + all.length + " clients shown, " + plural(sum(rows, function (r) { return r.policies; }), "plan") + ' in force</td><td class="num">' +
+        sum(rows, function (r) { return r.lives; }) + '</td><td></td><td class="num">' + money(sum(rows, function (r) { return r.projected; })) + '</td><td class="num">' +
+        money(sum(rows, function (r) { return r.ltv; })) + "</td><td></td></tr></tfoot>";
+    }
+    return h + "</table>";
+  }
+
+  function renderBook() {
+    var all = bookRows();
+    if (crm.bookToken) {
+      var one = all.filter(function (r) { return r.token === crm.bookToken; })[0];
+      if (one) return renderClient(one);
+    }
+    var carriers = [];
+    all.forEach(function (r) { r.plans.forEach(function (pl) { if (carriers.indexOf(pl.carrier) < 0) carriers.push(pl.carrier); }); });
+    carriers.sort();
+
+    var h = '<div class="page-head"><h1>Book of business</h1><p>The closed book, per agent and policy by policy. <strong>Lifetime value</strong> is what the agent has actually been paid on that client so far: ' +
+      "their own cut, read from the payouts. It starts at $0 and builds as the carriers pay.</p>" +
+      '<div class="book-actions" style="margin-top:6px"><button data-action="off">Import clients from a spreadsheet</button>' +
+      '<span class="sub">Bring in current clients and their plans in one go. Safe to re-upload: nobody is added twice.</span></div></div>';
+
+    h += '<section class="panel"><header><h2>By agent</h2><span class="note">Who is carrying what</span></header><div class="scroll"><table><thead><tr><th>Agent</th>' +
+      '<th class="num">Policies</th><th class="num">Members</th><th class="num">Projected monthly</th><th class="num">Lifetime value</th></tr></thead><tbody>';
+    AGENTS.forEach(function (a) {
+      var mine = all.filter(function (r) { return r.agent === a.name; });
+      h += '<tr><td class="strong">' + esc(a.name) + '</td><td class="num">' + sum(mine, function (r) { return r.policies; }) + '</td><td class="num">' + sum(mine, function (r) { return r.lives; }) +
+        '</td><td class="num">' + money(sum(mine, function (r) { return r.projected; })) + '</td><td class="num">' + money(sum(mine, function (r) { return r.ltv; })) + "</td></tr>";
+    });
+    h += '</tbody><tfoot><tr><td>All agents</td><td class="num">' + sum(all, function (r) { return r.policies; }) + '</td><td class="num">' + sum(all, function (r) { return r.lives; }) +
+      '</td><td class="num">' + money(sum(all, function (r) { return r.projected; })) + '</td><td class="num">' + money(sum(all, function (r) { return r.ltv; })) + "</td></tr></tfoot></table></div></section>";
+
+    h += '<section class="panel"><header><h2>Policies</h2><span class="note">One row per client. <a href="#book" data-action="off">Download CSV</a></span></header>' +
+      '<div class="panel-body"><div class="board-filters">' +
+      '<span class="search-wrap">' + SEARCH + '<input type="search" data-input="book-search" placeholder="Search name, email, phone, carrier&hellip;" value="' + esc(crm.bookQ) + '" aria-label="Search the book"></span>' +
+      '<select data-set="bookAgentF" aria-label="Agent">' + agentOptions(crm.bookAgentF, "All agents") + "</select>" +
+      '<select data-set="bookType" aria-label="Plan type">' + options(TIERS, crm.bookType, "All plan types") + "</select>" +
+      '<select data-set="bookCarrier" aria-label="Carrier">' + options(carriers, crm.bookCarrier, "All carriers") + "</select>" +
+      '<select data-set="bookSource" aria-label="Lead source">' + options(SOURCES, crm.bookSource, "All lead sources") + "</select>" +
+      '<label class="filter-label">Sort <select data-set="bookSort" aria-label="Sort">' + Object.keys(BOOK_SORTS).map(function (k) {
+        return '<option value="' + k + '"' + (k === crm.bookSort ? " selected" : "") + ">" + BOOK_SORTS[k] + "</option>"; }).join("") + "</select></label>" +
+      (bookFiltersOn() ? '<a href="#book" class="clear-filters" data-action="book-clear">Clear</a>' : "") + "</div></div>" +
+      '<div class="scroll" id="bookTable">' + bookTable(all) + "</div></section>";
+
+    h += '<section class="panel"><header><h2>What happens after a sale closes</h2><span class="note">The path from a booked meeting to this book</span></header><div class="panel-body">' +
+      '<ol class="explainer"><li>A lead marked <strong>Meeting Scheduled</strong> on the pipeline opens an <a href="#sales-tracker">appointment</a>.</li>' +
+      "<li>At the appointment, the agent records <strong>which plans actually sold</strong> and is stamped as the seller. That moves the row into this book.</li>" +
+      "<li>The plans entered drive <strong>projected monthly value</strong>. <strong>Lifetime value</strong> builds from what the agent is actually paid as each carrier payment is closed.</li>" +
+      '<li>Later, <a href="#reconciliation">reconciliation</a> checks this hand-entered book against what the carriers actually paid.</li></ol></div></section>';
+    document.getElementById("screen-book").innerHTML = h;
+  }
+
+  function renderClient(r) {
+    var lead = LEADS.filter(function (l) { return l.contact === r.name; })[0];
+    var log = (crm.clientLog[r.token] || []).slice();
+    log.push(stamp(r.closed, "Sale recorded: " + r.plans[0].type + " with " + r.plans[0].carrier, r.agent));
+    r.plans.forEach(function (pl) {
+      if (pl.closed) log.push(stamp(pl.closed, pl.type + " plan added: " + pl.carrier + " starts " + dayShort(pl.start), r.agent));
+      if (pl.cancelled && !crm.cancelled[r.token]) log.push(stamp(pl.cancelled.date, pl.type + " plan cancelled, effective " + dayShort(pl.cancelled.date), r.agent));
+    });
+    if (r.note) log.push({ date: r.closed, kind: "Note", text: r.note, agent: r.agent });
+
+    var h = '<p style="margin:0"><a href="#book" class="back-link" data-action="close-client">&larr; Back to the book</a></p>';
+    h += '<div class="page-head" style="gap:16px"><div class="detail-head"><div class="who">' + avatar(r.agent, r.name.charAt(0), true) + "<div><h1>" + esc(r.name) + "</h1>" +
+      '<div class="detail-contact"><span>' + esc(r.phone) + "</span><span>" + esc(r.email) + '</span><span class="sub inline">Agent: ' + esc(r.agent) + "</span></div></div></div>" +
+      '<div class="lead-pills"><span class="pill">' + esc(r.source) + (r.referredBy ? " &middot; referred by " + esc(r.referredBy) : "") + '</span><span class="pill">' + plural(r.members, "member") +
+      ' &middot; Individual/Family</span><span class="pill status">' + r.token + "</span></div></div>";
+    h += '<div class="detail-summary"><div class="sumcard"><div class="k">Closed</div><div class="val">' + dayShort(r.closed) + "</div></div>" +
+      '<div class="sumcard"><div class="k">Projected monthly</div><div class="val">' + money(r.projected) + "</div></div>" +
+      '<div class="sumcard"><div class="k">Lifetime value</div><div class="val">' + money(r.ltv) + "</div></div></div></div>";
+
+    h += '<p class="mock-notice"><strong>Lifetime value</strong> is what ' + esc(r.agent) + " has actually been paid on this client so far: their own cut, from the " +
+      '<a href="#payouts">payouts</a> for ' + monthLabel(PERIODS[0]) + " to " + monthLabel(PERIODS[PERIODS.length - 1]) + ". " +
+      (r.heldLines ? plural(r.heldLines, "statement line") + " for this client " + (r.heldLines === 1 ? "is" : "are") + ' held in the <a href="#exceptions">exceptions queue</a>, so nothing is counted for ' + (r.heldLines === 1 ? "it" : "them") + " yet. " : "") +
+      "Projected monthly is the agency's estimate from the sales tracker. No figure here is a payable.</p>";
+
+    function dg(k, val) { return '<div class="dg"><div class="dk">' + k + '</div><div class="dv">' + (val === "" || val == null ? "&mdash;" : esc(val)) + "</div></div>"; }
+    h += '<section class="panel"><header><h2>Details</h2><span class="note">Who this is and where they came from</span></header><div class="panel-body"><div class="detail-grid">' +
+      dg("Members", r.members) + dg("Household", "Individual/Family") + dg("Phone", r.phone) + dg("Email", r.email) + dg("Source", r.source) + dg("Origin", r.origin) +
+      dg("Referred by", r.referredBy) + dg("Closed", dayShort(r.closed)) + '</div><div style="margin-top:14px"><button class="outline" data-action="off">Edit details</button></div></div></section>';
+
+    h += '<section class="panel"><header><h2>Plans</h2><span class="note">What was sold, and what each plan projects a month</span></header><div class="scroll"><table><thead><tr>' +
+      '<th>Plan</th><th>Carrier</th><th>Start</th><th class="num">Projected monthly</th><th>Status</th><th></th></tr></thead><tbody>';
+    r.plans.forEach(function (pl) {
+      h += '<tr><td class="strong">' + esc(pl.type) + "</td><td>" + esc(pl.carrier) + '</td><td class="nw">' + dayShort(pl.start) + '</td><td class="num">' +
+        (pl.cancelled || !pl.inForce ? '<span class="sub">-</span>' : money(pl.monthly)) + "</td><td>" + planStatus(pl) + "</td><td>";
+      if (pl.inForce && !pl.cancelled && pl.key === r.token) {
+        h += '<details class="resolve"><summary style="color:var(--critical)">Cancel this plan&hellip;</summary><div class="form" data-form>' +
+          '<input type="date" data-f="date" value="' + TODAY + '" aria-label="Cancel date"><input type="text" data-f="reason" placeholder="Reason (optional)" maxlength="120">' +
+          '<div class="controls"><button class="danger" data-action="cancel-plan" data-token="' + r.token + '">Cancel ' + esc(pl.type) + "</button></div></div></details>";
+      }
+      h += "</td></tr>";
+    });
+    h += '</tbody></table></div><div class="panel-body"><div class="book-actions"><button class="outline" data-action="off">+ Record a sale or plan change</button>' +
+      '<button class="outline" data-action="recycle" data-token="' + r.token + '">&#8635; Recycle to the Sales tracker</button></div></div></section>';
+
+    h += '<section class="panel"><header><h2>History</h2><span class="note">Every note, cancellation and lead touch on this client, newest first' +
+      (lead ? ' &middot; <a href="#prospecting" data-action="open-lead" data-id="' + esc(lead.id) + '">Open the lead</a>' : "") + '</span></header><div class="panel-body">' +
+      timelineHtml(log, "No history on this client yet.") + "</div></section>";
+    document.getElementById("screen-book").innerHTML = h;
+  }
+
+  /* ---------- CRM actions ---------- */
+  function field(el, name) {
+    var box = el.closest("[data-form]");
+    var f = box ? box.querySelector('[data-f="' + name + '"]') : null;
+    return f ? f.value.trim() : "";
+  }
+  function flag(el, name) {
+    var f = el.closest("[data-form]").querySelector('[data-f="' + name + '"]');
+    f.focus(); f.style.borderColor = "var(--critical)";
+  }
+  function clientNote(token, entry) { (crm.clientLog[token] = crm.clientLog[token] || []).push(entry); }
+
+  function crmClick(action, el, e) {
+    var l = leadById(el.getAttribute("data-id")), a, v;
+    if (el.tagName === "A") e.preventDefault();
+
+    if (action === "off") { toast(OFF); return true; }
+
+    if (action === "open-lead") { crm.leadId = el.getAttribute("data-id"); crm.openBook = crm.openActions = null; goTo("prospecting"); return true; }
+    if (action === "close-lead") { crm.leadId = null; render(); return true; }
+    if (action === "board-view") { crm.boardView = el.getAttribute("data-view"); render(); return true; }
+    if (action === "lead-show") { crm.leadShow = el.getAttribute("data-show"); render(); return true; }
+    if (action === "lead-due") { crm.leadShow = ""; crm.leadDue = el.getAttribute("data-due"); render(); return true; }
+    if (action === "lead-clear") { crm.leadAgent = crm.leadShow = crm.leadDue = crm.leadStatus = crm.leadProduct = crm.leadSource = crm.leadQ = ""; render(); return true; }
+    if (action === "toggle-new-lead") { crm.newLeadOpen = !crm.newLeadOpen; render(); return true; }
+    if (action === "toggle-book") { crm.openBook = crm.openBook === l.id ? null : l.id; crm.openActions = null; render(); return true; }
+    if (action === "toggle-actions") { crm.openActions = crm.openActions === l.id ? null : l.id; crm.openBook = null; render(); return true; }
+
+    if (action === "add-lead") {
+      var contact = field(el, "contact");
+      if (!contact) { flag(el, "contact"); return true; }
+      var next = field(el, "next"), note = field(el, "note");
+      var nl = { id: "L-" + (crm.nextLead++), contact: contact, company: field(el, "company"), agent: field(el, "agent"), phone: field(el, "phone"), email: field(el, "email"),
+        members: Math.max(0, parseInt(field(el, "members"), 10) || 0), household: field(el, "household"), product: field(el, "product"), source: field(el, "source"),
+        origin: field(el, "origin"), referredBy: field(el, "referredBy"), status: "Pending", column: "active", next: validDay(next) ? next : "", log: [] };
+      if (note) nl.log.push({ date: TODAY, kind: "Note", text: note, agent: ME });
+      LEADS.push(nl);
+      crm.newLeadOpen = false;
+      render();
+      toast("Lead added for " + nl.agent + ". " + (nl.next ? "Follow-up " + dayShort(nl.next) + "." : "No follow-up date, so it sits in Soft."));
+      return true;
+    }
+    if (action === "log-touch") {
+      var kind = field(el, "kind") || "Call", nf = field(el, "next");
+      l.log.push(touch(TODAY, kind, field(el, "note"), ME));
+      l.pushed = false;
+      if (nf && validDay(nf)) l.next = nf;
+      render();
+      toast(kind + " logged for " + l.contact + ". " + plural(leadView(l).count, "touch").replace("touchs", "touches") + " on file.");
+      return true;
+    }
+    if (action === "set-follow-up") {
+      v = field(el, "next");
+      var touchedToday = l.log.some(function (x) { return !x.isStatus && x.date === TODAY; });
+      if (v && validDay(v) && l.next && l.next <= TODAY && v > l.next && !touchedToday) l.pushed = true;
+      l.next = validDay(v) ? v : "";
+      render();
+      toast(l.next ? "Follow-up for " + l.contact + " set to " + dayShort(l.next) + (l.pushed ? ". Marked rescheduled: the date moved with no touch logged." : ".")
+                   : "Follow-up date cleared. " + l.contact + " moves to Soft.");
+      return true;
+    }
+    if (action === "set-status") {
+      v = field(el, "status");
+      if (v === "Meeting Scheduled") { toast("Pick a time under Book appointment. Booking sets Meeting Scheduled."); return true; }
+      if (v === l.status) { toast(l.contact + " is already " + v + "."); return true; }
+      l.status = v;
+      l.log.push(stamp(TODAY, "Status changed to " + v, ME));
+      render();
+      toast(l.contact + " is now " + v + ".");
+      return true;
+    }
+    if (action === "lead-lost") {
+      v = field(el, "reason");
+      l.column = "lost"; l.status = "Not Closed"; l.lostReason = v; l.next = "";
+      l.log.push(stamp(TODAY, "Not Closed" + (v ? ": " + v : ""), ME));
+      crm.openActions = null;
+      render();
+      toast(l.contact + " banked as not sold. Find it under Show: Lost.");
+      return true;
+    }
+    if (action === "reassign") {
+      v = field(el, "agent");
+      if (!v) { flag(el, "agent"); return true; }
+      var from = l.agent;
+      l.agent = v;
+      a = apptForLead(l.id);
+      if (a) a.agent = v;
+      l.log.push(stamp(TODAY, "Passed from " + from + " to " + v, ME));
+      render();
+      toast(l.contact + " passed to " + v + (a ? ", along with the booked meeting." : "."));
+      return true;
+    }
+    if (action === "reopen") {
+      a = apptForLead(l.id);
+      if (a) APPTS.splice(APPTS.indexOf(a), 1);
+      l.column = "active"; l.status = "Pending"; l.lostReason = ""; l.next = TODAY;
+      l.log.push(stamp(TODAY, "Reopened into pipeline", ME));
+      crm.leadShow = ""; crm.openActions = null;
+      render();
+      toast(l.contact + " is back on the board under Today.");
+      return true;
+    }
+
+    if (action === "pick-slot") {
+      var iso = el.getAttribute("data-iso"), id = el.getAttribute("data-id"), key = el.getAttribute("data-kind") + ":" + id;
+      var len = +(crm.bookLen[key] || 30);
+      if (el.getAttribute("data-kind") === "lead") {
+        l = leadById(id);
+        var who = crm.bookAgent[key] || l.agent;
+        if (who !== l.agent) { l.log.push(stamp(TODAY, "Passed from " + l.agent + " to " + who, ME)); l.agent = who; }
+        APPTS.push({ id: "A-" + (crm.nextAppt++), leadId: l.id, agent: who, start: iso, minutes: len, meeting: "", booked: TODAY });
+        l.column = "closed"; l.status = "Meeting Scheduled"; l.next = "";
+        l.log.push(stamp(TODAY, "Meeting Scheduled: " + whenText(iso) + " with " + who, ME));
+        crm.openBook = null;
+        render();
+        toast("Booked " + l.contact + " with " + who + ", " + whenText(iso) + ". Moved to the Sales tracker.");
+      } else {
+        a = apptById(id);
+        a.start = iso; a.minutes = len; a.meeting = "";
+        if (a.leadId) leadById(a.leadId).log.push(stamp(TODAY, "Meeting moved to " + whenText(iso), ME));
+        else clientNote(a.token, stamp(TODAY, "Meeting set for " + whenText(iso), ME));
+        crm.trackerTab = apptTab(a);
+        render();
+        toast(apptInfo(a).name + " moved to " + whenText(iso) + " with " + a.agent + ".");
+      }
+      delete crm.bookDay[key];
+      return true;
+    }
+
+    if (action === "tracker-tab") { crm.trackerTab = el.getAttribute("data-tab"); crm.openAppt = null; render(); return true; }
+    if (action === "tracker-clear") { crm.trackerAgent = ""; render(); return true; }
+    if (action === "toggle-appt") { var aid = el.getAttribute("data-id"); crm.openAppt = crm.openAppt === aid ? null : aid; render(); return true; }
+    if (action === "set-meeting") {
+      a = apptById(el.getAttribute("data-id"));
+      a.meeting = el.getAttribute("data-status");
+      render();
+      toast(a.meeting ? apptInfo(a).name + ": " + MEETING_STATUSES[a.meeting].toLowerCase() + "." : "Check-off cleared for " + apptInfo(a).name + ".");
+      return true;
+    }
+    if (action === "appt-not-sold") {
+      a = apptById(el.getAttribute("data-id"));
+      v = field(el, "reason") || "No sale";
+      var name = apptInfo(a).name;
+      if (a.leadId) {
+        l = leadById(a.leadId);
+        l.column = "lost"; l.status = "Not Closed"; l.lostReason = v;
+        l.log.push(stamp(TODAY, "Not Closed: " + v, ME));
+      } else {
+        clientNote(a.token, stamp(TODAY, "Recycled meeting closed with no sale: " + v, ME));
+      }
+      APPTS.splice(APPTS.indexOf(a), 1);
+      crm.openAppt = null;
+      render();
+      toast(name + " marked not sold (" + v + ")." + (a.leadId ? " The lead is banked under Lost." : " Their plans in the book are unchanged."));
+      return true;
+    }
+
+    if (action === "open-client") { crm.bookToken = el.getAttribute("data-token"); goTo("book"); return true; }
+    if (action === "close-client") { crm.bookToken = null; render(); return true; }
+    if (action === "book-clear") { crm.bookQ = crm.bookAgentF = crm.bookType = crm.bookCarrier = crm.bookSource = ""; render(); return true; }
+    if (action === "recycle") {
+      var token = el.getAttribute("data-token"), p = policyByToken(token);
+      if (APPTS.some(function (x) { return x.token === token; })) { toast(p.client + " is already in the Sales tracker."); return true; }
+      APPTS.push({ id: "A-" + (crm.nextAppt++), token: token, agent: p.agent, start: null, minutes: 30, meeting: "", booked: TODAY, recycled: true });
+      clientNote(token, stamp(TODAY, "Recycled to the Sales tracker for a new sale", ME));
+      render();
+      toast(p.client + " sent to the Sales tracker with every plan they have. Set a time there.");
+      return true;
+    }
+    if (action === "cancel-plan") {
+      var tk = el.getAttribute("data-token"), d = field(el, "date"), why = field(el, "reason"), pol = policyByToken(tk);
+      if (!validDay(d)) { flag(el, "date"); return true; }
+      crm.cancelled[tk] = { date: d, reason: why };
+      clientNote(tk, stamp(d > TODAY ? TODAY : d, pol.tier + " plan cancelled, effective " + dayShort(d) + (why ? ". " + why : ""), ME));
+      render();
+      toast(pol.tier + " plan cancelled for " + pol.client + ". " + money(pol.est) + " a month comes off the projected book.");
+      return true;
+    }
+    return false;
+  }
+
+  function crmChange(t) {
+    var key = t.getAttribute("data-set"), map = t.getAttribute("data-setmap");
+    if (key) { crm[key] = t.value; render(); return true; }
+    if (map) { crm[map][t.getAttribute("data-key")] = t.value; render(); return true; }
+    return false;
+  }
+  function crmInput(t) {
+    var kind = t.getAttribute("data-input");
+    if (kind === "lead-search") { crm.leadQ = t.value; document.getElementById("boardBody").innerHTML = boardBody(); return true; }
+    if (kind === "tracker-search") { crm.trackerQ = t.value; document.getElementById("apptList").innerHTML = apptList(); return true; }
+    if (kind === "book-search") { crm.bookQ = t.value; document.getElementById("bookTable").innerHTML = bookTable(bookRows()); return true; }
+    return false;
+  }
+  /* Open a record on a screen, whichever screen the click came from. */
+  function goTo(screen) {
+    window.scrollTo(0, 0);
+    if (state.screen === screen) { render(); return; }
+    crm.keepDetail = true;
+    location.hash = "#" + screen;
+  }
+
+  /* ---------- Shell ---------- */
+  var RENDER = { "prospecting": renderProspecting, "sales-tracker": renderTracker, "book": renderBook, "payouts": renderPayouts, "reconciliation": renderReconciliation, "exceptions": renderExceptions, "comp-rules": renderCompRules };
+
+  function render() {
+    recompute();
+    var open = outcomes.filter(isOpen).length;
+    var pip = document.getElementById("navPip");
+    pip.textContent = open;
+    pip.style.display = open ? "" : "none";
+    Object.keys(RENDER).forEach(function (name) {
+      document.getElementById("screen-" + name).hidden = name !== state.screen;
+    });
+    var links = document.querySelectorAll("#tabs a");
+    for (var i = 0; i < links.length; i++) links[i].className = links[i].getAttribute("data-nav") === state.screen ? "active" : "";
+    RENDER[state.screen]();
+  }
+
+  var toastTimer = null;
+  function toast(msg) {
+    var t = document.getElementById("toast");
+    document.getElementById("toastText").textContent = msg;
+    t.hidden = false;
+    void t.offsetWidth;
+    t.classList.remove("out");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.add("out"); }, 4200);
+  }
+
+  function route() {
+    var name = (location.hash || "#payouts").slice(1);
+    if (!RENDER[name]) name = "payouts";
+    state.screen = name;
+    if (!crm.keepDetail) { crm.leadId = null; crm.bookToken = null; }
+    crm.keepDetail = false;
+    document.getElementById("navToggle").checked = false;
+    render();
+  }
+
+  /* ---------- Events ---------- */
+  var main = document.getElementById("main");
+
+  main.addEventListener("click", function (e) {
+    var hist = e.target.closest ? e.target.closest(".rate-head details > summary") : null;
+    if (hist) {
+      e.preventDefault();
+      var box = hist.closest(".rate-line").querySelector(".rate-hist");
+      box.hidden = !box.hidden;
+      return;
+    }
+    var el = e.target.closest ? e.target.closest("[data-action]") : null;
+    if (!el) return;
+    var action = el.getAttribute("data-action");
+    if (crmClick(action, el, e)) return;
+
+    if (action === "toggle-agent") {
+      var agent = el.getAttribute("data-agent");
+      if (state.expanded[agent]) delete state.expanded[agent]; else state.expanded[agent] = true;
+      render();
+    } else if (action === "pick-code") {
+      e.preventDefault();
+      state.excCode = el.getAttribute("data-code");
+      render();
+    } else if (action === "toggle-resolved") {
+      state.showResolved = !state.showResolved;
+      render();
+    } else if (action === "resolve") {
+      var id = el.getAttribute("data-id");
+      var box2 = main.querySelector('textarea[data-note-for="' + id + '"]');
+      var note = box2.value.trim();
+      if (!note) { box2.focus(); box2.style.borderColor = "var(--critical)"; return; }
+      state.resolved[id] = note;
+      render();
+      toast("Decision recorded. " + plural(outcomes.filter(isOpen).length, "exception") + " still open.");
+    } else if (action === "assign") {
+      var lineId = el.getAttribute("data-id");
+      var pick = main.querySelector('select[data-assign-for="' + lineId + '"]');
+      if (!pick.value) { pick.focus(); pick.style.borderColor = "var(--critical)"; return; }
+      state.assigned[lineId] = pick.value;
+      render();
+      var o = outcomes.filter(function (x) { return x.line.id === lineId; })[0];
+      if (o.held) toast("Assigned to " + o.agent + ". The row is still held: " + CODES[o.code].plain.toLowerCase() + ".");
+      else toast("Assigned to " + o.agent + ". " + money(o.amount) + " added to the " + monthLabel(o.line.period) + " payout.");
+    } else if (action === "recon-filter") {
+      state.reconFilter = el.getAttribute("data-filter");
+      render();
+    }
+  });
+
+  main.addEventListener("change", function (e) {
+    if (crmChange(e.target)) return;
+    var kind = e.target.getAttribute("data-change");
+    if (kind === "period") { state.period = e.target.value; state.reconFilter = "all"; render(); }
+    else if (kind === "rule-tier") { state.ruleTier = e.target.value; document.getElementById("ruleTable").innerHTML = ruleTable(ruleMeta()); }
+    else if (kind === "rule-status") { state.ruleStatus = e.target.value; document.getElementById("ruleTable").innerHTML = ruleTable(ruleMeta()); }
+  });
+
+  /* Search boxes redraw only their table so the cursor stays where it is. */
+  main.addEventListener("input", function (e) {
+    if (crmInput(e.target)) return;
+    var kind = e.target.getAttribute("data-input");
+    if (kind === "recon-search") {
+      state.reconSearch = e.target.value;
+      var rows = reconRows(state.period);
+      var q = state.reconSearch.trim().toLowerCase();
+      var shown = rows.filter(function (r) {
+        if (state.reconFilter === "review" && r.flag === "matched") return false;
+        if (state.reconFilter !== "all" && state.reconFilter !== "review" && r.flag !== state.reconFilter) return false;
+        return !q || (r.client + " " + r.token + " " + (r.agent || "") + " " + r.carrier).toLowerCase().indexOf(q) >= 0;
+      });
+      document.getElementById("reconTable").innerHTML = reconTable(shown, rows.length);
+    } else if (kind === "rule-search") {
+      state.ruleSearch = e.target.value;
+      document.getElementById("ruleTable").innerHTML = ruleTable(ruleMeta());
+    }
+  });
+
+  main.addEventListener("keydown", function (e) {
+    if ((e.key === "Enter" || e.key === " ") && e.target.classList && e.target.classList.contains("agent-row")) { e.preventDefault(); e.target.click(); }
+  });
+  document.querySelector(".nav-burger").addEventListener("keydown", function (e) {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); var c = document.getElementById("navToggle"); c.checked = !c.checked; }
+  });
+
+  /* Selecting the tab you are already on goes back to that screen's list. */
+  document.getElementById("tabs").addEventListener("click", function (e) {
+    var link = e.target.closest ? e.target.closest("a[data-nav]") : null;
+    if (!link || link.getAttribute("data-nav") !== state.screen) return;
+    crm.leadId = null; crm.bookToken = null;
+    document.getElementById("navToggle").checked = false;
+    render();
+  });
+
+  window.addEventListener("hashchange", route);
+  if (NARROW.addEventListener) NARROW.addEventListener("change", render);
+  else if (NARROW.addListener) NARROW.addListener(render);
+
+  /* Small hook so the example can be checked from the outside. */
+  window.__demo = { state: state, crm: crm, leads: LEADS, appts: APPTS, bookRows: bookRows, openSlots: openSlots, render: render, outcomes: function () { return outcomes; }, agentPayouts: agentPayouts, reconRows: reconRows };
+
+  route();
+})();
+</script>
+</body>
+</html>

@@ -9,6 +9,7 @@ import { cn } from '@/lib/utils'
 const navLinks = [
   { name: 'Home', path: '/' },
   { name: 'About', path: '/about' },
+  { name: 'Our Work', path: '/work' },
   { name: 'Scorecard', path: '/scorecard' }
 ]
 
